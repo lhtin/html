@@ -5,7 +5,7 @@
 ## 家庭小课堂
 
 - [了不起的小壁虎](https://lhtin.github.io/html/%E5%A3%81%E8%99%8E%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
-- [壁虎为什么可以爬墙？](https://lhtin.github.io/html/gecko-climbing.html)
+- [壁虎为什么可以爬墙？](https://lhtin.github.io/html/%E5%A3%81%E8%99%8E%E7%88%AC%E5%A2%99%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [全家人的吃饭小课堂 · 膳食营养](https://lhtin.github.io/html/%E8%86%B3%E9%A3%9F%E8%90%A5%E5%85%BB%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [自行车骑行小课堂](https://lhtin.github.io/html/%E8%87%AA%E8%A1%8C%E8%BD%A6%E9%AA%91%E8%A1%8C%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [家庭跑步小课堂](https://lhtin.github.io/html/%E8%B7%91%E6%AD%A5%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
