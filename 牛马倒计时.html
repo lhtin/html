@@ -190,6 +190,9 @@
       <stop offset="0%" stop-color="#f6e0b5"/>
       <stop offset="100%" stop-color="#e8c88f"/>
     </linearGradient>
+    <!-- 桨板坐标系里的水面（y=6）：水下的桨叶画得半透明 -->
+    <clipPath id="supAbove" clipPathUnits="userSpaceOnUse"><rect x="-200" y="-200" width="400" height="206"/></clipPath>
+    <clipPath id="supBelow" clipPathUnits="userSpaceOnUse"><rect x="-200" y="6" width="400" height="60"/></clipPath>
   </defs>
 
   <!-- 天空 -->
@@ -275,20 +278,20 @@
     <path d="M-60 750 q100 -16 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0"/>
   </g>
 
-  <!-- 桨板：一家三口（爸爸、儿子、妈妈），从左往右慢慢划 -->
+  <!-- 桨板：一家三口（从后到前：爸爸、妈妈、儿子），从左往右慢慢划；划桨动作由页面底部脚本驱动 -->
   <g>
-    <animateTransform attributeName="transform" type="translate" values="-220 690;1820 690" dur="80s" begin="-30s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="-260 690;1860 690" dur="84s" begin="-30s" repeatCount="indefinite"/>
     <g transform="scale(1.15)">
       <!-- 板下阴影与尾迹 -->
-      <ellipse cx="4" cy="7" rx="106" ry="4" fill="#0b3d5c" opacity=".3"/>
+      <ellipse cx="5" cy="7" rx="128" ry="4" fill="#0b3d5c" opacity=".3"/>
       <g fill="none" stroke="#fff" stroke-linecap="round">
-        <path d="M-96 6 q-30 -3 -70 3" stroke-width="1.6" opacity=".6">
+        <path d="M-118 6 q-30 -3 -70 3" stroke-width="1.6" opacity=".6">
           <animate attributeName="opacity" values=".6;.25;.6" dur="2.4s" repeatCount="indefinite"/>
         </path>
-        <path d="M-94 9 q-45 4 -100 1" stroke-width="1.2" opacity=".35">
+        <path d="M-116 9 q-45 4 -100 1" stroke-width="1.2" opacity=".35">
           <animate attributeName="opacity" values=".2;.5;.2" dur="3s" repeatCount="indefinite"/>
         </path>
-        <path d="M100 5 q6 2 12 -1" stroke-width="1.6" opacity=".7"/>
+        <path d="M124 5 q6 2 12 -1" stroke-width="1.6" opacity=".7"/>
       </g>
 
       <!-- 随浪上下起伏、轻轻摇晃 -->
@@ -298,64 +301,78 @@
           <animateTransform attributeName="transform" type="rotate" values="-1.2 0 0;1.2 0 0;-1.2 0 0" dur="4.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
 
           <!-- 桨板 -->
-          <path d="M-92 0 L86 0 Q100 0 104 -5 Q105 3 96 6 L-88 6 Q-96 6 -96 3 Q-96 0 -92 0 Z" fill="#ff7a45"/>
-          <path d="M-90 3 L96 3" stroke="#fff" stroke-width="1.4" opacity=".85"/>
+          <path d="M-114 0 L110 0 Q124 0 128 -5 Q129 3 120 6 L-110 6 Q-118 6 -118 3 Q-118 0 -114 0 Z" fill="#ff7a45"/>
+          <path d="M-112 3 L120 3" stroke="#fff" stroke-width="1.4" opacity=".85"/>
 
+          <!-- 每人：远侧手臂（握 T 形把手）→ 微屈的腿 → 上身（绕髋部前倾）→ 短裤 → 桨 → 近侧手臂（握桨杆） -->
           <!-- 爸爸 -->
-          <rect x="-53" y="-24" width="4" height="24" rx="2" fill="#e8b48a"/>
-          <rect x="-47" y="-24" width="4" height="24" rx="2" fill="#e8b48a"/>
-          <rect x="-55" y="-35" width="14" height="13" rx="2" fill="#2b4c6f"/>
-          <rect x="-56" y="-59" width="16" height="27" rx="5" fill="#2a9d8f"/>
-          <circle cx="-49" cy="-67" r="8" fill="#2d2118"/>
-          <circle cx="-47.5" cy="-65.5" r="6.8" fill="#f0c19a"/>
-          <circle cx="-43.5" cy="-66.5" r="1" fill="#2d2118"/>
-          <g>
-            <animateTransform attributeName="transform" type="rotate" values="-22 -47 -54;18 -47 -54;-22 -47 -54" keyTimes="0;.6;1" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/>
-            <line x1="-50" y1="-75" x2="-40" y2="10" stroke="#5a3a1e" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="-54" y1="-75.5" x2="-46" y2="-74.5" stroke="#5a3a1e" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M-43.5 -6 L-37.5 -6.5 L-36.5 15 Q-39.5 19 -42.5 15.5 Z" fill="#ffd166"/>
-            <path d="M-47 -54 L-49.3 -68 M-47 -54 L-45.5 -36" stroke="#f0c19a" stroke-width="3.6" stroke-linecap="round"/>
-            <circle cx="-49.3" cy="-68" r="2.2" fill="#f0c19a"/>
-            <circle cx="-45.5" cy="-36" r="2.2" fill="#f0c19a"/>
+          <path id="sup-dad-armF" fill="none" stroke="#d6a27a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M-99 0 L-96 -12 L-99 -24 M-93 0 L-90 -12 L-93 -24" fill="none" stroke="#e8b48a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="sup-dad-upper">
+            <rect x="-104" y="-59" width="16" height="27" rx="5" fill="#2a9d8f"/>
+            <circle cx="-97" cy="-67" r="8" fill="#2d2118"/>
+            <circle cx="-95.5" cy="-65.5" r="6.8" fill="#f0c19a"/>
+            <circle cx="-91.5" cy="-66.5" r="1" fill="#2d2118"/>
           </g>
-
-          <!-- 儿子（穿救生衣） -->
-          <rect x="-4" y="-15" width="3.5" height="15" rx="1.7" fill="#f0c19a"/>
-          <rect x="1" y="-15" width="3.5" height="15" rx="1.7" fill="#f0c19a"/>
-          <rect x="-5.5" y="-22" width="11" height="9" rx="2" fill="#2e6fd8"/>
-          <rect x="-6.5" y="-38" width="13" height="18" rx="4" fill="#ff8c1a"/>
-          <path d="M-6 -29 L6 -29" stroke="#fff" stroke-width="1.4"/>
-          <circle cx="-0.5" cy="-44" r="6.6" fill="#1f1a16"/>
-          <path d="M-4 -49.5 l1.5 -3.5 l1.2 3 l1.8 -3.6 l1 3.4" fill="#1f1a16"/>
-          <circle cx="0.8" cy="-43" r="5.6" fill="#f5cba7"/>
-          <circle cx="4" cy="-43.8" r=".9" fill="#1f1a16"/>
-          <g>
-            <animateTransform attributeName="transform" type="rotate" values="-24 0 -33;20 0 -33;-24 0 -33" keyTimes="0;.6;1" dur="1.8s" begin="-0.5s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/>
-            <line x1="-2" y1="-48" x2="5" y2="8" stroke="#5a3a1e" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M2.5 -5 L7 -5.5 L7.5 10 Q5.5 13 3 10.5 Z" fill="#4cc9f0"/>
-            <path d="M0 -33 L-1.5 -43 M0 -33 L1.5 -22" stroke="#f5cba7" stroke-width="2.8" stroke-linecap="round"/>
-            <circle cx="-1.5" cy="-43" r="1.8" fill="#f5cba7"/>
-            <circle cx="1.5" cy="-22" r="1.8" fill="#f5cba7"/>
+          <rect x="-103" y="-35" width="14" height="13" rx="2" fill="#2b4c6f"/>
+          <g clip-path="url(#supAbove)">
+            <g id="sup-dad-paddle">
+              <path d="M-3.4 -21 Q0 -23 3.4 -21 L3.6 -2 Q0 2.5 -3.6 -2 Z" fill="#ffd166"/>
+              <line x1="0" y1="-20" x2="0" y2="-80" stroke="#5a3a1e" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="-4.5" y1="-80" x2="4.5" y2="-80" stroke="#5a3a1e" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
           </g>
+          <use href="#sup-dad-paddle" clip-path="url(#supBelow)" opacity=".35"/>
+          <circle id="sup-dad-handF" r="2.3" fill="#d6a27a"/>
+          <path id="sup-dad-armN" fill="none" stroke="#f0c19a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="sup-dad-handN" r="2.3" fill="#f0c19a"/>
 
           <!-- 妈妈 -->
-          <rect x="43" y="-23" width="4" height="23" rx="2" fill="#f2c7a5"/>
-          <rect x="49" y="-23" width="4" height="23" rx="2" fill="#f2c7a5"/>
-          <rect x="41" y="-33" width="14" height="12" rx="2" fill="#f6f1e7"/>
-          <rect x="41" y="-55" width="14" height="25" rx="5" fill="#ff6f91"/>
-          <path d="M42 -66 Q33 -64 34.5 -52 Q38 -58 43 -60 Z" fill="#5a3825"/>
-          <circle cx="47" cy="-63" r="7.6" fill="#5a3825"/>
-          <circle cx="48.6" cy="-61.6" r="6.4" fill="#f5cfb0"/>
-          <circle cx="52.4" cy="-62.4" r=".95" fill="#2d2118"/>
-          <g>
-            <animateTransform attributeName="transform" type="rotate" values="-22 48 -50;18 48 -50;-22 48 -50" keyTimes="0;.6;1" dur="2.4s" begin="-1.1s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"/>
-            <line x1="45" y1="-71" x2="55" y2="11" stroke="#5a3a1e" stroke-width="2.1" stroke-linecap="round"/>
-            <line x1="41" y1="-71.5" x2="49" y2="-70.5" stroke="#5a3a1e" stroke-width="2.3" stroke-linecap="round"/>
-            <path d="M51.5 -6 L57.5 -6.5 L58.5 14 Q55.5 18 52.5 14.5 Z" fill="#ffd166"/>
-            <path d="M48 -50 L45.8 -63 M48 -50 L49.5 -33" stroke="#f5cfb0" stroke-width="3.3" stroke-linecap="round"/>
-            <circle cx="45.8" cy="-63" r="2.1" fill="#f5cfb0"/>
-            <circle cx="49.5" cy="-33" r="2.1" fill="#f5cfb0"/>
+          <path id="sup-mom-armF" fill="none" stroke="#dcab88" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M-15 0 L-12 -11.5 L-15 -23 M-9 0 L-6 -11.5 L-9 -23" fill="none" stroke="#f2c7a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="sup-mom-upper">
+            <rect x="-19" y="-55" width="14" height="25" rx="5" fill="#ff6f91"/>
+            <path d="M-18 -66 Q-27 -64 -25.5 -52 Q-22 -58 -17 -60 Z" fill="#5a3825"/>
+            <circle cx="-13" cy="-63" r="7.6" fill="#5a3825"/>
+            <circle cx="-11.4" cy="-61.6" r="6.4" fill="#f5cfb0"/>
+            <circle cx="-7.6" cy="-62.4" r=".95" fill="#2d2118"/>
           </g>
+          <rect x="-19" y="-33" width="14" height="12" rx="2" fill="#f6f1e7"/>
+          <g clip-path="url(#supAbove)">
+            <g id="sup-mom-paddle">
+              <path d="M-3.4 -21 Q0 -23 3.4 -21 L3.6 -2 Q0 2.5 -3.6 -2 Z" fill="#ffd166"/>
+              <line x1="0" y1="-20" x2="0" y2="-80" stroke="#5a3a1e" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="-4.5" y1="-80" x2="4.5" y2="-80" stroke="#5a3a1e" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+          </g>
+          <use href="#sup-mom-paddle" clip-path="url(#supBelow)" opacity=".35"/>
+          <circle id="sup-mom-handF" r="2.1" fill="#dcab88"/>
+          <path id="sup-mom-armN" fill="none" stroke="#f5cfb0" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="sup-mom-handN" r="2.1" fill="#f5cfb0"/>
+
+          <!-- 儿子（穿救生衣） -->
+          <path id="sup-kid-armF" fill="none" stroke="#ddae8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M61.75 0 L63.75 -7.5 L61.75 -15 M66.75 0 L68.75 -7.5 L66.75 -15" fill="none" stroke="#f0c19a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="sup-kid-upper">
+            <rect x="57.5" y="-38" width="13" height="18" rx="4" fill="#ff8c1a"/>
+            <path d="M58 -29 L70 -29" stroke="#fff" stroke-width="1.4"/>
+            <circle cx="63.5" cy="-44" r="6.6" fill="#1f1a16"/>
+            <path d="M60 -49.5 l1.5 -3.5 l1.2 3 l1.8 -3.6 l1 3.4" fill="#1f1a16"/>
+            <circle cx="64.8" cy="-43" r="5.6" fill="#f5cba7"/>
+            <circle cx="68" cy="-43.8" r=".9" fill="#1f1a16"/>
+          </g>
+          <rect x="58.5" y="-22" width="11" height="9" rx="2" fill="#2e6fd8"/>
+          <g clip-path="url(#supAbove)">
+            <g id="sup-kid-paddle">
+              <path d="M-3.4 -21 Q0 -23 3.4 -21 L3.6 -2 Q0 2.5 -3.6 -2 Z" fill="#4cc9f0"/>
+              <line x1="0" y1="-20" x2="0" y2="-80" stroke="#5a3a1e" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="-4.5" y1="-80" x2="4.5" y2="-80" stroke="#5a3a1e" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+          </g>
+          <use href="#sup-kid-paddle" clip-path="url(#supBelow)" opacity=".35"/>
+          <circle id="sup-kid-handF" r="1.7" fill="#ddae8a"/>
+          <path id="sup-kid-armN" fill="none" stroke="#f5cba7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="sup-kid-handN" r="1.7" fill="#f5cba7"/>
         </g>
       </g>
     </g>
@@ -494,6 +511,77 @@
   }
   tick();
   setInterval(tick, 1000);
+
+  // 桨板上一家三口同步划桨：按关键帧算出桨的位置，双手握在桨上，手臂在肘部弯曲
+  (() => {
+    const PERIOD = 2600, PADDLE = 80, GRIP_TO_LOW_HAND = 28, ARM_SEG = 18;
+    const SHOULDER = [1, -22];   // 肩膀相对髋部
+    // [相位, 桨叶底端相对髋部的 x, y, 桨杆前倾角, 上身前倾角]（度），以爸爸的身材为基准，其他人按比例缩放；
+    // 水面在髋部下方 38 处。入水时上身前倾、右手（握桨杆）向前下方伸直，上手握把在脸前；
+    // 拉到脚边时上手向前伸直、稍向下，桨杆后倾；出水后两手抬桨向前回到入水位置
+    const KEYS = [
+      [0,     65,   42,    26,   32],   // 前伸入水
+      [0.12,  54.7, 51,    18,   28],
+      [0.28,  34,   52,     0,   20],
+      [0.42,  -7.5, 48,   -36.4, 14],   // 拉到脚边，上手伸到最前
+      [0.50,  -7,   37.8, -30,   14],   // 出水
+      [0.66,  24,   35,     0,   22],   // 向前回桨
+      [0.84,  52,   38,    18,   29]
+    ];
+    const $ = id => document.getElementById(id);
+    const people = [['dad', -96, -32, 1], ['mom', -12, -30, 0.94], ['kid', 64, -20, 0.68]]
+      .map(([id, hx, hy, s]) => ({
+        hx, hy, s,
+        upper: $(`sup-${id}-upper`),
+        paddle: $(`sup-${id}-paddle`),
+        armF: $(`sup-${id}-armF`), handF: $(`sup-${id}-handF`),
+        armN: $(`sup-${id}-armN`), handN: $(`sup-${id}-handN`)
+      }));
+
+    function sample(p) {
+      const n = KEYS.length;
+      let i = n - 1;
+      while (KEYS[i][0] > p) i--;
+      const k0 = KEYS[(i + n - 1) % n], k1 = KEYS[i], k2 = KEYS[(i + 1) % n], k3 = KEYS[(i + 2) % n];
+      const t = (p - k1[0]) / ((i + 1 < n ? k2[0] : 1) - k1[0]);
+      const cr = (a, b, c, d) =>
+        0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+      return [1, 2, 3, 4].map(j => cr(k0[j], k1[j], k2[j], k3[j]));
+    }
+
+    // 两段式手臂，肘部朝下弯
+    function armPath(sx, sy, hx, hy, seg) {
+      const dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy);
+      if (d >= 2 * seg) return `M${sx} ${sy}L${hx} ${hy}`;
+      const h = Math.sqrt(seg * seg - d * d / 4);
+      let px = -dy / d * h, py = dx / d * h;
+      if (py < 0) { px = -px; py = -py; }
+      return `M${sx} ${sy}L${sx + dx / 2 + px} ${sy + dy / 2 + py}L${hx} ${hy}`;
+    }
+
+    function frame(now) {
+      const [bx, by, deg, lean] = sample((now % PERIOD) / PERIOD);
+      const rad = deg * Math.PI / 180, sin = Math.sin(rad), cos = Math.cos(rad);
+      const lr = lean * Math.PI / 180;
+      const shX = SHOULDER[0] * Math.cos(lr) - SHOULDER[1] * Math.sin(lr);
+      const shY = SHOULDER[0] * Math.sin(lr) + SHOULDER[1] * Math.cos(lr);
+      for (const m of people) {
+        const s = m.s;
+        const sx = m.hx + shX * s, sy = m.hy + shY * s;
+        const blX = m.hx + bx * s, blY = m.hy + by * s;
+        const topX = blX - PADDLE * s * sin, topY = blY - PADDLE * s * cos;
+        const lowX = topX + GRIP_TO_LOW_HAND * s * sin, lowY = topY + GRIP_TO_LOW_HAND * s * cos;
+        m.upper.setAttribute('transform', `rotate(${lean} ${m.hx} ${m.hy})`);
+        m.paddle.setAttribute('transform', `translate(${blX} ${blY}) rotate(${-deg}) scale(${s})`);
+        m.armF.setAttribute('d', armPath(sx - 1.5 * s, sy + 0.5 * s, topX, topY, ARM_SEG * s));
+        m.handF.setAttribute('cx', topX); m.handF.setAttribute('cy', topY);
+        m.armN.setAttribute('d', armPath(sx, sy, lowX, lowY, ARM_SEG * s));
+        m.handN.setAttribute('cx', lowX); m.handN.setAttribute('cy', lowY);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
 </script>
 </body>
 </html>
