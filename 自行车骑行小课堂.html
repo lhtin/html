@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自行车骑行小课堂 · 家庭分享手册</title>
+<style>
+  :root{
+    --ink:#2C2620;
+    --ink-soft:#5C534A;
+    --paper:#FFFDF7;
+    --card:#FFFFFF;
+    --line:#E8DFD0;
+    --orange:#E0703C;
+    --orange-soft:#FDEEE4;
+    --green:#3E8E63;
+    --green-soft:#E7F3EB;
+    --red:#C4453B;
+    --red-soft:#FBE9E7;
+    --blue:#3B78B5;
+    --blue-soft:#E8F0F8;
+    --yellow:#F2C14E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75;
+    font-size:16px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px 80px;}
+
+  /* ---------- 封面 ---------- */
+  header{
+    background:linear-gradient(160deg,#FFF3E4 0%,#FFFDF7 60%);
+    border-bottom:3px solid var(--orange);
+    padding:44px 22px 34px;
+    text-align:center;
+    margin-bottom:36px;
+  }
+  header .bike{display:block;margin:0 auto 10px;}
+  h1{margin:0 0 6px;font-size:34px;letter-spacing:2px;}
+  header .sub{color:var(--ink-soft);font-size:16px;margin:0;}
+  .meta-row{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px;
+  }
+  .chip{
+    background:#fff;border:1.5px solid var(--line);border-radius:999px;
+    padding:6px 16px;font-size:14px;color:var(--ink-soft);
+  }
+  .chip b{color:var(--orange);}
+
+  /* ---------- 通用块 ---------- */
+  h2{
+    font-size:24px;margin:52px 0 6px;padding-left:14px;
+    border-left:6px solid var(--orange);line-height:1.3;
+  }
+  h2 .en{display:block;font-size:12px;color:#A99C8B;letter-spacing:1px;font-weight:400;}
+  h3{font-size:18px;margin:26px 0 8px;}
+  p{margin:10px 0;}
+  .note{background:#FFF9EC;border-left:4px solid var(--yellow);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:15px;}
+
+  /* ---------- 流程总览 ---------- */
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0 8px;}
+  .flow .step{
+    background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+    padding:14px 12px;text-align:center;position:relative;
+  }
+  .flow .step .t{font-size:12px;color:#fff;background:var(--orange);border-radius:999px;padding:2px 10px;display:inline-block;margin-bottom:8px;}
+  .flow .step .ico{font-size:30px;display:block;}
+  .flow .step .nm{font-weight:700;margin-top:4px;font-size:15px;}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;background:#fff;font-size:14.5px;}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
+  th{background:#F6EFE4;font-weight:700;}
+  td.num{text-align:center;white-space:nowrap;font-weight:700;color:var(--orange);}
+
+  /* ---------- 讲解段 ---------- */
+  .part{
+    background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+    padding:0;margin:26px 0;overflow:hidden;
+  }
+  .part > .head{
+    padding:16px 22px;color:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .part.good > .head{background:var(--green);}
+  .part.bad   > .head{background:var(--red);}
+  .part.rule  > .head{background:var(--blue);}
+  .part.play  > .head{background:var(--orange);}
+  .part.open  > .head{background:#7A6A58;}
+  .part > .head .no{
+    background:rgba(255,255,255,.25);border-radius:10px;padding:2px 12px;font-weight:700;font-size:15px;
+  }
+  .part > .head .ttl{font-size:20px;font-weight:700;}
+  .part > .head .time{margin-left:auto;font-size:14px;background:rgba(0,0,0,.15);padding:3px 12px;border-radius:999px;}
+  .part > .body{padding:18px 22px 24px;}
+
+  .say{
+    background:#FFFBF2;border:1.5px dashed #E0CFAE;border-radius:12px;padding:14px 18px;margin:12px 0;
+  }
+  .say .tag{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;
+    color:#8A6B3C;background:#F6E7C9;border-radius:6px;padding:1px 9px;margin-bottom:8px;
+  }
+  .say p{margin:8px 0;}
+  .say .stage{color:var(--blue);font-weight:700;}
+
+  .board{
+    background:var(--blue-soft);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14.5px;
+  }
+  .board .tag{font-weight:700;color:var(--blue);font-size:13px;letter-spacing:1px;}
+  .board ul{margin:6px 0 0;padding-left:20px;}
+  .board li{margin:4px 0;}
+
+  .ask{
+    background:var(--orange-soft);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14.5px;
+  }
+  .ask .tag{font-weight:700;color:var(--orange);font-size:13px;letter-spacing:1px;}
+
+  ul.plain{padding-left:22px;}
+  ul.plain li{margin:7px 0;}
+
+  /* ---------- 三件宝 ---------- */
+  .tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0;}
+  .tri .b{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:#fff;text-align:center;}
+  .tri .b .ico{font-size:40px;}
+  .tri .b .nm{font-weight:700;font-size:17px;margin:6px 0 4px;}
+  .tri .b .ds{font-size:14px;color:var(--ink-soft);}
+
+  /* ---------- 头盔四字诀 ---------- */
+  .helm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0;}
+  .helm .h{background:#fff;border:2px solid var(--blue);border-radius:14px;padding:14px;}
+  .helm .h .k{
+    font-size:26px;font-weight:800;color:#fff;background:var(--blue);
+    width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;margin-bottom:8px;
+  }
+  .helm .h .v{font-weight:700;margin-bottom:2px;}
+  .helm .h .x{font-size:14px;color:var(--ink-soft);}
+
+  /* ---------- 四步检查操 ---------- */
+  .check{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0;}
+  .check .c{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;}
+  .check .c .ico{font-size:32px;}
+  .check .c .w{font-size:20px;font-weight:800;color:var(--orange);margin:4px 0;}
+  .check .c .d{font-size:13px;color:var(--ink-soft);}
+
+  /* ---------- 对错卡 ---------- */
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  .yn > div{border-radius:14px;padding:14px 16px;font-size:15px;}
+  .yn .y{background:var(--green-soft);border:1.5px solid var(--green);}
+  .yn .n{background:var(--red-soft);border:1.5px solid var(--red);}
+  .yn h4{margin:0 0 8px;font-size:17px;}
+  .yn ul{margin:0;padding-left:20px;}
+  .yn li{margin:5px 0;}
+
+  /* ---------- 白板画法 ---------- */
+  .drawbox{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;}
+  .drawsteps{display:flex;flex-wrap:wrap;gap:14px;justify-content:flex-start;}
+  .drawsteps .s{width:150px;text-align:center;}
+  .drawsteps .s .cap{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+  .drawbox .tip{font-size:14px;color:var(--ink-soft);margin-top:10px;}
+
+  /* ---------- 打印卡片 ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:16px 0;}
+  .card{
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px 14px;
+    text-align:center;page-break-inside:avoid;
+  }
+  .card .ico{font-size:44px;line-height:1;}
+  .card .ttl{font-size:19px;font-weight:800;margin:8px 0 4px;}
+  .card .txt{font-size:14px;color:var(--ink-soft);}
+  .card.warn{border-color:var(--red);background:#FFFAF9;}
+  .card.warn .ttl{color:var(--red);}
+  .card.ok{border-color:var(--green);background:#F8FCF9;}
+  .card.ok .ttl{color:var(--green);}
+
+  /* ---------- 约定 ---------- */
+  .promise{background:#FFF9EC;border:3px solid var(--yellow);border-radius:16px;padding:20px 24px;margin:16px 0;}
+  .promise ol{padding-left:22px;margin:8px 0;}
+  .promise li{font-size:18px;font-weight:700;margin:10px 0;}
+  .sign{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;}
+  .sign div{border-bottom:1.5px solid #BDB2A2;min-width:130px;text-align:center;font-size:13px;color:var(--ink-soft);padding-bottom:4px;}
+
+  footer{text-align:center;color:#A99C8B;font-size:13px;margin-top:50px;padding-top:20px;border-top:1px solid var(--line);}
+
+  .kbd{background:#F1E9DC;border:1px solid #DCCDB6;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:14px;}
+
+  @media print{
+    body{background:#fff;font-size:13px;}
+    header{padding:20px 0;}
+    .part,.card,.drawbox,.promise{page-break-inside:avoid;}
+    .say{background:#fff;}
+    h2{page-break-after:avoid;}
+    .no-print{display:none;}
+  }
+  @media (max-width:600px){
+    h1{font-size:26px;}
+    .yn{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="bike" width="120" height="70" viewBox="0 0 120 70" fill="none" stroke="#E0703C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="26" cy="48" r="18"/><circle cx="94" cy="48" r="18"/>
+    <path d="M26 48 L52 48 L66 24 L88 24"/>
+    <path d="M52 48 L66 24 L42 24 Z"/>
+    <path d="M42 24 L26 48"/>
+    <path d="M66 24 L60 14 M60 14 L70 14"/>
+    <path d="M88 24 L94 48"/>
+  </svg>
+  <h1>自行车骑行小课堂</h1>
+  <p class="sub">家庭分享手册 · 好处 · 坏处 · 注意事项</p>
+  <div class="meta-row">
+    <span class="chip"><b>时长</b> 12 分钟（可伸缩到 15 分钟）</span>
+    <span class="chip"><b>听众</b> 6 岁小朋友 + 外婆 + 全家</span>
+    <span class="chip"><b>道具</b> 白板 ×1 · 软板 ×1 · 头盔 ×1</span>
+    <span class="chip"><b>地点</b> 客厅</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="note no-print">
+    <b>怎么用这份材料：</b>每一段都分成三块 —— <span class="kbd">照着念</span>（大白话台词，直接念就行）、
+    <span class="kbd">白板画什么</span>（边讲边画的简笔画）、<span class="kbd">互动</span>（让小朋友和外婆参与）。
+    文末有 8 张可打印卡片，打印出来贴在软板上，讲完之后留着当家里的“骑车规矩”。
+  </div>
+
+  <h2>分享流程总览<span class="en">FLOW AT A GLANCE</span></h2>
+  <div class="flow">
+    <div class="step"><span class="t">0-1 分钟</span><span class="ico">🚲</span><div class="nm">开场提问</div></div>
+    <div class="step"><span class="t">1-4 分钟</span><span class="ico">💪</span><div class="nm">骑行的好处</div></div>
+    <div class="step"><span class="t">4-7 分钟</span><span class="ico">⚠️</span><div class="nm">骑行的坏处</div></div>
+    <div class="step"><span class="t">7-12 分钟</span><span class="ico">🪖</span><div class="nm">注意事项</div></div>
+    <div class="step"><span class="t">穿插 2 分钟</span><span class="ico">🎯</span><div class="nm">抢答 + 演练</div></div>
+    <div class="step"><span class="t">最后 1 分钟</span><span class="ico">🤝</span><div class="nm">全家三约定</div></div>
+  </div>
+
+  <table>
+    <tr><th style="width:70px">时间</th><th>环节</th><th>一句话要点</th></tr>
+    <tr><td class="num">1′</td><td>开场：两个轮子为什么不倒</td><td>用一个问题把小朋友的注意力勾住</td></tr>
+    <tr><td class="num">3′</td><td>好处：身体、心情、钱包、家人</td><td>骑车是“给心脏加油”，不是“累腿”</td></tr>
+    <tr><td class="num">3′</td><td>坏处：摔、车、过度、天气</td><td>最怕的不是摔跤，是摔到头</td></tr>
+    <tr><td class="num">5′</td><td>注意事项：三件宝 + 四步操 + 五不准</td><td>全程只讲能记住的口诀</td></tr>
+    <tr><td class="num">1′</td><td>结尾：三条约定上软板</td><td>全家签字，贴在门口</td></tr>
+  </table>
+
+  <!-- ============ 第0段 开场 ============ -->
+  <section class="part open">
+    <div class="head"><span class="no">第 0 段</span><span class="ttl">开场：两个轮子为什么不倒？</span><span class="time">约 1 分钟</span></div>
+    <div class="body">
+
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>今天咱们家开个小课堂，讲一讲<b>自行车</b>。先问个小问题——<span class="stage">（看着小朋友）</span></p>
+        <p><b>“自行车有几个轮子？”</b><br>
+        ——等他答“两个”。<br>
+        <b>“那三轮车有几个？”</b><br>
+        ——“三个”。<br>
+        <b>“那奇怪了，三个轮子的更稳，为什么大人反而爱骑两个轮子的？”</b></p>
+        <p>不用他答对，你就说：</p>
+        <p><b>“因为轮子一转起来，就像陀螺一样，自己会想办法站稳。会骑车的人，就是学会了跟这个‘陀螺’做朋友。”</b></p>
+        <p><span class="stage">（转向外婆）</span>妈，您那会儿骑车是二八大杠，是不是也是这么学会的？<span class="stage">（让外婆说两句，她就进入状态了）</span></p>
+        <p>好，那咱们今天讲三件事：<b>骑车有什么好、有什么不好、怎么骑才安全。</b></p>
+      </div>
+
+      <div class="board">
+        <span class="tag">白板画什么</span>
+        <ul>
+          <li>先画一个<b>大圆圈</b>，写上“自行车”——这是今天的总题目。</li>
+          <li>从圆圈拉出三个箭头，分别写：<b>好 处</b> / <b>坏 处</b> / <b>怎么骑</b>。</li>
+          <li>画一个小小的<b>陀螺</b>（一个三角 + 一根杆），旁边画箭头转圈，表示“轮子转起来自己会站稳”。</li>
+        </ul>
+      </div>
+
+      <div class="ask">
+        <span class="tag">互动</span>
+        让小朋友上来在白板上<b>自己画一个轮子</b>（画个圆就行），画完夸一句：“你画的轮子会转。”——开场气氛就起来了。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第1段 好处 ============ -->
+  <section class="part good">
+    <div class="head"><span class="no">第 1 段</span><span class="ttl">骑车有什么好处？</span><span class="time">约 3 分钟</span></div>
+    <div class="body">
+
+      <h3>① 心脏变强壮 —— 骑车是给“发动机”加油</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>咱们人身上有个“发动机”，就是<b>心脏</b>。<span class="stage">（手按自己胸口）</span>它一天到晚在跳，把血送到手、送到脚、送到脑瓜顶。</p>
+        <p>你越让它干活，它越有劲。骑车的时候腿在蹬、气在喘，心脏就得“咚咚咚”加快送血——<b>等于天天给发动机做保养。</b></p>
+        <p>骑几个月下来，最明显的变化是：<b>爬楼梯不那么喘了，追公交车不费劲了。</b></p>
+      </div>
+
+      <h3>② 骨头和腿变结实 —— 还能长个子</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p><b>骨头这个东西很“懒”，你不用它，它就偷懒变松。</b>骑车蹬腿，骨头被压一压、拉一拉，它就想：“哦，还得我干活啊”，于是越长越密实。</p>
+        <p><span class="stage">（看着小朋友）</span>你想长得高，三件事最管用：<b>睡够、喝奶、蹬腿</b>。骑车就是蹬腿。</p>
+        <p><span class="stage">（转向外婆）</span>妈，您这个年纪骑车，好处不在长个子，在于<b>膝盖周围那圈“筋”（肌肉）有劲了，膝盖反而更稳当，走路不容易打软腿。</b>不过——<b>慢慢骑、坐垫调高点，别把膝盖骑疼了</b>，这个咱们后面讲。</p>
+      </div>
+
+      <h3>③ 心情会变好 —— 脑子里有个“高兴小精灵”</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>你们有没有发现，出去溜达一圈回来，心里那股闷气就没了？</p>
+        <p>这是因为身体里有一些<b>“高兴小精灵”</b>（就是医生说的内啡肽），你一运动，它们就跑出来开派对。<b>骑车二十分钟，能高兴小半天。</b></p>
+        <p><span class="stage">（对小朋友）</span>你哪天写作业写烦了，别发脾气，跟爸爸说：“我出去骑两圈。”——这个理由，爸爸认。</p>
+      </div>
+
+      <h3>④ 省钱、不堵车、还不冒烟</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>汽车要喝油，一公里几毛钱；<b>自行车喝的是早饭</b>，一碗粥骑十公里。</p>
+        <p>三公里以内的路，骑车往往比开车快——车堵在那儿，你从旁边“嗖”就过去了，还不用找停车位。</p>
+        <p>汽车屁股后面冒烟，自行车后面冒的是……<b>啥也不冒</b>。天就更蓝一点。</p>
+      </div>
+
+      <h3>⑤ 一家人一起骑，是最好的陪伴</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>最后一条，也是最值钱的：<b>骑车是那种“能一边干一边说话”的运动。</b>走路太慢，跑步喘得说不出话，骑车正好——并排骑着，边骑边聊。</p>
+        <p>周末找个绿道，全家一人一辆，小朋友在前面慢慢骑，外婆在后面慢慢跟，这就是最好的一天。</p>
+      </div>
+
+      <div class="board">
+        <span class="tag">白板画什么</span>
+        <ul>
+          <li>画一个<b>心形</b>，里面画个小水泵 → 写“发动机”。</li>
+          <li>画<b>一根骨头</b>（两头圆圆的那种卡通骨头）→ 写“越用越结实”。</li>
+          <li>画<b>一张笑脸</b> → 写“高兴小精灵”。</li>
+          <li>画<b>一个油桶打叉</b> → 写“不喝油”。</li>
+          <li>画<b>四个小人</b>（高矮不同，代表全家）→ 写“一起骑”。</li>
+        </ul>
+      </div>
+
+      <div class="ask">
+        <span class="tag">互动</span>
+        问小朋友：“咱们家谁的<b>发动机</b>最厉害？”——他多半会喊“我！”顺势说：“那就得天天发动发动，不能放着生锈。”
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第2段 坏处 ============ -->
+  <section class="part bad">
+    <div class="head"><span class="no">第 2 段</span><span class="ttl">骑车有什么不好？</span><span class="time">约 3 分钟</span></div>
+    <div class="body">
+
+      <p>这一段要讲得<b>实在一点</b>——让家里人知道，骑车不是只有好处。但讲完一定要落到“<b>所以我们要戴头盔</b>”，不要吓到孩子。</p>
+
+      <h3>① 会摔 —— 最怕的不是摔跤，是摔到头</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>两个轮子的车，说到底就是会倒。<b>谁骑车都会摔，摔跤不丢人，摔了不护头才危险。</b></p>
+        <p>摔一跤，最常伤的是三个地方：<b>手掌、手肘、膝盖</b>——擦破皮，疼几天，能长好。</p>
+        <p>最危险的是<b>脑袋</b>。<span class="stage">（用手比划）</span>我们的脑袋就像豆腐，外面套着一个硬壳（颅骨）。骑车摔下来要是磕到头，硬壳里面的“豆腐”会晃。所以——</p>
+        <p><b>骑车最重要的一件事，就是给脑袋戴个“壳中壳”。</b>后面细讲。</p>
+      </div>
+
+      <h3>② 汽车看不见你</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>自行车是<b>铁皮包着人</b>，汽车是<b>人包着铁皮</b>。撞上了，吃亏的永远是骑车的。</p>
+        <p>还有个更吓人的：<b>大车司机有时候真的看不见你。</b>大货车、公交车旁边有一块“看不见的地方”（盲区），你骑在那儿，司机一转弯……</p>
+        <p>所以记住一句：<b>“你看得见司机，不等于司机看得见你。”</b>离大车远远的，最少隔开一辆小汽车那么远。</p>
+      </div>
+
+      <h3>③ 骑太多，身体会“抗议”</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>骑车是好，但<b>过量的好就变成坏了</b>：</p>
+        <ul class="plain">
+          <li><b>膝盖疼</b> —— 最常见。多半是坐垫太低，腿一直弯着使劲。</li>
+          <li><b>屁股疼、手麻</b> —— 坐久了、身体太往前压。</li>
+          <li><b>脖子酸</b> —— 一直低头看前轮，或者一直仰头。</li>
+        </ul>
+        <p>身体给信号了就得听：<b>疼就是“该歇了”，不是“再坚持一下”。</b>小朋友膝盖正在长，更不能硬撑。</p>
+      </div>
+
+      <h3>④ 天气和空气也会欺负人</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <ul class="plain">
+          <li><b>大太阳</b> —— 晒晕、晒脱皮。上午 10 点到下午 4 点最毒。</li>
+          <li><b>下雨天</b> —— 地滑、刹车变“软”（要更长距离才停得住）、雨衣还可能卷进轮子。<b>下雨天咱们就不骑。</b></li>
+          <li><b>雾霾天</b> —— 骑车喘得深，脏空气吸得也深。空气不好就在家。</li>
+          <li><b>天黑</b> —— 路灯下别人看不见你，特别危险。</li>
+        </ul>
+      </div>
+
+      <h3>⑤ 还有个小的：车子会被偷</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>停楼下不上锁，回来就没了。<b>骑车出门，锁比车铃还重要。</b></p>
+      </div>
+
+      <div class="board">
+        <span class="tag">白板画什么</span>
+        <ul>
+          <li>画一个<b>小人摔倒</b>，在<b>头、手肘、膝盖</b>三个地方画红圈 → 头上画个最大的圈，写“最危险”。</li>
+          <li>画一辆<b>大卡车</b>，车身右侧画一块<b>斜线阴影</b> → 写“司机看不见的地方”。</li>
+          <li>画<b>太阳、雨点、一团灰云</b>，各打一个叉。</li>
+          <li>画一把<b>锁</b>。</li>
+        </ul>
+      </div>
+
+      <div class="ask">
+        <span class="tag">互动</span>
+        问外婆：“妈，您小时候见过有人骑车摔跤吗？”——让老人家讲一段往事，<b>长辈的经历比你的说教管用十倍</b>，小朋友也爱听。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第3段 注意事项 ============ -->
+  <section class="part rule">
+    <div class="head"><span class="no">第 3 段</span><span class="ttl">怎么骑才安全？（核心）</span><span class="time">约 5 分钟</span></div>
+    <div class="body">
+
+      <p>这一段是全场的重点。<b>原则：少讲道理，多给口诀。</b>小朋友记不住十条，但记得住“三件宝、四步操、五不准”。</p>
+
+      <h3>一、出门三件宝</h3>
+      <div class="tri">
+        <div class="b">
+          <div class="ico">🪖</div>
+          <div class="nm">头盔</div>
+          <div class="ds"><b>没有商量余地。</b><br>上车就戴，下车才摘。</div>
+        </div>
+        <div class="b">
+          <div class="ico">🧤</div>
+          <div class="nm">护膝护肘手套</div>
+          <div class="ds">摔跤时替你挨那一下。<br>手套还能防手心磨破。</div>
+        </div>
+        <div class="b">
+          <div class="ico">👕</div>
+          <div class="nm">亮色衣服</div>
+          <div class="ds">黄、橙、荧光绿。<br>天黑骑车必须加<b>车灯和反光条</b>。</div>
+        </div>
+      </div>
+
+      <div class="say">
+        <span class="tag">照着念（头盔这一段，建议现场演示）</span>
+        <p><b>把头盔拿出来，让小朋友自己戴一次。</b></p>
+        <p>头盔不是“扣在头上”就完事了。<b>戴错了等于没戴</b>——往后一仰，一摔就飞出去。</p>
+      </div>
+
+      <div class="helm">
+        <div class="h">
+          <div class="k">平</div>
+          <div class="v">帽檐在眉毛上方</div>
+          <div class="x">大概是<b>两根手指</b>那么高。露出额头，<b>不往后仰</b>，也不能压到眉毛。</div>
+        </div>
+        <div class="h">
+          <div class="k">V</div>
+          <div class="v">带子分叉成 V 字</div>
+          <div class="x">两条带子在<b>耳朵下面</b>汇合，像个 V 字卡住耳朵。</div>
+        </div>
+        <div class="h">
+          <div class="k">紧</div>
+          <div class="v">下巴扣能塞一根手指</div>
+          <div class="x">扣好后：<b>能塞进一根手指，塞不进两根</b>。张嘴时头盔会跟着动，就对了。</div>
+        </div>
+        <div class="h">
+          <div class="k">换</div>
+          <div class="v">摔过一次就换</div>
+          <div class="x">头盔是<b>一次性保镖</b>：替你挡过一下，内部就坏了，<b>看着没事也得换</b>。</div>
+        </div>
+      </div>
+
+      <h3>二、上车前：四步“检查操”</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p>每次骑车前花 <b>20 秒</b>，做四个动作。可以让小朋友当“检查官”，他最喜欢这种差事。</p>
+      </div>
+      <div class="check">
+        <div class="c"><div class="ico">✋</div><div class="w">捏 一 捏</div><div class="d">捏刹车，捏到底车轮要停住</div></div>
+        <div class="c"><div class="ico">👍</div><div class="w">按 一 按</div><div class="d">两个轮胎按下去要有弹性，瘪了就打气</div></div>
+        <div class="c"><div class="ico">🔄</div><div class="w">转 一 转</div><div class="d">抬起轮子转一下，不歪不卡，螺丝没松</div></div>
+        <div class="c"><div class="ico">🔔</div><div class="w">响 一 响</div><div class="d">按铃、试试车灯亮不亮</div></div>
+      </div>
+      <div class="note">
+        <b>顺带一条（关系到膝盖）：</b>坐垫高度调到“脚后跟踩踏板，腿能伸直；脚掌踩的时候膝盖还有一点点弯”。
+        <b>小朋友长得快，每两三个月就要重新调一次。</b>
+      </div>
+
+      <h3>三、在哪里骑？—— 年纪不够，绝不上马路</h3>
+      <div class="say">
+        <span class="tag">照着念（重要）</span>
+        <p>咱们国家有明文规定：<b>不满 12 周岁，不能骑自行车上马路；不满 16 周岁，不能骑电动车。</b></p>
+        <p>这不是“建议”，是<b>法律红线</b>。而且不是有大人在旁边陪着就能上——<b>陪着也不行</b>，出了事家长也要担责任。</p>
+        <p>所以咱们家的规矩是：</p>
+        <ul class="plain">
+          <li>小朋友骑车，只在<b>小区里、公园绿道、操场、空地</b>这些没有机动车的地方；</li>
+          <li>而且<b>大人必须在旁边看着</b>；</li>
+          <li>上马路的事，<b>等满了 12 岁，再专门学一次</b>。</li>
+        </ul>
+      </div>
+
+      <h3>四、骑起来以后：五不准</h3>
+      <div class="yn">
+        <div class="y">
+          <h4>✅ 要这样</h4>
+          <ul>
+            <li><b>靠右边</b>骑，顺着车流的方向</li>
+            <li><b>双手握把</b>，眼睛看前方 10 米</li>
+            <li>转弯、停下前<b>先伸手示意</b></li>
+            <li>过路口<b>下车推着走</b></li>
+            <li>与大车保持<b>一辆小汽车的距离</b></li>
+          </ul>
+        </div>
+        <div class="n">
+          <h4>❌ 不能这样</h4>
+          <ul>
+            <li><b>不撒把</b>（双手离把、单手扶）</li>
+            <li><b>不戴耳机</b>、不看手机</li>
+            <li><b>不并排骑</b>、不追逐打闹</li>
+            <li><b>不突然猛拐</b>、不跟车太近</li>
+            <li><b>不攀扶</b>别的车、不让人带着骑</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="say">
+        <span class="tag">照着念（用一句话串起来）</span>
+        <p>给小朋友一个好记的版本：<b>“双手扶、靠右走、看得见、听得见。”</b></p>
+        <p>解释：<b>听得见</b>就是不戴耳机，要听得见后面的车；<b>看得见</b>就是穿亮色、晚上有灯，让别人看得见你。</p>
+      </div>
+
+      <h3>五、累了就停，别硬撑</h3>
+      <div class="say">
+        <span class="tag">照着念</span>
+        <p><b>骑 20-30 分钟就歇一歇，喝口水。</b>小朋友说腿酸、膝盖疼、屁股疼，那就是到量了，立刻停。</p>
+        <p><span class="stage">（对外婆）</span>妈，您骑车图的是活动活动，<b>不图快、不图远</b>。平路慢慢骑，心跳微微快、还能说话，这个强度就正好。上坡费膝盖，下来推着走，没人笑您。</p>
+      </div>
+
+      <div class="board">
+        <span class="tag">白板画什么（这一段画的最多）</span>
+        <ul>
+          <li>画一个<b>戴头盔的小人</b>，用箭头标三处：<b>眉毛上两指 · 耳朵下 V 字 · 下巴一根手指</b>。</li>
+          <li>写四个大字：<b>捏 · 按 · 转 · 响</b>，每个字旁边配一个小动作图标。</li>
+          <li>画一条<b>马路</b>和一条<b>绿道</b>，绿道上打勾，马路上写上“12 岁 ✋”。</li>
+          <li>画<b>五不准</b>：撒把、耳机、并排、猛拐、攀扶，每个画个简笔小人再打叉。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 第4段 互动 ============ -->
+  <section class="part play">
+    <div class="head"><span class="no">第 4 段</span><span class="ttl">互动：抢答 + 演练</span><span class="time">穿插 2 分钟</span></div>
+    <div class="body">
+
+      <h3>抢答三题（答对发一颗糖 / 一颗星星贴纸）</h3>
+      <table>
+        <tr><th style="width:40px">#</th><th>问题</th><th>正确答案</th></tr>
+        <tr><td class="num">1</td><td>骑车的时候，身上哪个地方最需要保护？</td><td><b>脑袋</b>（所以要戴头盔）</td></tr>
+        <tr><td class="num">2</td><td>上车前要做的四个动作是什么？</td><td><b>捏一捏、按一按、转一转、响一响</b></td></tr>
+        <tr><td class="num">3</td><td>几岁才可以骑自行车上马路？</td><td><b>满 12 周岁</b>（现在只能在小区和公园骑）</td></tr>
+      </table>
+      <p style="font-size:14px;color:var(--ink-soft)">
+        加送一题给外婆：“头盔摔过一次还能戴吗？”——答“不能，要换”。答对同样有糖。
+      </p>
+
+      <h3>演练一：戴头盔比赛（1 分钟）</h3>
+      <ul class="plain">
+        <li>把头盔给小朋友，让他<b>自己戴</b>一遍，全家挑毛病。</li>
+        <li>检查三件事：<b>帽檐在眉毛上两指？带子在耳朵下成 V？下巴能塞一根手指？</b></li>
+        <li>让小朋友再给<b>爸爸/妈妈戴一次</b>——他当小老师，记得最牢。</li>
+      </ul>
+
+      <h3>演练二：全家做“四步检查操”（40 秒）</h3>
+      <ul class="plain">
+        <li>全家站着一起做，边做边念：<b>“捏一捏（双手握拳）、按一按（大拇指下压）、转一转（手腕画圈）、响一响（拍一下手）。”</b></li>
+        <li>配上动作就是一套手指操，<b>外婆也能跟着做</b>，节奏一出来全场都笑。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 白板画法 ============ -->
+  <h2>白板简笔画教程（30 秒画完）<span class="en">WHITEBOARD SKETCH GUIDE</span></h2>
+  <p>不会画画也没关系，下面都是几笔就能画出来的。边讲边画比画好更重要——<b>家人看的是你在画，不是画得好不好。</b></p>
+
+  <div class="drawbox">
+    <h3 style="margin-top:0">① 一辆自行车（4 笔）</h3>
+    <div class="drawsteps">
+      <div class="s">
+        <svg width="130" height="90" viewBox="0 0 130 90" fill="none" stroke="#3B78B5" stroke-width="3" stroke-linecap="round">
+          <circle cx="34" cy="56" r="20"/><circle cx="96" cy="56" r="20"/>
+        </svg>
+        <div class="cap">第 1 步：画两个圆（轮子）</div>
+      </div>
+      <div class="s">
+        <svg width="130" height="90" viewBox="0 0 130 90" fill="none" stroke="#3B78B5" stroke-width="3" stroke-linecap="round">
+          <circle cx="34" cy="56" r="20"/><circle cx="96" cy="56" r="20"/>
+          <path d="M34 56 L64 56 L78 30 L96 30" stroke="#E0703C"/>
+        </svg>
+        <div class="cap">第 2 步：连上横梁和前叉</div>
+      </div>
+      <div class="s">
+        <svg width="130" height="90" viewBox="0 0 130 90" fill="none" stroke="#3B78B5" stroke-width="3" stroke-linecap="round">
+          <circle cx="34" cy="56" r="20"/><circle cx="96" cy="56" r="20"/>
+          <path d="M34 56 L64 56 L78 30 L96 30"/><path d="M64 56 L78 30 L52 30 Z" stroke="#E0703C"/>
+          <path d="M52 30 L34 56" stroke="#E0703C"/>
+        </svg>
+        <div class="cap">第 3 步：加三角车架</div>
+      </div>
+      <div class="s">
+        <svg width="130" height="90" viewBox="0 0 130 90" fill="none" stroke="#3B78B5" stroke-width="3" stroke-linecap="round">
+          <circle cx="34" cy="56" r="20"/><circle cx="96" cy="56" r="20"/>
+          <path d="M34 56 L64 56 L78 30 L96 30"/><path d="M64 56 L78 30 L52 30 Z"/><path d="M52 30 L34 56"/>
+          <path d="M52 30 L46 18 M46 18 L58 18" stroke="#3E8E63"/><path d="M78 30 L72 20" stroke="#3E8E63"/>
+        </svg>
+        <div class="cap">第 4 步：车把 + 坐垫，完成</div>
+      </div>
+    </div>
+    <div class="tip">💡 圆画歪了没关系，<b>两个圆一大一小也很可爱</b>，小朋友反而更喜欢。</div>
+  </div>
+
+  <div class="drawbox">
+    <h3 style="margin-top:0">② 戴头盔的小人（标三个关键点）</h3>
+    <svg viewBox="0 0 640 200" width="100%" height="200" fill="none" stroke="#2C2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 小人 -->
+      <circle cx="200" cy="70" r="30" fill="#FFE3C9" stroke="#2C2620"/>
+      <path d="M170 60 A30 30 0 0 1 230 60 Z" fill="#3B78B5" stroke="#2C2620"/>
+      <path d="M170 62 L182 100 M230 62 L218 100" stroke="#2C2620"/>
+      <path d="M182 100 L218 100" stroke="#2C2620"/>
+      <path d="M200 100 L200 150" stroke="#2C2620"/>
+      <path d="M200 120 L170 140 M200 120 L230 140" stroke="#2C2620"/>
+      <path d="M200 150 L175 190 M200 150 L225 190" stroke="#2C2620"/>
+      <!-- 标注1 -->
+      <path d="M232 48 L300 30" stroke="#E0703C" stroke-dasharray="4 4"/>
+      <text x="308" y="26" fill="#E0703C" font-size="16" font-family="sans-serif" stroke="none">① 眉毛上方两指</text>
+      <!-- 标注2 -->
+      <path d="M230 88 L300 96" stroke="#E0703C" stroke-dasharray="4 4"/>
+      <text x="308" y="100" fill="#E0703C" font-size="16" font-family="sans-serif" stroke="none">② 耳朵下 V 字</text>
+      <!-- 标注3 -->
+      <path d="M212 100 L300 140" stroke="#E0703C" stroke-dasharray="4 4"/>
+      <text x="308" y="144" fill="#E0703C" font-size="16" font-family="sans-serif" stroke="none">③ 下巴扣：塞一根手指</text>
+      <text x="308" y="166" fill="#8A8377" font-size="13" font-family="sans-serif" stroke="none">（塞得进两根 = 太松）</text>
+    </svg>
+    <div class="tip">💡 画完让小朋友<b>拿手指上来量一量</b>，比讲十遍都管用。</div>
+  </div>
+
+  <div class="drawbox">
+    <h3 style="margin-top:0">③ 大车的盲区（讲“看不见你”时用）</h3>
+    <svg viewBox="0 0 640 190" width="100%" height="190" fill="none" stroke="#2C2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="40" y="40" width="180" height="90" rx="8" fill="#F1E4D3" stroke="#2C2620"/>
+      <rect x="228" y="55" width="70" height="60" rx="6" fill="#F1E4D3" stroke="#2C2620"/>
+      <circle cx="85" cy="140" r="16" fill="#fff" stroke="#2C2620"/><circle cx="230" cy="140" r="16" fill="#fff" stroke="#2C2620"/>
+      <text x="60" y="88" fill="#7A6A58" font-size="22" font-family="sans-serif" stroke="none">大货车</text>
+      <!-- 盲区 阴影 -->
+      <path d="M320 40 L560 40 L560 130 L320 130 Z" fill="url(#hatch)" stroke="#C4453B" stroke-dasharray="5 4"/>
+      <defs>
+        <pattern id="hatch" width="10" height="10" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="10" stroke="#F3C9C4" stroke-width="6"/>
+        </pattern>
+      </defs>
+      <text x="345" y="85" fill="#C4453B" font-size="20" font-family="sans-serif" stroke="none">司机看不见</text>
+      <text x="345" y="112" fill="#C4453B" font-size="16" font-family="sans-serif" stroke="none">的地方（盲区）</text>
+      <text x="60" y="175" fill="#5C534A" font-size="14" font-family="sans-serif" stroke="none">→ 骑车要离大车远远的，至少隔开一辆小汽车的距离</text>
+    </svg>
+  </div>
+
+  <!-- ============ 打印卡片 ============ -->
+  <h2>软板卡片（打印后剪下来贴上）<span class="en">PRINTABLE CARDS FOR THE SOFT BOARD</span></h2>
+  <div class="note">
+    建议用 <b>A4 纸、彩色打印</b>，每张卡片沿虚线剪开，用图钉或磁铁贴在软板上，挂在家门口或者放自行车的地方。
+    <b>外婆不识字也没关系——每张卡片都有大图标，看画就懂。</b>
+  </div>
+
+  <div class="cards">
+    <div class="card ok">
+      <div class="ico">🪖</div>
+      <div class="ttl">上车就戴头盔</div>
+      <div class="txt">眉毛上两指 · 耳朵下 V 字<br>下巴塞一根手指<br><b>摔过一次就要换</b></div>
+    </div>
+    <div class="card ok">
+      <div class="ico">✋👍🔄🔔</div>
+      <div class="ttl">捏 按 转 响</div>
+      <div class="txt">捏刹车 · 按轮胎<br>转轮子 · 响车铃<br><b>每次上车前 20 秒</b></div>
+    </div>
+    <div class="card warn">
+      <div class="ico">🚫</div>
+      <div class="ttl">12 岁不上马路</div>
+      <div class="txt">法律规定：满 12 周岁<br>才能在道路骑自行车<br><b>大人陪着也不行</b></div>
+    </div>
+    <div class="card ok">
+      <div class="ico">👉</div>
+      <div class="ttl">靠右边骑</div>
+      <div class="txt">顺着车流方向<br>不逆行、不并排<br>不与小伙伴追逐打闹</div>
+    </div>
+    <div class="card warn">
+      <div class="ico">🙌</div>
+      <div class="ttl">双手扶把</div>
+      <div class="txt">不撒把、不单手<br>不戴耳机、不看手机<br>眼睛看前方十米</div>
+    </div>
+    <div class="card ok">
+      <div class="ico">👕</div>
+      <div class="ttl">穿亮色 · 看得见</div>
+      <div class="txt">黄 / 橙 / 荧光绿<br>天黑必须有<b>车灯 + 反光条</b></div>
+    </div>
+    <div class="card warn">
+      <div class="ico">🌧️</div>
+      <div class="ttl">坏天气不骑</div>
+      <div class="txt">下雨地滑 · 大太阳太毒<br>雾霾天 · 天黑以后<br><b>这四种情况都别骑</b></div>
+    </div>
+    <div class="card ok">
+      <div class="ico">💧</div>
+      <div class="ttl">累了就停</div>
+      <div class="txt">骑 20-30 分钟歇一歇<br>腿酸膝盖疼 = 立刻停<br><b>疼不是“再坚持一下”</b></div>
+    </div>
+  </div>
+
+  <!-- ============ 结尾 ============ -->
+  <h2>结尾：全家三条约定<span class="en">FAMILY PROMISE</span></h2>
+  <div class="promise">
+    <p style="margin:0 0 6px;font-size:15px;color:var(--ink-soft)">
+      把下面三条<b>写在白板上</b>，全家念一遍，然后每个人签上名，贴在软板上（或家门口）。</p>
+    <ol>
+      <li>上车就戴头盔，谁都不例外。</li>
+      <li>上车前做一遍“捏、按、转、响”。</li>
+      <li>12 岁前只在小区和公园骑，绝不上马路。</li>
+    </ol>
+    <div class="sign">
+      <div>小朋友 签名</div>
+      <div>爸爸 签名</div>
+      <div>妈妈 签名</div>
+      <div>外婆 签名</div>
+    </div>
+  </div>
+
+  <div class="say">
+    <span class="tag">收尾台词（照着念）</span>
+    <p>今天讲的，其实就一句话：<b>骑车是件好事，但好事得配好规矩。</b></p>
+    <p><span class="stage">（看着小朋友）</span>你想骑车，爸爸特别支持。只要做到这三条，咱们随时出发。</p>
+    <p><span class="stage">（看着外婆）</span>妈，周末天气好，咱们找个平路的绿道，一家四口慢慢骑一圈，中午在外面吃碗面。</p>
+    <p>好，下课！<span class="stage">（击掌）</span></p>
+  </div>
+
+  <div class="note">
+    <b>给分享者的三个提醒：</b>
+    <ul class="plain" style="margin:6px 0 0">
+      <li><b>别超时。</b>如果时间紧，砍掉“省钱环保”和“车子被偷”两小块，核心（头盔 + 四步操 + 12 岁红线）一定要留。</li>
+      <li><b>每段都要提问。</b>小朋友注意力只有几分钟，一提问就回来；外婆被点名说话，参与感立刻上来。</li>
+      <li><b>让长辈的经验出镜。</b>外婆讲过的往事，比我们讲一百遍都管用——这是这场分享最值钱的部分。</li>
+    </ul>
+  </div>
+
+  <footer>
+    自行车骑行小课堂 · 家庭分享手册 ｜ 依据《中华人民共和国道路交通安全法实施条例》第七十二条：驾驶自行车、三轮车必须年满 12 周岁<br>
+    各地方可能有更细的规定，以当地交管部门要求为准
+  </footer>
+
+</div>
+</body>
+</html>

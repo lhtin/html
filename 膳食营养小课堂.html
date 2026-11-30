@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全家人的吃饭小课堂 · 膳食营养</title>
+<style>
+  :root{
+    --green:#2e9d5b; --green-l:#e6f6ec;
+    --yellow:#e9a800; --yellow-l:#fff6d6;
+    --red:#e04b3a; --red-l:#fdeceb;
+    --blue:#3b82c4; --blue-l:#e8f1fb;
+    --ink:#2b2b2b; --muted:#6b6b6b; --bg:#fffdf8; --line:#ece6da;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;font-size:17px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px 60px}
+  h1,h2,h3{line-height:1.35}
+  h2{font-size:28px;margin:54px 0 14px;display:flex;align-items:center;gap:10px}
+  h2 .no{background:var(--ink);color:#fff;border-radius:10px;padding:2px 12px;font-size:18px}
+  h3{font-size:21px;margin:26px 0 8px}
+  .hero{background:linear-gradient(135deg,#fff3c4 0%,#e3f6e9 55%,#e5f0fb 100%);padding:46px 22px 34px;text-align:center;border-bottom:3px dashed var(--line)}
+  .hero .emo{font-size:58px;letter-spacing:8px}
+  .hero h1{font-size:40px;margin:8px 0 4px}
+  .hero p{margin:4px 0;color:#444;font-size:18px}
+  .tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:15px}
+  .toc{position:sticky;top:0;z-index:9;background:rgba(255,253,248,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .toc a{color:var(--ink);text-decoration:none;font-size:14px;padding:3px 10px;border-radius:8px}
+  .toc a:hover{background:#f2ede2}
+  .toc button{border:none;background:var(--ink);color:#fff;border-radius:8px;padding:3px 12px;font-size:14px;cursor:pointer}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:14px 0;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+  .say{background:#fffbea;border-left:5px solid var(--yellow);border-radius:10px;padding:10px 16px;margin:10px 0}
+  .say b.who{color:#a06d00}
+  .ask{background:var(--blue-l);border-left:5px solid var(--blue);border-radius:10px;padding:10px 16px;margin:10px 0}
+  .do{background:var(--green-l);border-left:5px solid var(--green);border-radius:10px;padding:10px 16px;margin:10px 0}
+  .warn{background:var(--red-l);border-left:5px solid var(--red);border-radius:10px;padding:10px 16px;margin:10px 0}
+  .tip{font-size:14.5px;color:var(--muted);border-top:1px dashed var(--line);margin-top:10px;padding-top:8px}
+  .tip b{color:#555}
+  .big{font-size:52px;line-height:1.1}
+  .center{text-align:center}
+  .team{border-radius:16px;padding:16px;text-align:center;border:2px solid}
+  .team .big{margin-bottom:4px}
+  .team h4{margin:4px 0;font-size:22px}
+  .team p{margin:4px 0;font-size:15.5px}
+  .t-y{background:var(--yellow-l);border-color:#f3d36b}
+  .t-r{background:var(--red-l);border-color:#f2b0a8}
+  .t-g{background:var(--green-l);border-color:#9fd8b4}
+  .t-b{background:var(--blue-l);border-color:#a9c9ea}
+  .hand{text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px}
+  .hand .big{font-size:46px}
+  .hand b{display:block;font-size:18px}
+  .hand span{font-size:14px;color:var(--muted)}
+  .timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  @media(max-width:760px){.timeline{grid-template-columns:repeat(3,1fr)}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+  .step .m{font-size:13px;color:#fff;background:var(--ink);border-radius:999px;padding:1px 10px;display:inline-block}
+  .step .e{font-size:34px;margin:4px 0}
+  .step b{display:block;font-size:16px}
+  .step span{font-size:13px;color:var(--muted)}
+  .trap{border:2px solid #f2b0a8;border-radius:16px;background:#fff;padding:14px 16px;position:relative;overflow:hidden}
+  .trap .x{position:absolute;right:10px;top:4px;font-size:40px;color:var(--red);font-weight:900;opacity:.85}
+  .trap .ic{font-size:48px;line-height:1.2}
+  .trap h4{margin:4px 0 6px;font-size:20px;color:#b22b1c}
+  .trap .why{background:var(--red-l);border-radius:8px;padding:6px 10px;font-size:15.5px;margin:6px 0}
+  .trap ul{margin:6px 0 0;padding-left:20px;font-size:15.5px}
+  .trap .lvl{display:inline-block;font-size:12.5px;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle;color:#fff}
+  .lvl.fast{background:var(--red)} .lvl.slow{background:#e48a00}
+  table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f7f2e8}
+  .props{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:760px){.props{grid-template-columns:repeat(2,1fr)}}
+  .prop{background:#fff;border:1px dashed #d8cfbd;border-radius:12px;padding:10px;text-align:center;font-size:15px}
+  .prop .big{font-size:36px}
+  .rhyme{background:#fff;border:3px solid var(--green);border-radius:20px;padding:20px;text-align:center;font-size:26px;line-height:1.9;font-weight:600}
+  .rhyme small{display:block;font-size:14px;color:var(--muted);font-weight:400}
+  svg text{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  /* 打印卡片 */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .fc{border:2px dashed #bbb;border-radius:14px;height:165px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;position:relative;page-break-inside:avoid}
+  .fc .e{font-size:66px;line-height:1.1;position:relative}
+  .fc .n{font-size:22px;font-weight:700;margin-top:4px}
+  .fc .badge{position:absolute;right:-14px;bottom:-4px;font-size:32px}
+  .fc.head{border-style:solid;border-width:3px}
+  .fc.head .n{font-size:26px}
+  .chal td,.chal th{text-align:center;font-size:16px;height:52px}
+  .chal td:first-child{text-align:left}
+  .print-only{display:none}
+  .foot{margin-top:50px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  @media print{
+    body{background:#fff;font-size:14px}
+    .toc,.no-print{display:none!important}
+    .hero{background:#fff}
+    .page{page-break-before:always}
+    .card,.trap,.team{box-shadow:none}
+    .fc{height:150px}
+    h2{margin-top:20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="emo">🍚🥬🥚🍎🥛</div>
+  <h1>全家人的吃饭小课堂</h1>
+  <p><b>吃对了，身体才有力气；躲开坑，全家才平安</b></p>
+  <p style="font-size:15px;color:#666">客厅分享 · 约 15 分钟 · 用到：白板 + 软板 + 几样厨房里的东西</p>
+  <div class="tags">
+    <span class="tag">👧 6 岁小朋友听得懂</span>
+    <span class="tag">👵 外婆不认字也能看懂</span>
+    <span class="tag">✋ 用手量，不用记克数</span>
+    <span class="tag">📖 依据《中国居民膳食指南（2022）》</span>
+  </div>
+</div>
+
+<nav class="toc">
+  <a href="#prep">① 课前准备</a>
+  <a href="#flow">② 15分钟流程</a>
+  <a href="#s1">③ 讲稿</a>
+  <a href="#trap">④ 六个大坑</a>
+  <a href="#board">⑤ 白板/软板怎么摆</a>
+  <a href="#cards">⑥ 打印卡片</a>
+  <a href="#chal">⑦ 一周挑战表</a>
+  <a href="#facts">⑧ 知识底稿</a>
+  <button onclick="window.print()">🖨 打印</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= 课前准备 ================= -->
+<h2 id="prep"><span class="no">①</span>课前准备（提前 10 分钟弄好）</h2>
+
+<div class="props">
+  <div class="prop"><div class="big">🧂</div><b>一小碟盐 + 一个啤酒瓶盖</b><br>（把盖里的胶垫抠掉）</div>
+  <div class="prop"><div class="big">🥤</div><b>一瓶可乐 + 12 块方糖</b><br>（没方糖就用白糖+小碗）</div>
+  <div class="prop"><div class="big">🍽️</div><b>一个白瓷盘</b><br>（讲餐盘时举起来）</div>
+  <div class="prop"><div class="big">🥄</div><b>一个白瓷汤勺</b><br>（量油用）</div>
+  <div class="prop"><div class="big">🖍️</div><b>白板笔：绿/黄/红/黑</b><br>（没有红绿就用黑笔画符号）</div>
+  <div class="prop"><div class="big">📌</div><b>图钉或磁贴 20 个</b><br>（贴软板卡片）</div>
+  <div class="prop"><div class="big">✂️</div><b>打印第⑥部分卡片</b><br>（彩色打印，剪开）</div>
+  <div class="prop"><div class="big">⭐</div><b>一张小贴纸</b><br>（奖励小朋友答对）</div>
+</div>
+
+<div class="card">
+  <b>讲之前记住 4 句话：</b>
+  <ol style="margin:6px 0 0">
+    <li><b>说慢一点，多说家乡话。</b>外婆听不懂“克”“蛋白质”，就说“一拳头”“一瓶盖”“长力气”。</li>
+    <li><b>能拿实物就不用嘴说。</b>瓶盖装盐、可乐配方糖，比讲十句都管用。</li>
+    <li><b>让小朋友当“小老师”。</b>贴卡片、数颜色、举拳头都交给孩子，外婆看孩子做就记住了。</li>
+    <li><b>别吓人，也别说教。</b>大坑部分讲“怎么做”比讲“有多可怕”更重要；外婆的老习惯要夸着改，比如“您节省是好事，可发霉的花生咱真不能留”。</li>
+  </ol>
+</div>
+
+<!-- ================= 流程 ================= -->
+<h2 id="flow"><span class="no">②</span>15 分钟流程一览</h2>
+<div class="timeline">
+  <div class="step"><span class="m">1 分钟</span><div class="e">✊</div><b>开场</b><span>人要“加油”</span></div>
+  <div class="step"><span class="m">3 分钟</span><div class="e">⚡💪🛡️</div><b>食物三支队</b><span>白板 + 软板</span></div>
+  <div class="step"><span class="m">4 分钟</span><div class="e">🍽️</div><b>怎么吃</b><span>画餐盘 · 用手量</span></div>
+  <div class="step"><span class="m">4 分钟</span><div class="e">⚠️</div><b>六个大坑</b><span>软板贴红叉</span></div>
+  <div class="step"><span class="m">2 分钟</span><div class="e">🚦</div><b>红绿灯游戏</b><span>全家贴卡片</span></div>
+  <div class="step"><span class="m">1 分钟</span><div class="e">🎵</div><b>口诀收尾</b><span>发挑战表</span></div>
+</div>
+
+<!-- ================= 讲稿 ================= -->
+<h2 id="s1"><span class="no">③</span>讲稿（照着念也行）</h2>
+
+<!-- 第1步 -->
+<h3>第 1 步 · 开场：人也要“加油”（1 分钟）</h3>
+<div class="say"><b class="who">👉 你说：</b>“大家都伸出一只手，握个拳头——今天这个拳头很有用，等会儿要拿它量饭。”</div>
+<div class="ask"><b>🙋 问小朋友：</b>“汽车没油了还能跑吗？那我们人靠什么才有力气？”（等她答“吃饭”）</div>
+<div class="say"><b class="who">👉 你说：</b>“对！吃饭就是给身体加油。可要是给汽车加错了油，车就会坏。吃饭也一样，<b>吃对了长身体，吃错了会生病</b>。今天就学三件事：吃什么、吃多少、哪些东西碰都不能碰。”</div>
+
+<!-- 第2步 -->
+<h3>第 2 步 · 为什么要这样吃：食物分三支队伍（3 分钟）</h3>
+<p>在白板左边画三个圈（黄、红、绿），再把软板上的“队伍卡”贴出来。</p>
+<div class="grid g4">
+  <div class="team t-y"><div class="big">⚡</div><h4>力气队</h4><p>🍚🍞🍠🌽<br>米饭 馒头 面条 红薯 玉米</p><p><b>像汽油</b><br>让我们能跑能跳、能干活</p></div>
+  <div class="team t-r"><div class="big">💪</div><h4>长高队</h4><p>🥚🥛🐟🍗🫘<br>鸡蛋 牛奶 鱼 肉 豆腐</p><p><b>像盖房子的砖</b><br>小朋友长个子，外婆腿脚有劲</p></div>
+  <div class="team t-g"><div class="big">🛡️</div><h4>保护队</h4><p>🥬🥕🍅🍎🍌<br>青菜 胡萝卜 番茄 水果</p><p><b>像保安和清洁工</b><br>不容易生病，拉臭臭顺顺的</p></div>
+  <div class="team t-b"><div class="big">💧</div><h4>白开水</h4><p>🚰<br>白开水 · 淡茶</p><p><b>像小河</b><br>把好东西送到全身</p></div>
+</div>
+<div class="say"><b class="who">👉 你说：</b>“三支队伍各干各的活，<b>少了谁都不行</b>。就像踢球，光有前锋没有守门员，一定输。所以不能只吃爱吃的。”</div>
+<div class="ask"><b>🙋 互动：</b>拿起“鸡蛋”卡问小朋友：“鸡蛋是哪个队的？”让她自己贴到红圈旁边。再拿“青菜”“红薯”各问一次。</div>
+<div class="say"><b class="who">👉 对外婆说：</b>“外婆，长高队您也得吃。年纪大了不吃鸡蛋、肉、豆腐，腿上的肉会越来越少，走路没劲、容易摔跤。光喝稀饭配咸菜可不够。”</div>
+<div class="tip"><b>给你的小知识：</b>力气队＝碳水化合物；长高队＝蛋白质；保护队＝维生素、矿物质、膳食纤维。老人蛋白质吃不够会导致“肌少症”，是摔倒骨折的重要原因。</div>
+
+<!-- 第3步 -->
+<h3>第 3 步 · 怎么吃：一个盘子 + 一只手（4 分钟）</h3>
+
+<p><b>① 画餐盘</b>（白板中间画个大圆，边讲边画）：</p>
+<div class="grid g2" style="align-items:center">
+<svg viewBox="0 0 420 330" style="width:100%;max-width:440px">
+  <circle cx="190" cy="170" r="140" fill="#fff" stroke="#c9c1b0" stroke-width="6"/>
+  <path d="M190 30 A140 140 0 0 0 190 310 Z" fill="#dff3e6"/>
+  <path d="M190 30 A140 140 0 0 1 330 170 L190 170 Z" fill="#fff1c7"/>
+  <path d="M330 170 A140 140 0 0 1 190 310 L190 170 Z" fill="#fde0dc"/>
+  <line x1="190" y1="30" x2="190" y2="310" stroke="#c9c1b0" stroke-width="3"/>
+  <line x1="190" y1="170" x2="330" y2="170" stroke="#c9c1b0" stroke-width="3"/>
+  <text x="112" y="150" font-size="44" text-anchor="middle">🥬🥕</text>
+  <text x="112" y="200" font-size="22" text-anchor="middle" fill="#1f6e40" font-weight="700">青菜 一半</text>
+  <text x="255" y="112" font-size="36" text-anchor="middle">🍚</text>
+  <text x="255" y="145" font-size="19" text-anchor="middle" fill="#8a6400" font-weight="700">饭 1/4</text>
+  <text x="255" y="232" font-size="34" text-anchor="middle">🐟🥚</text>
+  <text x="255" y="265" font-size="19" text-anchor="middle" fill="#a3342a" font-weight="700">肉蛋豆 1/4</text>
+  <circle cx="380" cy="70" r="34" fill="#e8f1fb" stroke="#a9c9ea" stroke-width="3"/>
+  <text x="380" y="82" font-size="34" text-anchor="middle">🥛</text>
+  <text x="380" y="125" font-size="15" text-anchor="middle" fill="#2c5f93">一杯奶</text>
+  <text x="380" y="275" font-size="34" text-anchor="middle">🍎</text>
+  <text x="380" y="305" font-size="15" text-anchor="middle" fill="#555">水果</text>
+</svg>
+<div>
+  <div class="say"><b class="who">👉 你说：</b>“一个盘子，<b>一半装青菜</b>；另一半分成两块，<b>一块装饭，一块装肉、鱼、鸡蛋或豆腐</b>。旁边每天再来<b>一杯奶、一个水果</b>。”</div>
+  <div class="do"><b>✋ 动手：</b>举起白瓷盘，用手比一比“这一半是菜”。</div>
+</div>
+</div>
+
+<p><b>② 用手量</b>（全家一起伸手，这是外婆最好记的部分）：</p>
+<div class="grid g3">
+  <div class="hand"><div class="big">✊</div><b>饭：一拳头</b><span>每顿 · 最好有点杂粮、红薯、玉米</span></div>
+  <div class="hand"><div class="big">🤲</div><b>菜：两手一捧</b><span>每顿 · 一半以上是深绿色的菜</span></div>
+  <div class="hand"><div class="big">🖐️</div><b>肉鱼：一个手心</b><span>每顿 · 大小和厚度都跟手心差不多</span></div>
+  <div class="hand"><div class="big">🥚</div><b>鸡蛋：一天一个</b><span>蛋黄也要吃</span></div>
+  <div class="hand"><div class="big">🥛</div><b>奶：一天一杯</b><span>纯牛奶或酸奶，不是“乳饮料”</span></div>
+  <div class="hand"><div class="big">🍎</div><b>水果：一天一两个拳头</b><span>吃整个水果，不用果汁代替</span></div>
+</div>
+<div class="say"><b class="who">👉 你说：</b>“<b>用自己的手量</b>。小朋友手小，吃得就少；大人手大，吃得就多——刚刚好，谁都不用记数字。”</div>
+
+<p><b>③ 彩虹吃法</b></p>
+<div class="card center" style="font-size:40px;letter-spacing:6px">🍅 🥕 🌽 🥬 🍆 🫘 ⚫<div style="font-size:15px;letter-spacing:0;color:#666">红 · 橙 · 黄 · 绿 · 紫 · 白（豆腐）· 黑（木耳、黑米）</div></div>
+<div class="ask"><b>🙋 布置任务给小朋友：</b>“今天晚饭你来数数，桌上一共有几种颜色？能数到 5 种，就奖励一颗星星 ⭐。”</div>
+<div class="tip"><b>为什么：</b>不同颜色的蔬果带来不同的“小帮手”（维生素和植物化学物），颜色越多，营养越全。</div>
+
+<p><b>④ 三个“少一点”：盐、油、糖</b>（拿出实物演示，这一段最重要）</p>
+<div class="grid g3">
+  <div class="team t-r"><div class="big">🧂</div><h4>盐</h4><p>大人一天<b>不到一平瓶盖</b><br>小朋友<b>大半瓶盖</b></p><p style="font-size:14px">酱油、咸菜、腊肉、方便面里<br>都“藏”着盐</p></div>
+  <div class="team t-y"><div class="big">🫗</div><h4>油</h4><p>每人一天<br><b>不超过 3 白瓷勺</b></p><p style="font-size:14px">少油炸，多蒸、煮、炖</p></div>
+  <div class="team t-b"><div class="big">🍬</div><h4>糖</h4><p>一瓶可乐 ≈ <b>12 块方糖</b></p><p style="font-size:14px">渴了喝白开水，不喝甜饮料</p></div>
+</div>
+<div class="do"><b>✋ 演示：</b>① 把盐倒满啤酒瓶盖、刮平：“这是一个大人一整天的量，三顿饭加起来，包括酱油里的。”<br>② 把可乐放桌上，旁边一块一块摆出 12 块方糖，让小朋友数：“这瓶可乐里就有这么多糖。”</div>
+<div class="say"><b class="who">👉 为什么少盐（对外婆说）：</b>“盐吃多了，血管就像水压太高的水管，时间长了会‘爆管’——就是<b>高血压、中风</b>。您这个年纪最要当心，咸菜、腊肉少吃点。”</div>
+<div class="say"><b class="who">👉 为什么少糖（对小朋友说）：</b>“糖是<b>蛀牙虫最爱吃的饭</b>。你吃糖，蛀牙虫也吃饱了，就在你牙上打洞。”</div>
+<div class="say"><b class="who">👉 为什么少油：</b>“油太多，人会变胖，血管也会被油堵住。”</div>
+
+<p><b>⑤ 三个好习惯</b></p>
+<div class="grid g3">
+  <div class="hand"><div class="big">💧</div><b>多喝白开水</b><span>外婆不渴也要喝：小口、多次。<br>老人“渴的感觉”会变迟钝</span></div>
+  <div class="hand"><div class="big">😋</div><b>慢慢嚼</b><span>“胃里没有牙齿”，一口嚼多下再咽</span></div>
+  <div class="hand"><div class="big">🌅</div><b>早饭要吃好</b><span>有饭、有蛋或奶、有点菜果</span></div>
+</div>
+
+<!-- 第4步 大坑 -->
+<h2 id="trap"><span class="no">④</span>第 4 步 · 六个大坑（4 分钟）</h2>
+<div class="say"><b class="who">👉 你说：</b>“接下来这 6 样，有的<b>吃一次就可能送医院</b>，有的是<b>慢慢把身体吃坏</b>。我每说一个，小朋友就在软板上给它贴个大红叉 ❌。”</div>
+
+<div class="grid g2">
+  <div class="trap"><span class="x">✕</span>
+    <div class="ic">🥜🌽🦠</div>
+    <h4>坑 1：发霉的粮食和坚果 <span class="lvl fast">致癌</span></h4>
+    <div class="why">霉里有一种毒（黄曲霉毒素），<b>很厉害的致癌物，煮、炒、蒸都杀不死</b>。</div>
+    <ul>
+      <li>发霉的花生、玉米、大米、瓜子——<b>整袋扔，挑掉坏的也不行</b></li>
+      <li>嗑到<b>发苦</b>的瓜子、花生，马上吐掉、漱口</li>
+      <li>木筷子、木砧板发黑长霉就换，筷子<b>半年换一次</b></li>
+    </ul>
+  </div>
+  <div class="trap"><span class="x">✕</span>
+    <div class="ic">⚫🌙⏰</div>
+    <h4>坑 2：泡太久的木耳、银耳 <span class="lvl fast">可致命</span></h4>
+    <div class="why">泡太久会长出一种细菌毒素（米酵菌酸），<b>高温也去不掉、没有解药</b>，每年都有全家中毒的事。</div>
+    <ul>
+      <li>木耳、银耳<b>现泡现吃</b>，放冰箱里泡，<b>几个小时就够</b></li>
+      <li><b>泡了一整夜</b>、发黏、有怪味的，直接扔</li>
+      <li>放久了的米粉、河粉、凉皮、自家发酵的米面，同样要当心</li>
+    </ul>
+  </div>
+  <div class="trap"><span class="x">✕</span>
+    <div class="ic">🫛🥔🌱</div>
+    <h4>坑 3：没煮熟的豆子、发芽的土豆 <span class="lvl fast">中毒</span></h4>
+    <div class="why">它们身上自带“天然毒”，<b>熟透了才没毒</b>，发芽变绿了毒更多。</div>
+    <ul>
+      <li>四季豆、扁豆：炒到<b>颜色变深、没有生豆味</b>才能吃</li>
+      <li>豆浆：刚冒泡是“假开”，<b>再小火煮 5 分钟</b></li>
+      <li>土豆发芽多、皮发绿，<b>整个扔掉</b></li>
+    </ul>
+  </div>
+  <div class="trap"><span class="x">✕</span>
+    <div class="ic">🍄</div>
+    <h4>坑 4：野蘑菇 <span class="lvl fast">可致命</span></h4>
+    <div class="why">毒蘑菇和好蘑菇长得几乎一样，<b>看颜色、银针、大蒜都分不出来</b>。是我国食物中毒死人最多的原因。</div>
+    <ul>
+      <li>山上、路边、草地上的蘑菇<b>不采、不买、不吃</b></li>
+      <li>别人送的野蘑菇，也不吃</li>
+      <li>吃了蘑菇肚子疼、想吐，<b>马上打 120</b></li>
+    </ul>
+  </div>
+  <div class="trap"><span class="x">✕</span>
+    <div class="ic">🥒🥓🍜</div>
+    <h4>坑 5：看不见的盐 <span class="lvl slow">慢慢伤身</span></h4>
+    <div class="why">不会马上出事，但<b>天天太咸，几年后血管就坏了</b>：高血压、中风、胃病。</div>
+    <ul>
+      <li>咸菜、腊肉、榨菜、方便面、酱油都是“盐大户”</li>
+      <li>放了酱油、蚝油就少放盐；<b>出锅前再放盐</b>，少放也有咸味</li>
+      <li>腌菜少吃，要吃也等<b>腌够 20 天</b>以后</li>
+    </ul>
+  </div>
+  <div class="trap"><span class="x">✕</span>
+    <div class="ic">🥤🍟🍬</div>
+    <h4>坑 6：甜饮料和零食 <span class="lvl slow">慢慢伤身</span></h4>
+    <div class="why">糖多、油多、盐多，<b>蛀牙、长胖，还会吃不下正经饭</b>。</div>
+    <ul>
+      <li>家里不囤可乐、果汁饮料、乳饮料，<b>渴了喝白开水</b></li>
+      <li>辣条、薯片、香肠火腿肠，偶尔吃一点，不当饭</li>
+      <li>不拿零食当“奖励”，用贴纸、讲故事代替</li>
+    </ul>
+  </div>
+</div>
+
+<div class="warn" style="margin-top:16px">
+<b>还有 5 个小提醒（时间够就说，不够就贴在冰箱上）：</b>
+<ol style="margin:4px 0 0">
+  <li>🧊 <b>剩菜</b>放冰箱，一天内吃完、热透再吃；绿叶菜尽量当顿吃完。</li>
+  <li>🔪 <b>切生肉和切熟菜</b>的刀、板分开用。</li>
+  <li>🐟 <b>鱼刺卡喉咙</b>：不吞饭团、不喝醋，去医院。</li>
+  <li>🍮 <b>吃东西不说笑打闹</b>；果冻别吸着吃，防止噎住。</li>
+  <li>💊 <b>保健品不是药</b>，不能治病。“免费讲座、送鸡蛋、包治百病”的推销，外婆一定别信。</li>
+</ol>
+</div>
+<div class="say"><b class="who">👉 你说：</b>“记不住名字没关系，就记一句：<b>发霉的、泡久的、没熟的、野生的，不吃！</b>”</div>
+
+<!-- 第5步 -->
+<h3>第 5 步 · 红绿灯游戏（2 分钟）</h3>
+<p>软板分三栏：<b style="color:var(--green)">🟢 天天吃</b> ｜ <b style="color:var(--yellow)">🟡 偶尔吃一点</b> ｜ <b style="color:var(--red)">🔴 不能吃</b>。把食物卡倒扣成一叠，小朋友和外婆轮流摸一张，自己决定贴哪栏，其他人说“对不对”。</p>
+<table>
+  <tr><th style="width:18%">🟢 天天吃</th><td>🥬青菜 🥕胡萝卜 🍅番茄 🍎苹果 🍌香蕉 🍚米饭 🍠红薯 🌽玉米 🥚鸡蛋 🥛牛奶 🐟鱼 🫘豆腐 💧白开水</td></tr>
+  <tr><th>🟡 偶尔吃一点</th><td>🍰蛋糕 🍬糖 🍟薯片 🌭火腿肠 🥒咸菜 🍜方便面 🥤可乐</td></tr>
+  <tr><th>🔴 不能吃</th><td>🥜发霉花生 ⚫泡一夜的木耳 🍄野蘑菇 🥔发芽土豆 🫛没熟的四季豆</td></tr>
+</table>
+<div class="tip"><b>提示：</b>可乐贴在黄灯和红灯之间都可以讨论——对小朋友说“最好不喝”就行。不要求全对，关键是让她们说出“为什么”。</div>
+
+<!-- 第6步 -->
+<h3>第 6 步 · 口诀收尾（1 分钟）</h3>
+<div class="rhyme">
+  菜占一半盘，饭肉各一边；<br>
+  天天奶和蛋，颜色要齐全；<br>
+  白水多喝点，盐糖少一点；<br>
+  发霉野蘑菇，坚决不沾边！
+  <small>你念一句，全家跟一句，念两遍。最后把⑦“一周挑战表”贴到冰箱上。</small>
+</div>
+
+<!-- ================= 布置图 ================= -->
+<h2 id="board" class="page"><span class="no">⑤</span>白板和软板怎么摆</h2>
+<div class="grid g2">
+<div class="card">
+  <b>白板（边讲边画）</b>
+  <svg viewBox="0 0 440 280" style="width:100%;margin-top:8px">
+    <rect x="5" y="5" width="430" height="270" rx="10" fill="#fff" stroke="#999" stroke-width="3"/>
+    <text x="70" y="32" font-size="15" text-anchor="middle" fill="#333" font-weight="700">左：三支队</text>
+    <circle cx="70" cy="75" r="30" fill="#fff6d6" stroke="#e9a800" stroke-width="3"/><text x="70" y="83" font-size="22" text-anchor="middle">⚡</text>
+    <circle cx="70" cy="145" r="30" fill="#fdeceb" stroke="#e04b3a" stroke-width="3"/><text x="70" y="153" font-size="22" text-anchor="middle">💪</text>
+    <circle cx="70" cy="215" r="30" fill="#e6f6ec" stroke="#2e9d5b" stroke-width="3"/><text x="70" y="223" font-size="22" text-anchor="middle">🛡️</text>
+    <text x="220" y="32" font-size="15" text-anchor="middle" fill="#333" font-weight="700">中：餐盘</text>
+    <circle cx="220" cy="145" r="85" fill="#fff" stroke="#888" stroke-width="3"/>
+    <path d="M220 60 A85 85 0 0 0 220 230 Z" fill="#e6f6ec"/>
+    <line x1="220" y1="60" x2="220" y2="230" stroke="#888" stroke-width="2"/>
+    <line x1="220" y1="145" x2="305" y2="145" stroke="#888" stroke-width="2"/>
+    <text x="175" y="150" font-size="14" text-anchor="middle">青菜</text>
+    <text x="262" y="110" font-size="14" text-anchor="middle">饭</text>
+    <text x="262" y="190" font-size="14" text-anchor="middle">肉蛋豆</text>
+    <text x="370" y="32" font-size="15" text-anchor="middle" fill="#333" font-weight="700">右：三个少</text>
+    <text x="370" y="85" font-size="26" text-anchor="middle">🧂 ↓</text>
+    <text x="370" y="145" font-size="26" text-anchor="middle">🫗 ↓</text>
+    <text x="370" y="205" font-size="26" text-anchor="middle">🍬 ↓</text>
+    <text x="220" y="262" font-size="13" text-anchor="middle" fill="#666">最后在底部写口诀</text>
+  </svg>
+</div>
+<div class="card">
+  <b>软板（贴卡片）</b>
+  <svg viewBox="0 0 440 280" style="width:100%;margin-top:8px">
+    <rect x="5" y="5" width="430" height="270" rx="10" fill="#f1e2c6" stroke="#b8946a" stroke-width="3"/>
+    <text x="220" y="30" font-size="15" text-anchor="middle" fill="#5a3d1c" font-weight="700">上半：红绿灯三栏（第 5 步用）</text>
+    <rect x="20" y="40" width="125" height="110" rx="8" fill="#e6f6ec" stroke="#2e9d5b" stroke-width="2"/>
+    <rect x="158" y="40" width="125" height="110" rx="8" fill="#fff6d6" stroke="#e9a800" stroke-width="2"/>
+    <rect x="296" y="40" width="125" height="110" rx="8" fill="#fdeceb" stroke="#e04b3a" stroke-width="2"/>
+    <text x="82" y="70" font-size="15" text-anchor="middle">🟢 天天吃</text>
+    <text x="220" y="70" font-size="15" text-anchor="middle">🟡 偶尔吃</text>
+    <text x="358" y="70" font-size="15" text-anchor="middle">🔴 不能吃</text>
+    <text x="82" y="112" font-size="22" text-anchor="middle">🥬🥚🍚</text>
+    <text x="220" y="112" font-size="22" text-anchor="middle">🍟🍰</text>
+    <text x="358" y="112" font-size="22" text-anchor="middle">🍄🥔</text>
+    <text x="220" y="180" font-size="15" text-anchor="middle" fill="#5a3d1c" font-weight="700">下半：六个大坑（第 4 步贴 ❌）</text>
+    <g font-size="24" text-anchor="middle">
+      <rect x="20" y="192" width="60" height="70" rx="6" fill="#fff"/><text x="50" y="235">🥜</text>
+      <rect x="88" y="192" width="60" height="70" rx="6" fill="#fff"/><text x="118" y="235">⚫</text>
+      <rect x="156" y="192" width="60" height="70" rx="6" fill="#fff"/><text x="186" y="235">🫛</text>
+      <rect x="224" y="192" width="60" height="70" rx="6" fill="#fff"/><text x="254" y="235">🍄</text>
+      <rect x="292" y="192" width="60" height="70" rx="6" fill="#fff"/><text x="322" y="235">🧂</text>
+      <rect x="360" y="192" width="60" height="70" rx="6" fill="#fff"/><text x="390" y="235">🥤</text>
+    </g>
+  </svg>
+</div>
+</div>
+<div class="tip">第 2 步时，可以先把“力气队 / 长高队 / 保护队”三张队伍卡临时贴在软板上半区，食物卡贴在下面；到第 5 步再换成红绿灯三栏。</div>
+
+<!-- ================= 打印卡片 ================= -->
+<h2 id="cards" class="page"><span class="no">⑥</span>打印卡片（彩色打印 → 沿虚线剪开）</h2>
+<p class="no-print" style="color:var(--muted);font-size:15px">点上方“🖨 打印”即可；建议 A4 彩打，每张卡约一张扑克牌大小。</p>
+
+<h3>栏目 / 队伍卡</h3>
+<div class="cards">
+  <div class="fc head" style="border-color:#e9a800;background:#fff6d6"><div class="e">⚡</div><div class="n">力气队</div></div>
+  <div class="fc head" style="border-color:#e04b3a;background:#fdeceb"><div class="e">💪</div><div class="n">长高队</div></div>
+  <div class="fc head" style="border-color:#2e9d5b;background:#e6f6ec"><div class="e">🛡️</div><div class="n">保护队</div></div>
+  <div class="fc head" style="border-color:#3b82c4;background:#e8f1fb"><div class="e">💧</div><div class="n">白开水</div></div>
+  <div class="fc head" style="border-color:#2e9d5b;background:#e6f6ec"><div class="e">🟢</div><div class="n">天天吃</div></div>
+  <div class="fc head" style="border-color:#e9a800;background:#fff6d6"><div class="e">🟡</div><div class="n">偶尔吃</div></div>
+  <div class="fc head" style="border-color:#e04b3a;background:#fdeceb"><div class="e">🔴</div><div class="n">不能吃</div></div>
+  <div class="fc head" style="border-color:#e04b3a;background:#fff"><div class="e" style="color:#e04b3a;font-weight:900">✕</div><div class="n">大红叉（打 6 张）</div></div>
+</div>
+
+<h3>食物卡</h3>
+<div class="cards">
+  <div class="fc"><div class="e">🥬</div><div class="n">青菜</div></div>
+  <div class="fc"><div class="e">🥕</div><div class="n">胡萝卜</div></div>
+  <div class="fc"><div class="e">🍅</div><div class="n">番茄</div></div>
+  <div class="fc"><div class="e">🍎</div><div class="n">苹果</div></div>
+  <div class="fc"><div class="e">🍌</div><div class="n">香蕉</div></div>
+  <div class="fc"><div class="e">🍚</div><div class="n">米饭</div></div>
+  <div class="fc"><div class="e">🍠</div><div class="n">红薯</div></div>
+  <div class="fc"><div class="e">🌽</div><div class="n">玉米</div></div>
+  <div class="fc"><div class="e">🥚</div><div class="n">鸡蛋</div></div>
+  <div class="fc"><div class="e">🥛</div><div class="n">牛奶</div></div>
+  <div class="fc"><div class="e">🐟</div><div class="n">鱼</div></div>
+  <div class="fc"><div class="e">🫘</div><div class="n">豆腐 / 豆子</div></div>
+  <div class="fc"><div class="e">🍗</div><div class="n">鸡肉</div></div>
+  <div class="fc"><div class="e">💧</div><div class="n">白开水</div></div>
+  <div class="fc"><div class="e">🥤</div><div class="n">可乐</div></div>
+  <div class="fc"><div class="e">🍟</div><div class="n">薯片</div></div>
+  <div class="fc"><div class="e">🍰</div><div class="n">蛋糕</div></div>
+  <div class="fc"><div class="e">🍬</div><div class="n">糖果</div></div>
+  <div class="fc"><div class="e">🌭</div><div class="n">火腿肠</div></div>
+  <div class="fc"><div class="e">🥒</div><div class="n">咸菜</div></div>
+  <div class="fc"><div class="e">🍜</div><div class="n">方便面</div></div>
+</div>
+
+<h3 class="page">大坑卡（红灯）</h3>
+<div class="cards">
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🥜<span class="badge">🦠</span></div><div class="n">发霉的花生</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🌽<span class="badge">🦠</span></div><div class="n">发霉的玉米</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">⚫<span class="badge">🌙</span></div><div class="n">泡一夜的木耳</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🍄</div><div class="n">野蘑菇</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🥔<span class="badge">🌱</span></div><div class="n">发芽的土豆</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🫛<span class="badge" style="font-size:22px;color:#e04b3a;font-weight:900">生</span></div><div class="n">没熟的四季豆</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🫗<span class="badge" style="font-size:22px;color:#e04b3a;font-weight:900">生</span></div><div class="n">没煮透的豆浆</div></div>
+  <div class="fc" style="border-color:#e04b3a"><div class="e">🧂<span class="badge">⬆️</span></div><div class="n">太咸</div></div>
+</div>
+
+<!-- ================= 挑战表 ================= -->
+<h2 id="chal" class="page"><span class="no">⑦</span>全家一周挑战表（贴冰箱，做到就贴 ⭐ 或画 ✓）</h2>
+<table class="chal">
+  <tr><th style="width:30%">今天做到了吗？</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr>
+  <tr><td>🌈 饭桌上有 5 种颜色</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>🥚🥛 吃了鸡蛋、喝了奶</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>🤲 每顿青菜有一捧</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>💧 没喝甜饮料，喝白开水</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>🧂 菜没有做太咸</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td>😋 慢慢嚼，不边吃边玩</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<div class="tip">小朋友负责贴星星，外婆负责“检查”——让两个人互相监督，效果最好。一周集满 30 颗星，全家去公园玩一次。</div>
+
+<!-- ================= 知识底稿 ================= -->
+<h2 id="facts"><span class="no">⑧</span>给分享者的知识底稿（被问到时心里有数）</h2>
+<table>
+  <tr><th>项目</th><th>成年人 / 老人（每天）</th><th>6 岁小朋友（每天）</th><th>家里怎么量</th></tr>
+  <tr><td>🧂 盐</td><td>&lt; 5 克</td><td>&lt; 4 克</td><td>去胶垫啤酒瓶盖平平一盖约 5～6 克；10 毫升酱油约含 1.5 克盐</td></tr>
+  <tr><td>🫗 油</td><td>25～30 克</td><td>20～25 克</td><td>白瓷汤勺一勺约 10 克</td></tr>
+  <tr><td>🍬 添加糖</td><td>&lt; 50 克，最好 &lt; 25 克</td><td>越少越好，最好 &lt; 25 克</td><td>500 毫升可乐约含 50 多克糖</td></tr>
+  <tr><td>🥬 蔬菜</td><td>≥ 300 克，深色占一半</td><td>约 300 克</td><td>每顿两手一捧</td></tr>
+  <tr><td>🍎 水果</td><td>200～350 克</td><td>150～200 克</td><td>1～2 个拳头</td></tr>
+  <tr><td>🥛 奶</td><td>300～500 克</td><td>≥ 300 克</td><td>一大杯</td></tr>
+  <tr><td>🥚🐟 蛋、鱼、肉</td><td>合计 120～200 克，每天 1 个蛋，每周吃 2 次鱼</td><td>合计约 100 克</td><td>每顿一个手心</td></tr>
+  <tr><td>🍚 主食</td><td>多样，含全谷物/杂豆、薯类</td><td>同左</td><td>每顿一拳头</td></tr>
+  <tr><td>💧 饮水</td><td>1500～1700 毫升</td><td>800～1000 毫升</td><td>普通水杯约 250 毫升：大人 6～7 杯，孩子 3～4 杯</td></tr>
+</table>
+
+<details>
+  <summary>被问到“为什么”时可以这样答（展开）</summary>
+  <ul>
+    <li><b>“霉的切掉一块不就行了？”</b>——霉菌的“根”早就长进去了，毒素也散开了；黄曲霉毒素要 280℃ 以上才分解，家里炒菜做不到。粮食、坚果发霉整份扔。</li>
+    <li><b>“木耳泡一晚上怎么会有毒？”</b>——泡发时间长、温度高，容易长椰毒假单胞菌，产生米酵菌酸，耐高温、无特效解毒药，中毒死亡率很高。冷藏泡发、现泡现吃即可。</li>
+    <li><b>“以前天天吃咸菜也没事？”</b>——高盐的伤害是慢慢积累的，等到高血压、中风才发现就晚了。我国居民平均吃盐量远超推荐量，盐多是中风的主要危险因素之一。</li>
+    <li><b>“老人吃素清淡点不是更健康？”</b>——清淡指少盐少油，不是不吃肉蛋奶。老人蛋白质不够，肌肉流失快，容易摔倒、骨折、抵抗力下降。</li>
+    <li><b>“小孩喝果汁总比可乐好吧？”</b>——果汁也去掉了纤维、糖很集中，最好吃整个水果，渴了喝白开水。</li>
+    <li><b>“银针变黑才有毒？”</b>——这是老说法，只对含硫的东西有反应，对毒蘑菇、米酵菌酸都没用。</li>
+  </ul>
+</details>
+
+<div class="foot">
+  内容依据：中国营养学会《中国居民膳食指南（2022）》《中国学龄儿童膳食指南（2022）》《中国老年人膳食指南（2022）》，以及国家卫生健康委、国家市场监管总局历年发布的食物中毒防范提示（黄曲霉毒素、米酵菌酸、毒蘑菇、四季豆、发芽土豆等）。数字均为约数，用于家庭科普；有慢性病（如糖尿病、肾病）的家人请遵医嘱。
+</div>
+
+</div>
+</body>
+</html>

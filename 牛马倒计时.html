@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛马倒计时</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: #1f2d3d;
+  }
+  /* ===== 背景场景 ===== */
+  .scene { position: fixed; inset: 0; z-index: 0; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+
+  .cloud { animation: drift linear infinite; }
+  .cloud.c1 { animation-duration: 90s; }
+  .cloud.c2 { animation-duration: 130s; animation-delay: -40s; }
+  .cloud.c3 { animation-duration: 110s; animation-delay: -80s; }
+  @keyframes drift { from { transform: translateX(-400px); } to { transform: translateX(1900px); } }
+
+  .wave { animation: wave ease-in-out infinite alternate; }
+  .wave.w1 { animation-duration: 6s; }
+  .wave.w2 { animation-duration: 8s; animation-delay: -2s; }
+  .wave.w3 { animation-duration: 5s; animation-delay: -1s; }
+  @keyframes wave { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+
+  .shine { animation: shine 3s ease-in-out infinite alternate; }
+  @keyframes shine { from { opacity: .25; } to { opacity: .75; } }
+
+  .gull { animation: fly 40s linear infinite; }
+  .gull.g2 { animation-duration: 55s; animation-delay: -20s; }
+  @keyframes fly { from { transform: translate(-100px, 0); } 50% { transform: translate(800px, -30px); } to { transform: translate(1700px, 10px); } }
+
+  /* ===== 倒计时卡片 ===== */
+  .wrap {
+    position: relative; z-index: 1;
+    height: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 9vh;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 28px;
+    padding: 36px 56px 30px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(30, 60, 90, 0.10);
+    text-shadow: 0 1px 6px rgba(255,255,255,.55);
+    min-width: min(560px, 92vw);
+  }
+  h1 {
+    font-size: clamp(28px, 4.5vw, 44px);
+    letter-spacing: 8px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ff7a45, #f5222d 50%, #fa8c16);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .sub { margin-top: 10px; font-size: 15px; color: #4a5a6a; letter-spacing: 1px; }
+  .sub b { color: #d4380d; }
+
+  .days {
+    margin: 22px 0 6px;
+    display: flex; align-items: baseline; justify-content: center; gap: 10px;
+  }
+  .days .num {
+    font-size: clamp(72px, 13vw, 140px);
+    font-weight: 900;
+    line-height: 1;
+    color: #0b3d5c;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 4px 0 rgba(255,255,255,.6);
+  }
+  .days .unit { font-size: 28px; font-weight: 700; color: #0b3d5c; }
+
+  .hms { display: flex; justify-content: center; gap: 14px; margin-top: 14px; }
+  .hms div {
+    background: rgba(11, 61, 92, 0.85);
+    color: #fff;
+    border-radius: 12px;
+    padding: 8px 14px;
+    min-width: 72px;
+  }
+  .hms span { display: block; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hms small { font-size: 12px; opacity: .8; }
+
+  .stats {
+    margin-top: 22px;
+    display: flex; justify-content: center; gap: 28px; flex-wrap: wrap;
+    font-size: 14px; color: #3a4a5a;
+  }
+  .stats b { font-size: 20px; color: #0b3d5c; margin: 0 2px; font-variant-numeric: tabular-nums; }
+
+  .quote { margin-top: 20px; font-size: 14px; color: #5a6a7a; font-style: italic; min-height: 20px; }
+
+  .done .num { color: #d4380d; }
+</style>
+</head>
+<body>
+
+<!-- ============ 山海背景 ============ -->
+<div class="scene">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#7ec8ec"/>
+      <stop offset="55%" stop-color="#bfe6f5"/>
+      <stop offset="100%" stop-color="#ffe8c9"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff6d5" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#ffe29a" stop-opacity=".6"/>
+      <stop offset="100%" stop-color="#ffe29a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9db8d0"/>
+      <stop offset="100%" stop-color="#c3d6e4"/>
+    </linearGradient>
+    <linearGradient id="mtMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5f8fa8"/>
+      <stop offset="100%" stop-color="#8fb3c4"/>
+    </linearGradient>
+    <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d7a5e"/>
+      <stop offset="100%" stop-color="#2c5e48"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#a9d3df"/>
+      <stop offset="8%"   stop-color="#5fa7bf"/>
+      <stop offset="35%"  stop-color="#1f7596"/>
+      <stop offset="65%"  stop-color="#17617f"/>
+      <stop offset="88%"  stop-color="#2a9fa8"/>
+      <stop offset="100%" stop-color="#5fcfc2"/>
+    </linearGradient>
+    <!-- 天光倒映：地平线附近的雾气 -->
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff1d6" stop-opacity=".75"/>
+      <stop offset="100%" stop-color="#fff1d6" stop-opacity="0"/>
+    </linearGradient>
+    <!-- 水面纹理：横向拉长的噪声，随时间缓慢流动 -->
+    <filter id="ripple" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.045" numOctaves="3" seed="7" result="n">
+        <animate attributeName="baseFrequency" dur="24s" values="0.004 0.045;0.007 0.055;0.004 0.045" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 1
+                0 0 0 0 1
+                0 0 0 0 1
+                0 0 0 2.6 -1.25"/>
+    </filter>
+    <filter id="rippleDark" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.06" numOctaves="2" seed="21" result="n">
+        <animate attributeName="baseFrequency" dur="30s" values="0.006 0.06;0.009 0.07;0.006 0.06" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 0.02
+                0 0 0 0 0.20
+                0 0 0 0 0.30
+                0 0 0 2.2 -1.0"/>
+    </filter>
+    <!-- 太阳倒影用的细碎闪光 -->
+    <filter id="glitter" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.35" numOctaves="2" seed="3" result="n">
+        <animate attributeName="seed" dur="6s" values="3;9;4;12;3" repeatCount="indefinite" calcMode="discrete"/>
+      </feTurbulence>
+      <feColorMatrix in="n" type="matrix"
+        values="0 0 0 0 1
+                0 0 0 0 0.97
+                0 0 0 0 0.85
+                0 0 0 6 -3.6"/>
+    </filter>
+    <linearGradient id="glitterFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".15"/>
+    </linearGradient>
+    <mask id="glitterMask">
+      <ellipse cx="1180" cy="700" rx="130" ry="185" fill="url(#glitterFade)"/>
+    </mask>
+    <clipPath id="seaClip"><rect x="0" y="540" width="1600" height="260"/></clipPath>
+    <linearGradient id="shallow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4fd1c5" stop-opacity=".0"/>
+      <stop offset="100%" stop-color="#7fe3d6" stop-opacity=".85"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6e0b5"/>
+      <stop offset="100%" stop-color="#e8c88f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 天空 -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+
+  <!-- 太阳 -->
+  <circle cx="1180" cy="300" r="180" fill="url(#sunGlow)"/>
+  <circle cx="1180" cy="300" r="55" fill="#fff3c4"/>
+
+  <!-- 云 -->
+  <g class="cloud c1" opacity=".9">
+    <ellipse cx="200" cy="140" rx="90" ry="28" fill="#fff"/>
+    <ellipse cx="250" cy="120" rx="60" ry="32" fill="#fff"/>
+    <ellipse cx="160" cy="125" rx="45" ry="24" fill="#fff"/>
+  </g>
+  <g class="cloud c2" opacity=".8">
+    <ellipse cx="100" cy="230" rx="70" ry="20" fill="#fff"/>
+    <ellipse cx="140" cy="215" rx="45" ry="24" fill="#fff"/>
+  </g>
+  <g class="cloud c3" opacity=".85">
+    <ellipse cx="300" cy="80" rx="110" ry="26" fill="#fff"/>
+    <ellipse cx="350" cy="62" rx="60" ry="28" fill="#fff"/>
+  </g>
+
+  <!-- 海鸥 -->
+  <g class="gull" stroke="#2d3e50" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M100 260 q12 -12 24 0 q12 -12 24 0"/>
+  </g>
+  <g class="gull g2" stroke="#2d3e50" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M60 320 q9 -9 18 0 q9 -9 18 0"/>
+    <path d="M110 300 q7 -7 14 0 q7 -7 14 0"/>
+  </g>
+
+  <!-- 远山 -->
+  <path d="M0 470 L120 380 L230 430 L360 330 L480 410 L600 360 L720 430 L860 350 L980 420 L1100 380 L1240 440 L1380 360 L1500 410 L1600 380 L1600 520 L0 520 Z"
+        fill="url(#mtFar)" opacity=".85"/>
+  <!-- 中景山（带雪顶） -->
+  <path d="M0 520 L90 450 L180 490 L320 360 L450 480 L560 430 L640 500 L0 540 Z" fill="url(#mtMid)"/>
+  <path d="M290 388 L320 360 L352 392 L335 386 L320 398 L305 386 Z" fill="#f2f7fa"/>
+  <path d="M1000 520 L1120 420 L1220 470 L1340 380 L1460 460 L1600 410 L1600 540 L1000 540 Z" fill="url(#mtMid)"/>
+  <path d="M1310 406 L1340 380 L1372 410 L1352 404 L1340 414 L1326 404 Z" fill="#f2f7fa"/>
+
+  <!-- 近景山（左侧岬角，伸入海中） -->
+  <path d="M0 400 C80 380 150 420 220 470 C280 510 330 540 420 560 L0 600 Z" fill="url(#mtNear)"/>
+  <path d="M0 470 C60 460 110 490 160 520 C220 555 300 575 380 580 L0 620 Z" fill="#24503d" opacity=".7"/>
+
+  <!-- 海面 -->
+  <rect x="0" y="540" width="1600" height="360" fill="url(#sea)"/>
+
+  <g clip-path="url(#seaClip)">
+    <!-- 深色水纹（波谷） -->
+    <rect x="0" y="540" width="1600" height="260" filter="url(#rippleDark)" opacity=".55"/>
+    <!-- 亮色水纹（波峰受光），近处更明显 -->
+    <rect x="0" y="540" width="1600" height="260" filter="url(#ripple)" opacity=".28"/>
+    <!-- 地平线雾气 -->
+    <rect x="0" y="540" width="1600" height="70" fill="url(#haze)"/>
+    <!-- 近岸浅水泛青 -->
+    <rect x="0" y="700" width="1600" height="100" fill="url(#shallow)" opacity=".6"/>
+    <!-- 远山倒影 -->
+    <g opacity=".16" transform="translate(0 1080) scale(1 -1)">
+      <path d="M1000 520 L1120 420 L1220 470 L1340 380 L1460 460 L1600 410 L1600 540 L1000 540 Z" fill="#12384d"/>
+    </g>
+    <!-- 太阳倒影：碎闪光 -->
+    <g mask="url(#glitterMask)">
+      <rect x="1000" y="540" width="360" height="260" filter="url(#glitter)" class="shine"/>
+    </g>
+  </g>
+  <!-- 海平线高光 -->
+  <rect x="0" y="539" width="1600" height="2" fill="#f3fbfd" opacity=".75"/>
+
+  <!-- 小帆船 -->
+  <g transform="translate(760 560)">
+    <path d="M0 0 L50 0 L42 10 L8 10 Z" fill="#7a4a2a"/>
+    <path d="M25 -2 L25 -55 L50 -4 Z" fill="#fff"/>
+    <path d="M23 -2 L23 -42 L4 -4 Z" fill="#ffd8a8"/>
+  </g>
+
+  <!-- 波浪 -->
+  <!-- 透视浪纹：越近越宽越亮 -->
+  <g class="wave w1" fill="none" stroke="#e8f6fa" stroke-width="1" opacity=".28">
+    <path d="M-60 566 q20 -3 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0"/>
+    <path d="M-60 590 q30 -5 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>
+  </g>
+  <g class="wave w2" fill="none" stroke="#f2fbfd" stroke-width="1.6" opacity=".34">
+    <path d="M-60 625 q45 -8 90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0 t90 0"/>
+    <path d="M-60 660 q60 -11 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>
+  </g>
+  <g class="wave w3" fill="none" stroke="#ffffff" stroke-width="2.2" opacity=".4" stroke-linecap="round">
+    <path d="M-60 705 q80 -14 160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0 t160 0"/>
+    <path d="M-60 750 q100 -16 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0"/>
+  </g>
+
+  <!-- 浅滩 -->
+  <path d="M0 740 C300 720 600 760 900 745 C1200 730 1400 760 1600 740 L1600 800 L0 800 Z" fill="url(#shallow)"/>
+
+  <!-- 沙滩 -->
+  <path d="M0 790 C250 770 520 800 820 785 C1120 770 1380 795 1600 780 L1600 900 L0 900 Z" fill="url(#sand)"/>
+  <!-- 浪花白边 -->
+  <g class="wave w3">
+    <path d="M-40 790 C250 770 520 800 820 785 C1120 770 1380 795 1640 780" fill="none" stroke="#fff" stroke-width="5" opacity=".85" stroke-linecap="round"/>
+  </g>
+
+  <!-- 椰子树 -->
+  <g transform="translate(1420 880)">
+    <path d="M0 0 C10 -80 -5 -160 30 -250" stroke="#7a5230" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <g fill="#2f7d4f">
+      <path d="M30 -250 C-30 -280 -90 -260 -120 -220 C-70 -250 -20 -250 30 -245 Z"/>
+      <path d="M30 -250 C80 -290 150 -280 180 -240 C130 -260 80 -255 30 -245 Z"/>
+      <path d="M30 -250 C10 -310 -40 -330 -80 -320 C-30 -305 0 -280 28 -248 Z"/>
+      <path d="M30 -250 C60 -320 110 -330 140 -310 C100 -300 60 -280 32 -248 Z"/>
+      <path d="M30 -250 C-20 -230 -50 -180 -55 -140 C-30 -185 0 -220 30 -246 Z"/>
+      <path d="M30 -250 C80 -230 110 -180 115 -150 C90 -190 60 -225 30 -246 Z"/>
+    </g>
+    <circle cx="24" cy="-240" r="8" fill="#6b4423"/>
+    <circle cx="38" cy="-238" r="8" fill="#5a3a1e"/>
+  </g>
+
+  <!-- 沙滩上的小物件：遮阳伞 -->
+  <g transform="translate(240 860)">
+    <line x1="0" y1="0" x2="10" y2="-110" stroke="#8a6a4a" stroke-width="4"/>
+    <path d="M-70 -95 Q10 -170 90 -125 Z" fill="#ff7a45"/>
+    <path d="M-70 -95 Q-10 -150 10 -112 Z" fill="#fff" opacity=".9"/>
+    <path d="M30 -117 Q60 -150 90 -125 Z" fill="#fff" opacity=".9"/>
+  </g>
+</svg>
+</div>
+
+<!-- ============ 倒计时 ============ -->
+<div class="wrap">
+  <div class="card" id="card">
+    <h1>牛马倒计时</h1>
+    <div class="sub">距离 <b>2029 年 2 月 12 日</b> 还有</div>
+
+    <div class="days">
+      <span class="num" id="days">--</span>
+      <span class="unit">天</span>
+    </div>
+
+
+    <div class="stats">
+      <div>约 <b id="weeks">--</b> 周</div>
+      <div>还需搬砖 <b id="workdays">--</b> 个工作日</div>
+      <div>还能过 <b id="weekends">--</b> 个周末</div>
+    </div>
+
+    <div class="quote" id="quote"></div>
+  </div>
+</div>
+
+<script>
+  // 目标：2029-02-12 00:00:00（本地时间）
+  const TARGET = new Date(2029, 1, 12, 0, 0, 0);
+  const pad = n => String(n).padStart(2, '0');
+
+  const quotes = [
+    '今天也是为了海边退休生活而努力的一天 🌊',
+    '工位只是驿站，海边才是归宿。',
+    '再坚持一下，椰子树在等你。',
+    '牛马虽累，终有上岸之日。',
+    '每过一天，离沙滩就近一步。',
+    '摸鱼要适度，上岸要彻底。'
+  ];
+  document.getElementById('quote').textContent =
+    quotes[Math.floor(Math.random() * quotes.length)];
+
+  // 统计从今天到目标日期（不含）之间的工作日 / 周末数量（不考虑法定节假日调休）
+  function countDays(from, to) {
+    let work = 0, sat = 0;
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    while (d < to) {
+      const w = d.getDay();
+      if (w === 0 || w === 6) { if (w === 6) sat++; }
+      else work++;
+      d.setDate(d.getDate() + 1);
+    }
+    return { work, sat };
+  }
+
+  let lastDateKey = '';
+  function tick() {
+    const now = new Date();
+    let diff = TARGET - now;
+
+    if (diff <= 0) {
+      document.getElementById('card').classList.add('done');
+      document.getElementById('days').textContent = '0';
+      document.querySelector('.sub').innerHTML = '<b>恭喜上岸！🎉 海边见！</b>';
+      document.getElementById('weeks').textContent = 0;
+      document.getElementById('workdays').textContent = 0;
+      document.getElementById('weekends').textContent = 0;
+      return;
+    }
+
+    // 按自然日计算剩余天数（与日历一致）
+    const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((TARGET - today0) / 86400000);
+    document.getElementById('days').textContent = days;
+
+    const key = today0.toDateString();
+    if (key !== lastDateKey) {
+      lastDateKey = key;
+      const { work, sat } = countDays(today0, TARGET);
+      document.getElementById('weeks').textContent = (days / 7).toFixed(1);
+      document.getElementById('workdays').textContent = work;
+      document.getElementById('weekends').textContent = sat;
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

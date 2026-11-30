@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>了不起的小壁虎 · 家庭小课堂</title>
+<style>
+  :root{
+    --bg:#fdf6e9; --panel:#fffdf7; --ink:#4a3a28; --soft:#8a755c;
+    --accent:#e8862e; --accent-soft:#fbe8d0; --green:#6f9d5c; --green-soft:#e6f0df;
+    --red:#d95c4a; --red-soft:#fbe3de; --gold:#c99a3f;
+    --shadow:0 10px 30px rgba(120,90,50,.14);
+    --radius:28px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+  }
+  .deck{position:relative;width:100%;height:100%}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:4vh 5vw;align-items:center;justify-content:center;gap:2.2vh;
+  }
+  .slide.active{display:flex;animation:fadeIn .45s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:700;font-size:clamp(14px,1.6vw,20px);padding:.4em 1.2em;border-radius:999px;letter-spacing:.15em;
+  }
+  h1{font-size:clamp(34px,5.2vw,72px);line-height:1.25;text-align:center;font-weight:800}
+  h2{font-size:clamp(26px,3.4vw,48px);line-height:1.3;text-align:center;font-weight:800}
+  .sub{font-size:clamp(17px,1.9vw,26px);color:var(--soft);text-align:center}
+  .big-line{font-size:clamp(22px,2.6vw,38px);font-weight:700;text-align:center;line-height:1.6}
+  .big-line em{font-style:normal;color:var(--accent)}
+
+  .split{display:flex;width:100%;max-width:1200px;gap:3vw;align-items:center;flex:1;min-height:0}
+  .split.flip{flex-direction:row-reverse}
+  .pic{flex:1.15;min-width:0;display:flex;align-items:center;justify-content:center;height:100%}
+  .pic img{max-width:100%;max-height:58vh;object-fit:contain;border-radius:24px;box-shadow:var(--shadow);background:#fff}
+  .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center}
+
+  .card{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:2.6vh 2vw;width:100%;
+  }
+  .point{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(19px,2.1vw,30px);line-height:1.65;font-weight:600}
+  .point + .point{margin-top:1.4vh}
+  .point .ico{flex:none;font-size:1.25em;line-height:1.4}
+  .point b{color:var(--accent)}
+  .note-tag{
+    align-self:flex-start;background:var(--green-soft);color:#3f6a2f;border-radius:16px;
+    padding:.5em 1.1em;font-size:clamp(15px,1.5vw,21px);font-weight:700;
+  }
+
+  .riddle{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:4.5vh 4vw;max-width:900px;text-align:center;
+  }
+  .riddle .verse{font-size:clamp(24px,3vw,44px);line-height:2;font-weight:700}
+  .lizard-big{font-size:clamp(80px,14vw,180px);line-height:1}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:100%;max-width:1200px}
+  .grid3 .card{text-align:center;padding:3vh 1.4vw}
+  .grid3 .emoji{font-size:clamp(38px,4.5vw,64px)}
+  .grid3 h3{font-size:clamp(19px,2vw,28px);margin:.5em 0 .35em}
+  .grid3 p{font-size:clamp(15px,1.55vw,21px);color:var(--soft);line-height:1.6}
+
+  .fact-row{display:flex;gap:1.4vw;width:100%;max-width:1100px}
+  .fact-row .card{flex:1;text-align:center;padding:2.4vh 1vw}
+
+  /* quiz */
+  .quiz{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:1.4vh}
+  .q{
+    background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:1.6vh 1.6vw;cursor:pointer;user-select:none;transition:transform .15s;
+  }
+  .q:hover{transform:scale(1.015)}
+  .q .question{font-size:clamp(18px,2vw,27px);font-weight:700;display:flex;gap:.6em;align-items:baseline}
+  .q .question .no{color:var(--accent)}
+  .q .answer{
+    max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s ease;
+    font-size:clamp(17px,1.8vw,24px);color:var(--green);font-weight:700;
+  }
+  .q.open .answer{max-height:120px;margin-top:.5em}
+
+  /* controls */
+  .hud{
+    position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;z-index:50;pointer-events:none;
+  }
+  .hud > *{pointer-events:auto}
+  .pageno{font-size:15px;color:var(--soft);background:rgba(255,253,247,.9);border-radius:999px;padding:4px 14px;font-weight:700}
+  .btns{display:flex;gap:8px}
+  .btn{
+    border:none;background:rgba(255,253,247,.95);color:var(--ink);font-size:16px;font-weight:700;
+    border-radius:999px;padding:8px 18px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn:hover{background:var(--accent-soft);color:var(--accent)}
+  .btn.arrow{font-size:20px;padding:6px 16px}
+  .dots{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:50}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#e2d4bd;transition:all .25s}
+  .dots i.on{background:var(--accent);width:22px;border-radius:999px}
+
+  /* speaker notes */
+  .notes{display:none}
+  body.show-notes .notes{display:block}
+  .notes{
+    background:#fff8e6;border:2px dashed var(--gold);border-radius:18px;
+    padding:1.4vh 1.4vw;max-width:1100px;font-size:clamp(14px,1.45vw,19px);line-height:1.75;color:#7a5c1e;
+  }
+  .notes b{color:#a2741f}
+
+  .task-card{
+    background:var(--accent-soft);border-radius:24px;padding:2.2vh 2.4vw;max-width:900px;width:100%;
+    font-size:clamp(19px,2.1vw,29px);line-height:1.8;font-weight:600;
+  }
+  .three-words{display:flex;gap:1.4vw;max-width:1100px;width:100%}
+  .three-words .card{flex:1;text-align:center}
+  .three-words .card .emo{font-size:clamp(34px,4vw,56px)}
+  .three-words .card p{font-size:clamp(17px,1.8vw,24px);font-weight:700;margin-top:.4em}
+
+  @media (max-width:760px){
+    .split,.split.flip{flex-direction:column}
+    .pic img{max-height:34vh}
+    .grid3{grid-template-columns:1fr;gap:1.2vh}
+    .fact-row{flex-direction:column}
+    .three-words{flex-direction:column}
+    .slide{padding:3vh 5vw;overflow-y:auto;justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="deck" id="deck">
+
+  <!-- 0 封面 -->
+  <section class="slide">
+    <img src="images/01-cover.jpg" alt="小壁虎" style="max-width:min(880px,86vw);max-height:52vh;border-radius:28px;box-shadow:var(--shadow)">
+    <h1>了不起的小壁虎</h1>
+    <p class="sub">🏠 家庭自然小课堂 · 大约 15 分钟 · 适合全家一起看</p>
+  </section>
+
+  <!-- 1 猜谜语 -->
+  <section class="slide">
+    <span class="kicker">开 场 · 猜 一 猜</span>
+    <div class="riddle">
+      <div class="verse">
+        身体扁扁墙上爬，<br>
+        眼睛圆圆夜里忙，<br>
+        遇到危险甩尾巴，<br>
+        尾巴断了还会长。
+      </div>
+      <p class="big-line" style="margin-top:2vh">猜一种家里能见到的小动物 🤔</p>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先让小朋友和外婆一起猜，鼓励每个人说一个答案，不用急着揭晓。猜出来后大声说："对啦，就是小壁虎！"（约1分钟）</div>
+  </section>
+
+  <!-- 2 长什么样 -->
+  <section class="slide">
+    <span class="kicker">第 一 部 分</span>
+    <h2>壁虎长什么样？</h2>
+    <div class="split">
+      <div class="pic"><img src="images/02-body.jpg" alt="壁虎的身体结构"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">👀</span><span>一对<b>大眼睛</b>，晚上看得特别清楚</span></div>
+          <div class="point"><span class="ico">📄</span><span>身体<b>扁扁的</b>，方便贴在墙上</span></div>
+          <div class="point"><span class="ico">🦶</span><span>四条腿，每个脚有<b>五个脚趾</b></span></div>
+          <div class="point"><span class="ico">➰</span><span>一条<b>长长的尾巴</b>，是它的"救命宝贝"</span></div>
+        </div>
+        <span class="note-tag">🙌 提问：家里见过壁虎的请举手！</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>指着图一个个说部位，请小朋友跟着念。重点强调"扁身体"和"大眼睛"，为后面的三大绝招做铺垫。（约1分钟）</div>
+  </section>
+
+  <!-- 3 绝招一 -->
+  <section class="slide">
+    <span class="kicker">绝 招 一</span>
+    <h2>飞檐走壁，掉不下来！</h2>
+    <div class="split flip">
+      <div class="pic"><img src="images/03-foot.jpg" alt="壁虎的脚掌"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🔍</span><span>壁虎的脚底，藏着<b>几十万根小毛毛</b>，我们眼睛根本看不见</span></div>
+          <div class="point"><span class="ico">🤲</span><span>每根小毛毛都像一只<b>小小的手</b>，一起扒住墙</span></div>
+          <div class="point"><span class="ico">🧲</span><span>所以它能爬墙、爬玻璃，<b>倒挂在天花板上</b>也不掉！</span></div>
+        </div>
+        <span class="note-tag">🔬 科学家还照着壁虎的脚，发明了会爬墙的机器人呢！</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>可以做个动作：把手掌张开贴在墙上用力压，问"我们的手为什么爬不上去？"再揭晓壁虎脚底的秘密——是很多很多小毛毛，不是胶水也不是吸盘。（约1.5分钟）</div>
+  </section>
+
+  <!-- 4 放大看脚底 -->
+  <section class="slide">
+    <span class="kicker">绝 招 一 · 深 入</span>
+    <h2>把脚底放大、放大、再放大！🔍</h2>
+    <div class="split">
+      <div class="pic"><img src="images/09-magnify.jpg" alt="壁虎脚掌分级放大示意图"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">1️⃣</span><span>肉眼看：脚底<b>平平的</b>，什么也没有</span></div>
+          <div class="point"><span class="ico">2️⃣</span><span>放大镜看：全是<b>细细的小毛毛</b>，密得像一把小刷子</span></div>
+          <div class="point"><span class="ico">3️⃣</span><span>显微镜看：每根小毛毛的头上，又分出<b>上千个更小的"小铲子"</b>，比头发丝细几百倍</span></div>
+          <div class="point"><span class="ico">💪</span><span>一个"小铲子"的力气小得看不见，<b>几十亿个一起使劲</b>——能吊起比它自己重好几十倍的东西！</span></div>
+        </div>
+        <span class="note-tag">🖍️ 白板：跟着画"脚掌 → 小毛毛 → 小铲子"三级放大图，边画边念</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>全场最"哇塞"的一段。在白板上画一个大脚掌，然后画一个圈连到旁边"放大"，再画一个圈再"放大"，一层层往里画。每画一层就问："猜猜这里面还藏着什么？"数字不用精确，说"很多很多、数都数不清"就行。（约1.5分钟）</div>
+  </section>
+
+  <!-- 5 不是吸盘 -->
+  <section class="slide">
+    <span class="kicker">绝 招 一 · 小 实 验</span>
+    <h2>它不是吸盘，也不是胶水！</h2>
+    <div class="grid3">
+      <div class="card" style="background:var(--red-soft)">
+        <div class="emoji">❌</div>
+        <h3>不是吸盘</h3>
+        <p>吸盘要靠空气才吸得住。<br>科学家试过，在没有空气的地方，<b>壁虎照样粘得住</b>，所以不是吸盘。</p>
+      </div>
+      <div class="card" style="background:var(--red-soft)">
+        <div class="emoji">❌</div>
+        <h3>不是胶水</h3>
+        <p>胶水会留下黏糊糊的印子。<br>可壁虎爬过的地方<b>干干净净</b>，它的脚一直是干的。</p>
+      </div>
+      <div class="card" style="background:var(--green-soft)">
+        <div class="emoji">✅</div>
+        <h3>是"轻轻地抱住"</h3>
+        <p>小毛毛贴得特别特别近的时候，就会产生一种<b>互相吸引的小力量</b>。几十亿个加在一起，就抱得牢牢的。</p>
+      </div>
+    </div>
+    <p class="big-line">🙌 一起试：手掌"啪"地贴在墙上压一压——我们<b>没有小毛毛</b>，所以爬不上去！</p>
+    <div class="notes">💡 <b>给分享者：</b>边说边做动作，让全家一起把手掌贴墙试试。再补充一个真实的事：科学家照着壁虎的脚，做出了"爬墙手套"，人戴上一副，真的能像蜘蛛侠一样爬玻璃墙！（约1.5分钟）</div>
+  </section>
+
+  <!-- 4 绝招二 -->
+  <section class="slide">
+    <span class="kicker">绝 招 二</span>
+    <h2>关键时刻，丢尾巴保命！</h2>
+    <div class="split">
+      <div class="pic"><img src="images/04-tail.jpg" alt="壁虎断尾求生"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">😱</span><span>被敌人抓住时，尾巴<b>"啪"地自己断掉</b></span></div>
+          <div class="point"><span class="ico">🐛</span><span>断掉的尾巴在地上<b>扭来扭去</b>，敌人看呆了</span></div>
+          <div class="point"><span class="ico">🏃</span><span>壁虎趁机<b>飞快逃走</b>——这叫"丢车保帅"</span></div>
+          <div class="point"><span class="ico">🌱</span><span>别担心，<b>两三个月后</b>，一根新尾巴就长回来啦</span></div>
+        </div>
+        <span class="note-tag">✨ 冷知识：新长出来的尾巴，颜色和花纹可能和原来不一样哦！</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>这是全场最有戏剧性的一段，可以演一下：假装抓住尾巴，"啪"断了，尾巴还在扭，壁虎跑了。外婆一定记得"壁虎尾巴"的老故事，可以请外婆讲两句。（约2分钟）</div>
+  </section>
+
+  <!-- 5 绝招三 -->
+  <section class="slide">
+    <span class="kicker">绝 招 三</span>
+    <h2>夜晚的小卫士</h2>
+    <div class="split flip">
+      <div class="pic"><img src="images/05-night.jpg" alt="壁虎夜里捕食"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">☀️</span><span>白天躲进墙缝里<b>睡大觉</b></span></div>
+          <div class="point"><span class="ico">🌙</span><span>晚上才出门，它的眼睛<b>夜里看得比我们清楚得多</b></span></div>
+          <div class="point"><span class="ico">💡</span><span>喜欢守在<b>灯的旁边</b>——因为灯下面虫子最多！</span></div>
+        </div>
+        <span class="note-tag">🙌 提问：为什么路灯下面总是很多小飞虫？（虫子喜欢灯光）</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>结合生活经验讲："夏天晚上，墙上灯边一动不动的小家伙，多半就是壁虎在等饭吃。"可以问小朋友晚上见过没。（约1分钟）</div>
+  </section>
+
+  <!-- 6 舔眼睛 -->
+  <section class="slide">
+    <span class="kicker">有 趣 的 冷 知 识</span>
+    <h2>壁虎没有眼皮，怎么"闭眼睛"？</h2>
+    <div class="split">
+      <div class="pic"><img src="images/06-tongue.jpg" alt="壁虎用舌头舔眼睛"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">😳</span><span>我们困了会眨眼，壁虎<b>根本没有眼皮</b>，没法眨眼！</span></div>
+          <div class="point"><span class="ico">👅</span><span>它就用<b>长舌头舔一舔</b>眼睛，把灰尘擦干净</span></div>
+          <div class="point"><span class="ico">🧼</span><span>就像自带一块<b>"小抹布"</b>，是不是很聪明？</span></div>
+        </div>
+        <span class="note-tag">😆 小朋友可以做"不许眨眼"的小挑战：谁能坚持1分钟不眨眼？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>这一页最好玩。先问"我们困了怎么办？"（眨眼、闭眼）再抛出"壁虎没有眼皮！"制造惊讶，最后玩10秒不眨眼挑战活跃气氛。（约1分钟）</div>
+  </section>
+
+  <!-- 眼睛：摘不下来的护目镜 -->
+  <section class="slide">
+    <span class="kicker">冷 知 识 · 深 入</span>
+    <h2>它的眼睛上，戴着一副"摘不下来的护目镜"🥽</h2>
+    <div class="split flip">
+      <div class="pic"><img src="images/10-eye.jpg" alt="壁虎眼睛的透明膜和舌头"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🪟</span><span>我们的眼皮像<b>小窗帘</b>，能拉上拉下；壁虎的眼皮却和眼睛<b>长在一起</b>了，变成一层透明的薄膜</span></div>
+          <div class="point"><span class="ico">😵‍💫</span><span>既然<b>摘不下来</b>，落到上面的灰尘、水汽就擦不掉——像眼镜片糊了、手机屏沾了指纹，<b>看什么都是花花的</b></span></div>
+          <div class="point"><span class="ico">👅</span><span>所以壁虎"随身带抹布"：<b>长舌头一伸，从头舔到尾</b>，一舔就干净了</span></div>
+          <div class="point"><span class="ico">🦟</span><span>非擦不可！眼睛糊了就<b>看不见虫子在哪</b>，晚上就要饿肚子啦</span></div>
+        </div>
+        <span class="note-tag">😆 小挑战：全家一起"10 秒不眨眼"，试试眼皮有多重要！</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>强烈建议带个道具——拿一张<b>透明保鲜膜或塑料片</b>蒙在眼前，请小朋友和外婆都试一试"摘不下来、看东西发花"是什么感觉，再演示用手指"擦一擦"。全家一定会笑。📌 <b>软板：</b>提前画/打印一张壁虎大眼睛图贴在软板上，让孩子上来指一指"抹布（舌头）在哪里"。（约1.5分钟）</div>
+  </section>
+
+  <!-- 睡觉怎么办 -->
+  <section class="slide">
+    <span class="kicker">大 家 一 定 会 问</span>
+    <h2>眼睛闭不上，那它怎么睡觉？😴</h2>
+    <div class="fact-row">
+      <div class="card"><div style="font-size:2.4em">🌞</div><p class="big-line" style="font-size:clamp(18px,1.9vw,25px)">白天躲进<b>墙缝、柜子后面、屋檐</b>里，安安静静地待着</p></div>
+      <div class="card"><div style="font-size:2.4em">😌</div><p class="big-line" style="font-size:clamp(18px,1.9vw,25px)">不用闭眼，只要<b>周围变暗、没有动静</b>，它就能睡着</p></div>
+      <div class="card"><div style="font-size:2.4em">➖</div><p class="big-line" style="font-size:clamp(18px,1.9vw,25px)">白天它的瞳孔会缩成<b>一条细缝</b>——像"拉上百叶窗"，光就进不去了</p></div>
+    </div>
+    <p class="big-line">🧠 小结：壁虎不是"不会闭眼"，而是<b>换了个办法</b>保护眼睛——<em>透明护目镜 + 舌头抹布 + 白天缩瞳孔</em></p>
+    <div class="notes">💡 <b>给分享者：</b>这个问题小朋友一定会问，提前准备好。可以顺带说"我们困了眨眼睛、拉窗帘；壁虎是躲进缝里、把眼睛的小窗户关小"。（约1分钟）</div>
+  </section>
+
+  <!-- 7 好朋友 -->
+  <section class="slide">
+    <span class="kicker">第 二 部 分</span>
+    <h2>壁虎是我们家里的好朋友</h2>
+    <div class="fact-row">
+      <div class="card"><div class="point" style="justify-content:center"><span class="ico" style="font-size:2em">🦟</span></div><p class="big-line" style="font-size:clamp(18px,2vw,26px)">爱吃蚊子、苍蝇、飞蛾</p></div>
+      <div class="card"><div class="point" style="justify-content:center"><span class="ico" style="font-size:2em">🌃</span></div><p class="big-line" style="font-size:clamp(18px,2vw,26px)">一个晚上能吃掉<b style="color:var(--accent)">几十只</b>害虫</p></div>
+      <div class="card"><div class="point" style="justify-content:center"><span class="ico" style="font-size:2em">🏅</span></div><p class="big-line" style="font-size:clamp(18px,2vw,26px)">不咬家具、不偷吃，<b style="color:var(--accent)">免费"灭蚊员"</b></p></div>
+    </div>
+    <p class="big-line">所以壁虎来了，不用赶它走——它是来帮我们<b>消灭蚊子</b>的！👏</p>
+    <div class="notes">💡 <b>给分享者：</b>给外婆重点讲这页："它不搞破坏，专吃烦人的蚊子苍蝇，是家里的帮手。"（约1分钟）</div>
+  </section>
+
+  <!-- 8 大家族 -->
+  <section class="slide">
+    <span class="kicker">第 三 部 分</span>
+    <h2>壁虎的大家族</h2>
+    <div class="split flip">
+      <div class="pic"><img src="images/07-kinds.jpg" alt="不同种类的壁虎"></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🌍</span><span>全世界有 <b>1500 多种</b>壁虎</span></div>
+          <div class="point"><span class="ico">🎨</span><span>有绿的、黄的、灰的，花纹各不相同</span></div>
+          <div class="point"><span class="ico">📜</span><span>古代人给壁虎起了个好听的名字，叫<b>"守宫"</b>——守护家宅的意思</span></div>
+        </div>
+        <span class="note-tag">🏡 老话叫"守宫"，就是守着家里的宫殿，多吉利呀！</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>"守宫"这个名字外婆可能听说过，可以互动一下。顺带说：大壁虎（蛤蚧）还是珍稀动物。（约1分钟）</div>
+  </section>
+
+  <!-- 9 辟谣 -->
+  <section class="slide">
+    <span class="kicker">别 相 信 这 些 传 言</span>
+    <h2>这些说法，是真的吗？</h2>
+    <div class="grid3">
+      <div class="card">
+        <div class="emoji">🚫</div>
+        <h3>"壁虎尿有毒"</h3>
+        <p>假的！壁虎的便便没有毒。<br>碰到了用清水<b>洗洗手</b>就好。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🚫</div>
+        <h3>"尾巴会钻进耳朵"</h3>
+        <p>不可能！壁虎最怕人了，<br>躲我们还来不及呢。</p>
+      </div>
+      <div class="card">
+        <div class="emoji">🚫</div>
+        <h3>"壁虎会咬人"</h3>
+        <p>它胆子很小，<b>不主动咬人</b>。<br>我们不去抓，它也不会惹我们。</p>
+      </div>
+    </div>
+    <p class="big-line">记住：壁虎很害羞，<em>我们不打扰，它不麻烦我们</em> 🤝</p>
+    <div class="notes">💡 <b>给分享者：</b>用"是真的吗？"开头，一页一页揭晓"假的！"。这些老传言外婆可能听过，认真澄清，让老人放心。（约1.5分钟）</div>
+  </section>
+
+  <!-- 10 保护 -->
+  <section class="slide">
+    <span class="kicker">重 要 的 事</span>
+    <h2>壁虎是保护动物，不能抓！</h2>
+    <div class="riddle" style="max-width:960px">
+      <div class="big-line" style="line-height:2">
+        🦎 在我们国家，壁虎属于<b style="color:var(--red)">有重要生态价值的保护动物</b><br>
+        ❌ 随便捕捉、买卖壁虎，是<b style="color:var(--red)">违法</b>的！<br>
+        ✅ 遇到它：不打、不抓、不喷药，<b>安静地看一眼</b>就好
+      </div>
+    </div>
+    <span class="note-tag">🌱 它是生态链里的小卫士，让它在墙上安心住着吧</span>
+    <div class="notes">💡 <b>给分享者：</b>很多地方有人抓壁虎卖（做药材），要明确告诉全家：抓壁虎犯法，看见别人抓也要劝。（约1分钟）</div>
+  </section>
+
+  <!-- 11 考考你 -->
+  <section class="slide">
+    <span class="kicker">考 考 你（点一下卡片出答案）</span>
+    <h2>今天学到的，你还记得吗？</h2>
+    <div class="quiz">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>壁虎脚底下藏着什么宝贝，让它掉不下来？</div><div class="answer">👉 几十万根小毛毛，每根头上还有上千个更小的"小铲子"，一起把墙抱住！</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>它是用吸盘吸住的吗？是用胶水粘住的吗？</div><div class="answer">👉 都不是！不是吸盘也不是胶水，是小毛毛贴得特别近，"轻轻地抱住"墙。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>遇到危险，壁虎会把身体的哪个部分送给敌人？</div><div class="answer">👉 尾巴！断尾巴扭来扭去骗住敌人，自己趁机跑掉，过两三个月还能长回来。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>壁虎为什么非要擦眼睛不可？</div><div class="answer">👉 它的眼皮长成了一层摘不下来的"透明护目镜"，糊了就看不见虫子，会饿肚子！</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">5️⃣</span>没有眼皮，它用什么当"抹布"擦眼睛？</div><div class="answer">👉 用长舌头！一伸一舔，从头舔到尾，眼睛就亮晶晶了。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">6️⃣</span>壁虎晚上出来做什么？它是敌人还是朋友？</div><div class="answer">👉 出来抓蚊子、吃害虫——它是我们家的好朋友、免费"灭蚊员"！</div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先念题目，让小朋友抢答，答对了大家一起鼓掌，再点开卡片核对答案。外婆答对也要热烈表扬！（约2分钟）</div>
+  </section>
+
+  <!-- 12 今晚的小任务 -->
+  <section class="slide">
+    <span class="kicker">下 课 前 的 约 定</span>
+    <h2>今晚的小任务 🌙</h2>
+    <div class="task-card">
+      🏮 晚上开灯后，到阳台、院子里<b>安静地找一找</b>：灯下面有没有小壁虎在等晚饭？<br>
+      🤫 记住：<b>只看，不抓，不出声</b>，别吓到它。<br>
+      📸 可以请大人拍张照片，明天来讲讲你看到了什么！
+    </div>
+    <div class="three-words">
+      <div class="card"><div class="emo">🦶</div><p>脚底有小毛毛<br>会飞檐走壁</p></div>
+      <div class="card"><div class="emo">➰</div><p>丢尾巴保命<br>还能长回来</p></div>
+      <div class="card"><div class="emo">👁️</div><p>没有眼皮<br>舌头当抹布</p></div>
+      <div class="card"><div class="emo">❤️</div><p>吃蚊子好朋友<br>保护它不抓它</p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>用"今晚我们一起去找壁虎"收尾，全家有了共同的期待，课堂效果拉满。三张卡片带大家齐声念一遍。（约1分钟）</div>
+  </section>
+
+  <!-- 13 结尾 -->
+  <section class="slide">
+    <img src="images/08-family.jpg" alt="和外婆一起看壁虎" style="max-width:min(900px,88vw);max-height:56vh;border-radius:28px;box-shadow:var(--shadow)">
+    <h1>谢谢大家！🦎</h1>
+    <p class="big-line">原来小小的壁虎，藏着这么多<em>了不起的本领</em>。<br>大自然里还有好多小秘密，等着我们去发现！</p>
+  </section>
+
+  <!-- 14 附页：给分享者 -->
+  <section class="slide">
+    <span class="kicker">附 页 · 只 给 分 享 者 看</span>
+    <h2>分享小提示</h2>
+    <div class="card" style="max-width:960px;text-align:left">
+      <div class="point"><span class="ico">⏱️</span><span>全程约 <b>15 分钟</b>。时间紧可跳过：《脚底放大》和《怎么睡觉》两页，压回 12 分钟</span></div>
+      <div class="point"><span class="ico">🗣️</span><span>面向外婆：语速放慢、句子说短，多用<b>生活例子</b>（夏天灯下的壁虎、老一辈的传言）</span></div>
+      <div class="point"><span class="ico">🧒</span><span>面向6岁小朋友：多用<b>提问和动作</b>（举手、不眨眼挑战、演断尾），答对就鼓掌</span></div>
+      <div class="point"><span class="ico">🖥️</span><span>操作：<b>← → 方向键 / 空格 / 按钮</b>翻页，"全屏"按钮投屏效果最好；<b>N 键</b>开关小抄</span></div>
+    </div>
+    <div class="card" style="max-width:960px;text-align:left">
+      <div class="point"><span class="ico">🖍️</span><span><b>白板（画图区）</b>：① 画"脚掌 → 小毛毛 → 小铲子"三级放大图（本课高潮）② 画白天/黑夜两条时间线 ③ 辟谣页画三个大红叉</span></div>
+      <div class="point"><span class="ico">📌</span><span><b>软板（贴纸区）</b>：提前画/打印 5 张卡片（🦎壁虎、🦶脚掌、➰尾巴、👁️眼睛、🦟蚊子），讲到哪贴到哪</span></div>
+      <div class="point"><span class="ico">🎯</span><span>收尾时把软板上的卡片<b>顺序打乱</b>，让小朋友重新排一遍并复述——他能讲出来，这堂课就成功了</span></div>
+      <div class="point"><span class="ico">🎒</span><span>可选道具：透明保鲜膜（演示"摘不下来的护目镜"）、手电筒（模拟夜间找壁虎）</span></div>
+    </div>
+    <div class="notes">💡 这页不用讲给家人听，分享前自己过一遍就 OK。</div>
+  </section>
+
+</div>
+
+<div class="hud">
+  <span class="pageno" id="pageno">1 / 15</span>
+  <div class="btns">
+    <button class="btn" id="notesBtn" onclick="document.body.classList.toggle('show-notes')">📝 小抄</button>
+    <button class="btn" onclick="toggleFS()">⛶ 全屏</button>
+    <button class="btn arrow" onclick="go(-1)">←</button>
+    <button class="btn arrow" onclick="go(1)">→</button>
+  </div>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>show(i);dots.appendChild(d)});
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+    document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;
+  }
+  function go(d){show(cur+d)}
+  function toggleFS(){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))go(1);
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))go(-1);
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+    else if(e.key==='n'||e.key==='N')document.body.classList.toggle('show-notes');
+  });
+  let sx=0;
+  addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(dx<0?1:-1)},{passive:true});
+  show(0);
+</script>
+</body>
+</html>
