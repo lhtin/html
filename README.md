@@ -1,16 +1,16 @@
 # html
 
-家庭小课堂与小工具的单页 HTML 合集。打开 [index.html](index.html) 可浏览全部页面。
+家庭小课堂与小工具的单页 HTML 合集。打开 [索引页](https://lhtin.github.io/html/) 可浏览全部页面。
 
 ## 家庭小课堂
 
-- [了不起的小壁虎](壁虎小课堂.html)
-- [壁虎为什么可以爬墙？](gecko-climbing.html)
-- [全家人的吃饭小课堂 · 膳食营养](膳食营养小课堂.html)
-- [自行车骑行小课堂](自行车骑行小课堂.html)
-- [家庭跑步小课堂](跑步小课堂.html)
+- [了不起的小壁虎](https://lhtin.github.io/html/%E5%A3%81%E8%99%8E%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
+- [壁虎为什么可以爬墙？](https://lhtin.github.io/html/gecko-climbing.html)
+- [全家人的吃饭小课堂 · 膳食营养](https://lhtin.github.io/html/%E8%86%B3%E9%A3%9F%E8%90%A5%E5%85%BB%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
+- [自行车骑行小课堂](https://lhtin.github.io/html/%E8%87%AA%E8%A1%8C%E8%BD%A6%E9%AA%91%E8%A1%8C%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
+- [家庭跑步小课堂](https://lhtin.github.io/html/%E8%B7%91%E6%AD%A5%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 
 ## 实用工具
 
-- [运动小助手](运动小助手.html)
-- [牛马倒计时](牛马倒计时.html)
+- [运动小助手](https://lhtin.github.io/html/%E8%BF%90%E5%8A%A8%E5%B0%8F%E5%8A%A9%E6%89%8B.html)
+- [牛马倒计时](https://lhtin.github.io/html/%E7%89%9B%E9%A9%AC%E5%80%92%E8%AE%A1%E6%97%B6.html)
