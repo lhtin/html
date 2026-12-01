@@ -1,0 +1,17 @@
+;; 例 8: 调试工具
+(printf "\n===== 所有可跟踪的 pass =====\n")
+(#%$np-tracer #t)
+(pretty-print (#%$np-tracer))
+(#%$np-tracer '())
+(printf "\n===== 寄存器分配子 pass =====\n")
+(rv64 '(lambda (x y) (fx+ x y)) '(assign-registers!) #f 3)
+(printf "\n===== pass 计时 =====\n")
+(#%$enable-pass-timing #t)
+(#%$clear-pass-stats)
+(parameterize ([optimize-level 3])
+  (let-values ([(op get) (open-bytevector-output-port)])
+    (compile-to-port
+      '((define (fib n) (if (fx< n 2) n (fx+ (fib (fx- n 1)) (fib (fx- n 2))))))
+      op)))
+(#%$print-pass-stats)
+(exit)

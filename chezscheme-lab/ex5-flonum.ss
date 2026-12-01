@@ -1,0 +1,15 @@
+;; 例 5: 浮点拆箱
+(printf "\n===== boxed accumulator =====\n")
+(rv64 '(lambda (v n)
+         (let loop ([i 0] [s 0.0])
+           (if (fx= i n) s (loop (fx+ i 1) (fl+ s (flvector-ref v i))))))
+  '() #t 3)
+(printf "\n===== unboxed accumulator =====\n")
+(rv64 '(lambda (v n)
+         (flsqrt
+           (let loop ([i 0] [s 0.0])
+             (if (fx= i n) s (loop (fx+ i 1) (fl+ s (flvector-ref v i)))))))
+  '(np-unbox-fp-vars!) #t 3)
+(printf "\n===== flfma =====\n")
+(rv64 '(lambda (a b c) (flfma a b c)) '() #t 3)
+(exit)

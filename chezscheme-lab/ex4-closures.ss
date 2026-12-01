@@ -1,0 +1,17 @@
+;; 例 4: 闭包优化的三种配置
+(define src
+  '(lambda (k lst)
+     (letrec ([walk (lambda (l)
+                      (if (null? l) '() (cons (k (car l)) (walk (cdr l)))))])
+       (walk lst))))
+(printf "\n===== A: $lift-closures #f, $optimize-closures #f =====\n")
+(parameterize ([#%$lift-closures #f] [#%$optimize-closures #f])
+  (rv64 src '(np-expand-closures) #f 3))
+(printf "\n===== B: $lift-closures #f, $optimize-closures #t =====\n")
+(parameterize ([#%$lift-closures #f])
+  (rv64 src '(np-expand/optimize-closures) #f 3))
+(printf "\n===== C: default =====\n")
+(rv64 src '(np-convert-closures np-expand/optimize-closures) #f 3)
+(printf "\n===== make-adder =====\n")
+(rv64 '(lambda (n) (lambda (x) (fx+ x n))) '(np-expand/optimize-closures) #t 3)
+(exit)

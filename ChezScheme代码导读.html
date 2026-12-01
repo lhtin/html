@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chez Scheme 代码导读：以 RV64G 后端为例</title>
+<style>
+:root {
+  --fg: #2C2620; --muted: #5C534A; --bg: #FFFDF7; --side: #FFF6EA; --line: #E8DFD0;
+  --accent: #C2562A; --orange: #E0703C; --code-bg: #2B2520; --code-fg: #F3EBDD; --cm: #A8D08D; --hl: #FFC872;
+  --note: #FDEEE4; --warn: #FFF5D6; --tip: #EEF6E4; --key: #FBE9DC;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.75 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif; color: var(--fg); background: var(--bg); }
+nav#toc { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; overflow-y: auto; background: var(--side); border-right: 1px solid var(--line); padding: 20px 16px 40px; font-size: 14px; }
+nav#toc h2 { font-size: 15px; margin: 0 0 10px; }
+nav#toc ol { padding-left: 18px; margin: 4px 0; }
+nav#toc li { margin: 2px 0; }
+nav#toc a { color: var(--fg); text-decoration: none; }
+nav#toc a:hover { color: var(--orange); }
+main { margin-left: 290px; padding: 32px 48px 120px; max-width: 1180px; }
+h1 { font-size: 30px; margin: 0 0 6px; }
+h2 { font-size: 24px; margin-top: 56px; padding-left: 12px; border-left: 5px solid var(--orange); line-height: 1.3; }
+h3 { font-size: 19px; margin-top: 36px; }
+h4 { font-size: 16px; margin-top: 24px; }
+a { color: var(--accent); }
+.meta { color: var(--muted); font-size: 14px; }
+code { font: 13.5px/1.5 "SF Mono", Menlo, Consolas, monospace; background: #F5ECDF; padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.55 "SF Mono", Menlo, Consolas, monospace; }
+pre code { background: none; padding: 0; color: inherit; font: inherit; }
+pre .cm { color: var(--cm); }
+pre .hl { color: #2B2520; background: var(--hl); border-radius: 3px; padding: 0 2px; }
+pre .dim { color: #A99C8B; }
+pre.light { background: #FFF6EA; color: var(--fg); border: 1px solid var(--line); }
+table { border-collapse: collapse; margin: 14px 0; font-size: 14.5px; width: 100%; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--side); }
+td code, th code { font-size: 12.5px; }
+.box { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid var(--line); }
+.box.note { background: var(--note); }
+.box.warn { background: var(--warn); }
+.box.tip { background: var(--tip); }
+.box.key { background: var(--key); }
+.box > :first-child { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+details { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+details summary { cursor: pointer; font-weight: 600; }
+.pipe { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 18px 0; }
+.stage { flex: 1 1 150px; min-width: 150px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 4px 18px 4px 0; position: relative; background: #fff; font-size: 13.5px; line-height: 1.55; }
+.stage:not(:last-child)::after { content: "→"; position: absolute; right: -16px; top: 40%; color: var(--muted); font-size: 16px; }
+.stage b { display: block; font-size: 14px; margin-bottom: 4px; }
+.stage.fe { border-top: 4px solid #8250df; }
+.stage.mid { border-top: 4px solid #0969da; }
+.stage.lo { border-top: 4px solid #1a7f37; }
+.stage.be { border-top: 4px solid #bf3989; }
+.stage.out { border-top: 4px solid #9a6700; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid2 pre { margin: 0; }
+.grid2 .cap { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.tag { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 10px; background: #F5ECDF; color: var(--muted); margin-left: 4px; }
+.r-res { background: #ffebe9; } .r-alloc { background: #dafbe1; } .r-md { background: #fff8c5; }
+ol.take > li { margin-bottom: 12px; }
+@media (max-width: 1000px) { nav#toc { display: none; } main { margin-left: 0; padding: 20px; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav id="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#overview">项目全景</a>
+      <ol>
+        <li><a href="#what">Chez Scheme 是什么</a></li>
+        <li><a href="#map">仓库地图</a></li>
+        <li><a href="#objects">对象表示</a></li>
+        <li><a href="#runtime">运行时模型</a></li>
+      </ol></li>
+    <li><a href="#pipeline">编译流水线</a>
+      <ol>
+        <li><a href="#pipe-all">总览</a></li>
+        <li><a href="#frontend">前端：源码级优化</a></li>
+        <li><a href="#nanopass">nanopass 后端</a></li>
+        <li><a href="#np-style">一个 pass 长什么样</a></li>
+      </ol></li>
+    <li><a href="#rv64">RV64G 后端导读</a>
+      <ol>
+        <li><a href="#rv64-layout">riscv64.ss 的三段结构</a></li>
+        <li><a href="#rv64-regs">寄存器映射</a></li>
+        <li><a href="#rv64-isel">指令选择</a></li>
+        <li><a href="#rv64-asm">汇编器</a></li>
+        <li><a href="#rv64-cond">没有标志位：%cond</a></li>
+        <li><a href="#rv64-reloc">常量、跳转与重定位</a></li>
+      </ol></li>
+    <li><a href="#lab">实验环境搭建</a></li>
+    <li><a href="#examples">优化过程案例</a>
+      <ol>
+        <li><a href="#ex1">安全级别与 fx+</a></li>
+        <li><a href="#ex2">cp0 与 cptypes</a></li>
+        <li><a href="#ex3">循环识别</a></li>
+        <li><a href="#ex4">闭包优化</a></li>
+        <li><a href="#ex5">浮点拆箱</a></li>
+        <li><a href="#ex6">动手改后端</a></li>
+      </ol></li>
+    <li><a href="#debug">编译器调试方法</a></li>
+    <li><a href="#abi">调用约定</a>
+      <ol>
+        <li><a href="#abi-scheme">Scheme 内部调用</a></li>
+        <li><a href="#abi-c-call">Scheme 调 C</a></li>
+        <li><a href="#abi-callable">C 回调 Scheme</a></li>
+        <li><a href="#abi-kernel">与 C 内核的接口</a></li>
+      </ol></li>
+    <li><a href="#takeaways">核心 Takeaways</a></li>
+    <li><a href="#refs">参考资料</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1>Chez Scheme 代码导读：以 RV64G 后端为例</h1>
+<p class="meta">分析对象：<a href="https://github.com/cisco/ChezScheme">cisco/ChezScheme</a> 主分支，提交 <code>f0c0d38</code>（2026-11-30），版本 10.5.0 开发版。<br>
+实验环境：macOS arm64 宿主机构建 <code>tarm64osx</code>，再用 <code>make bootquick XM=trv64le</code> 生成 RV64 交叉编译补丁。文中所有 IR 与 RV64 汇编都是在该环境下实际跑出来的，没有手写或改动（只删掉了与主题无关的行，绿色文字是笔者加的注释）。<br>
+配套脚本：本页同目录的 <a href="https://github.com/lhtin/html/tree/main/chezscheme-lab"><code>chezscheme-lab/</code></a>，复现方法见<a href="#lab">第 4 节</a>。</p>
+
+<div class="box key">
+<p><b>阅读路线</b>：第 1、2 节建立整体印象；第 3 节对照 <code>s/riscv64.ss</code> 读后端；第 4、5 节动手跑例子，观察每个优化在 IR 和汇编里留下的痕迹；第 6 节是调试工具箱；第 7 节讲 Scheme 内部、Scheme↔C 两套调用约定；第 8 节是笔者读完代码后的核心收获。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="overview">1. 项目全景</h2>
+
+<h3 id="what">1.1 Chez Scheme 是什么</h3>
+<p>Chez Scheme 是 R. Kent Dybvig 从 1984 年开始开发的 R6RS Scheme 实现，以编译速度快、生成代码质量高著称。Cisco 于 2016 年以 Apache 2.0 协议开源，Racket 从 8.0 起（Racket CS）把它作为底层运行时，近年的维护（ARM64、RISC-V、LoongArch 后端，portable bytecode，pbchunk 等）大量来自 Racket 社区。</p>
+<p>理解这个仓库，先记住它的四个“自己来”：</p>
+<ul>
+  <li><b>自举</b>：编译器用 Scheme 写成，需要一个 Chez Scheme 来编译 Chez Scheme。仓库里自带 <code>boot/pb</code>（portable bytecode）启动文件，任何平台都能从它出发构建。</li>
+  <li><b>自己生成机器码</b>：不依赖系统汇编器，后端直接输出指令字节（<code>s/riscv64.ss</code> 里能看到每条指令的位域编码）。</li>
+  <li><b>自己做链接</b>：每个 code object 带一张重定位表，加载 fasl 文件时由 C 内核回填地址，GC 移动对象时也靠它重新链接。</li>
+  <li><b>自己管栈</b>：Scheme 代码不用 C 栈，调用是 jump，栈是堆上的分段链表，first-class continuation 因此很便宜。</li>
+</ul>
+
+<h3 id="map">1.2 仓库地图</h3>
+<table>
+<tr><th>目录</th><th>内容</th><th>规模</th></tr>
+<tr><td><code>s/</code></td><td>编译器 + 标准库，全部 Scheme 源码（“s” 即 Scheme）</td><td>约 13.8 万行</td></tr>
+<tr><td><code>c/</code></td><td>运行时内核：GC、fasl 加载与重定位回填、线程、I/O、数学库、pb 解释器</td><td>约 3 万行 C</td></tr>
+<tr><td><code>boot/pb</code></td><td>可移植字节码启动文件，用于从零构建</td><td></td></tr>
+<tr><td><code>nanopass/</code></td><td>子模块：nanopass 编译器框架（定义中间语言、自动生成遍历）</td><td></td></tr>
+<tr><td><code>zuo/</code></td><td>子模块：构建工具（<code>configure</code> 生成的 Makefile 只是转调 zuo）</td><td></td></tr>
+<tr><td><code>mats/</code></td><td>测试集，<code>.ms</code> 文件，含各配置下的期望错误输出</td><td></td></tr>
+<tr><td><code>csug/</code>、<code>release_notes/</code></td><td>用户手册与发布说明（了解特性来历时很有用）</td><td></td></tr>
+<tr><td><code>IMPLEMENTATION.md</code></td><td>官方实现概述：对象布局、调用、寄存器、指令选择接口、FFI 接口——<b>强烈建议先读</b></td><td>1460 行</td></tr>
+</table>
+
+<p><code>s/</code> 里与编译器相关的关键文件：</p>
+<table>
+<tr><th>文件</th><th>行数</th><th>作用</th></tr>
+<tr><td><code>compile.ss</code></td><td>2359</td><td><code>compile</code>/<code>compile-file</code> 入口，串起所有前端 pass 与 <code>$np-compile</code>，写 fasl</td></tr>
+<tr><td><code>syntax.ss</code></td><td></td><td>宏展开器，输出 <code>Lsrc</code> 中间语言</td></tr>
+<tr><td><code>base-lang.ss</code></td><td>268</td><td><code>Lsrc</code>（前端 IR）与 <code>Ltype</code>（FFI 类型）的定义</td></tr>
+<tr><td><code>cpvalid.ss</code> / <code>cp0.ss</code> / <code>cptypes.ss</code> / <code>cpletrec.ss</code> / <code>cpcheck.ss</code> / <code>cpcommonize.ss</code></td><td>574 / 5880 / 2534 / 420 / 224 / 586</td><td>源码到源码的前端优化</td></tr>
+<tr><td><code>cpnanopass.ss</code></td><td>11203</td><td>主编译器：约 60 个 nanopass，从 <code>L1</code> 一路降到机器码</td></tr>
+<tr><td><code>cpprim.ss</code></td><td>8756</td><td><code>$np-expand-primitives</code>：把 <code>car</code>、<code>fx+</code>、<code>vector-ref</code> 等原语内联成 <code>inline</code> 形式</td></tr>
+<tr><td><code>np-languages.ss</code></td><td>1331</td><td><code>L1</code>…<code>L16</code> 共 28 个中间语言的文法定义</td></tr>
+<tr><td><code>np-register.ss</code></td><td>168</td><td><code>define-registers</code> 宏：把后端的寄存器声明变成编译器可用的数据</td></tr>
+<tr><td><code>riscv64.ss</code></td><td>2609</td><td><b>RV64 后端</b>：寄存器、指令选择、汇编器、FFI</td></tr>
+<tr><td><code>rv64.def</code></td><td>12</td><td>RV64 平台常量（参数寄存器个数、字节序……）</td></tr>
+<tr><td><code>cmacros.ss</code></td><td></td><td>对象布局、类型标签、TC 结构、library entry 与 C entry 表——编译器与 C 内核共享的“契约”</td></tr>
+<tr><td><code>primdata.ss</code></td><td>2643</td><td>所有原语的签名与标志（<code>pure</code>、<code>unboxed-arguments</code>……），优化器据此推理</td></tr>
+<tr><td><code>library.ss</code> / <code>prims.ss</code></td><td></td><td>library entry（内联快路径失败时的慢路径）与原语的过程版本</td></tr>
+<tr><td><code>ffi-help.ss</code> / <code>foreign.ss</code></td><td></td><td>FFI 公共辅助代码</td></tr>
+<tr><td><code>debug.ss</code></td><td></td><td>调试辅助，如 <code>compile-with-asm</code></td></tr>
+</table>
+
+<h3 id="objects">1.3 对象表示</h3>
+<p>每个 Scheme 值是一个 64 位字，低 3 位是类型标签（定义在 <code>cmacros.ss</code>）。指针指向的地址按 8 字节“向上取整”才是对象内容，所以字段偏移都带一个“奇怪”的负修正量。读汇编时这张表非常有用：</p>
+<table>
+<tr><th>类型</th><th>标签</th><th>字段访问（汇编中的立即数）</th></tr>
+<tr><td>fixnum</td><td><code>000</code></td><td>值左移 3 位：整数 1 表示为 8，所以 <code>(fx+ i 1)</code> 在汇编里是 <code>+ 8</code></td></tr>
+<tr><td>pair</td><td><code>001</code></td><td><code>car</code> 在 <code>+7</code>，<code>cdr</code> 在 <code>+15</code></td></tr>
+<tr><td>flonum</td><td><code>010</code></td><td>双精度数据在 <code>+6</code>（<code>fld f, x, 6</code>）</td></tr>
+<tr><td>symbol</td><td><code>011</code></td><td>value 在 <code>+5</code>，pvalue（过程入口）在 <code>+13</code></td></tr>
+<tr><td>closure</td><td><code>101</code></td><td>代码指针在 <code>+3</code>，第一个自由变量在 <code>+11</code></td></tr>
+<tr><td>typed object</td><td><code>111</code></td><td>首字为类型字；vector/flvector 数据从 <code>+9</code> 开始</td></tr>
+</table>
+<div class="box tip">
+<p><b>一个精妙之处</b>：64 位下 fixnum 左移 3 位，恰好等于 \(\log_2 8\)（一个字 8 字节）。所以 fixnum 下标 <code>i</code> 的机器表示本身就是字节偏移，<code>(vector-ref v i)</code> 只需 <code>add t, v, i; ld x, t, 9</code>，不用移位。fixnum 标签为 0 也让加减法可以直接用 <code>add</code>/<code>sub</code>。</p>
+</div>
+
+<h3 id="runtime">1.4 运行时模型</h3>
+<ul>
+  <li><b>TC（thread context）</b>：每个线程一块结构体，保存虚拟寄存器、分配指针、栈段边界等。RV64 把它固定在 <code>x8</code>（<code>%tc</code>）。没有映射到物理寄存器的虚拟寄存器（如 <code>%eap</code>、<code>%esp</code>、<code>%ac1</code>）就存在 TC 里，汇编里的 <code>ld %td, %tc, 168</code> 就是读 <code>eap</code>（分配区末尾）。</li>
+  <li><b>Scheme 栈</b>：在堆中向上增长，<code>%sfp</code>（<code>x9</code>）指向当前帧底，<code>SFP[0]</code> 是返回地址。非尾调用把 <code>%sfp</code> 推过本帧的活跃变量，再 jump 到被调函数；返回时被调者 <code>ld scratch, sfp, 0; jalr zero, scratch</code>，由调用者把 <code>%sfp</code> 拨回去。</li>
+  <li><b>返回点头（rp-header）</b>：每个非尾调用的返回地址前面嵌着一小块数据（帧大小、活跃变量掩码等），GC 和 continuation 靠它遍历栈。汇编里看到的 <code>code-top-link</code>、<code>mrv pt</code> 就是它，执行流会跳过这些字节。</li>
+  <li><b>分配</b>：bump 分配。<code>%xp = %ap + (tag − 8)</code>，<code>%ap += size</code>，再与 TC 中的 <code>eap</code> 比较，越界才调用 <code>get-room</code>（见 <code>np-expose-allocation-pointer</code>）。</li>
+  <li><b>中断与事件</b>：<code>%trap</code>（<code>x27</code>）是倒计数器，在过程入口和循环回边处减 1，减到 0 时跳到 <code>event</code> 库函数处理定时器、GC 请求、键盘中断等。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="pipeline">2. 编译流水线</h2>
+
+<h3 id="pipe-all">2.1 总览</h3>
+<div class="pipe">
+  <div class="stage fe"><b>读入与展开</b><code>read</code> → <code>syntax.ss</code> 宏展开 → <code>Lsrc</code></div>
+  <div class="stage fe"><b>前端优化</b><code>cpvalid</code> → (<code>cp0</code> → <code>cptypes</code> → <code>cpletrec</code>) ×2 → <code>cpcheck</code> → <code>cpcommonize</code></div>
+  <div class="stage mid"><b>Scheme 级降级</b><code>L1</code>…<code>L7</code>：let/循环识别、赋值转换、闭包转换与优化、浮点拆箱</div>
+  <div class="stage lo"><b>原语展开与规范化</b><code>$np-expand-primitives</code>（cpprim.ss）→ <code>L9</code>…<code>L13</code>：溢出/中断检查、调用约定</div>
+  <div class="stage be"><b>机器级</b><code>L13</code>…<code>L16</code>：基本块、寄存器分配（内含后端指令选择）、块排序</div>
+  <div class="stage out"><b>输出</b><code>np-generate-code</code>：机器码 + 重定位 → code object → fasl（<code>.so</code>/<code>.boot</code>）</div>
+</div>
+<p>入口在 <code>compile.ss</code> 第 825 行附近：</p>
+<pre><code>[x2  ($pass-time 'cpvalid (lambda () (do-trace $cpvalid x1)))]
+[x2a (let ([cpletrec-ran? #f])
+       (let ([x ((run-cp0)
+                 (lambda (x)
+                   (set! cpletrec-ran? #t)
+                   (let* ([x ($pass-time 'cp0 (lambda () (do-trace $cp0 x)))]
+                          [x (cptypes x)]
+                          [x ($pass-time 'cpletrec (lambda () (do-trace $cpletrec x)))])
+                     x))
+                 x2)])
+         ...))]
+[x2b ($pass-time 'cpcheck (lambda () (do-trace $cpcheck x2a)))]
+[x2b ($pass-time 'cpcommonize (lambda () (do-trace $cpcommonize x2b)))]
+[x7  (do-trace $np-compile x2b #t)]</code></pre>
+<p><code>run-cp0</code> 是一个参数，默认值 <code>(lambda (cp0 x) (cp0 (cp0 x)))</code>（<code>cmacros.ss</code> 的 <code>default-run-cp0</code>）会把传入的 “cp0+cptypes+cpletrec” 组合调用两次。把它设成 <code>(lambda (cp0 x) x)</code> 就能完全关掉前端优化，这是对比实验的利器。</p>
+
+<h3 id="frontend">2.2 前端：源码级优化</h3>
+<table>
+<tr><th>Pass</th><th>做什么</th><th>值得注意</th></tr>
+<tr><td><code>cpvalid</code></td><td>检查 <code>letrec</code> 右侧是否在初始化前引用了左侧变量，必要时插入运行时检查</td><td>R6RS 要求的语义保证</td></tr>
+<tr><td><code>cp0</code></td><td>在线内联、常量折叠、复制传播、死代码删除、原语特化</td><td>Waddell–Dybvig 算法：用 <code>score-limit</code>（默认 20）和 <code>effort-limit</code>（默认 200）两个计数器限制代码膨胀与优化耗时；参数 <code>cp0-score-limit</code>、<code>cp0-effort-limit</code> 可调</td></tr>
+<tr><td><code>cptypes</code></td><td>基于格的类型恢复，沿 <code>if</code> 分支细化类型，删掉冗余检查，把安全原语降为不安全版本</td><td><code>enable-type-recovery</code> 开关；格定义在 <code>cptypes-lattice.ss</code></td></tr>
+<tr><td><code>cpletrec</code></td><td>把 <code>letrec</code>/<code>letrec*</code> 按依赖图拆成强连通分量，纯 lambda 绑定用“纯 letrec”，其他降成 <code>let</code> + <code>set!</code></td><td>后端的循环识别依赖它把循环函数单独拆出来</td></tr>
+<tr><td><code>cpcheck</code></td><td>检查已知过程调用的参数个数，给出警告</td><td></td></tr>
+<tr><td><code>cpcommonize</code></td><td>把结构相似的 lambda 合并成共享的辅助过程，减小代码体积</td><td><code>commonization-level</code> 默认 0（关）</td></tr>
+</table>
+
+<h3 id="nanopass">2.3 nanopass 后端</h3>
+<p><code>$np-compile</code>（<code>cpnanopass.ss</code> 第 11132 行）用 <code>compose</code> 把各个 pass 串起来，每个 pass 都在 IR 文法 <code>L<i>n</i></code> 之间转换。按阶段分组如下（名字就是 <code>$np-tracer</code> 能识别的名字）：</p>
+<table>
+<tr><th>阶段</th><th>Pass（输出语言）</th><th>要点</th></tr>
+<tr><td>Scheme 级</td><td>
+<code>cpnanopass</code>(L1) <code>np-recognize-let</code>(L2) <code>np-discover-names</code>(L3) <code>np-convert-assignments</code>(L4) <code>np-sanitize-bindings</code> <code>np-suppress-procedure-checks</code> <code>np-recognize-mrvs</code>(L4.5) <code>np-expand-foreign</code>(L4.75) <code>np-recognize-loops</code> <code>np-convert-loops</code>(L4.875) <code>np-recognize-attachment</code>(L4.9375) <code>np-name-anonymous-lambda</code>(L5)</td>
+<td>被 <code>set!</code> 的变量转换成盒子（保证 continuation 共享语义）；<code>foreign-procedure</code> 展开成 <code>foreign-call</code>；只在尾位置自调用、外部恰好调用一次的函数变成 <code>loop</code>；识别 continuation attachment（continuation marks）</td></tr>
+<tr><td>闭包</td><td><code>np-convert-closures</code>(L6) <code>np-optimize-direct-call</code> <code>np-identify-scc</code> <code>np-lift-well-known-closures</code> <code>np-expand/optimize-closures</code>(L7)</td>
+<td>自由变量分析；已知调用目标的调用改成直接调用（<code>call dcl …</code>）；well-known 闭包提升；闭包优化（Keep、Hearn、Dybvig 2012）</td></tr>
+<tr><td>L7 优化</td><td><code>np-profile-unroll-loops</code> <code>np-simplify-if</code> <code>np-unbox-fp-vars!</code></td>
+<td>合并多个 <code>fixnum?</code> 检查；浮点变量拆箱</td></tr>
+<tr><td>原语展开</td><td><code>$np-expand-primitives</code>(L9)</td><td><code>cpprim.ss</code> 中按 optimize-level 选择 <code>define-inline 2</code>（安全）或 <code>define-inline 3</code>（不安全）版本</td></tr>
+<tr><td>规范化</td><td><code>np-place-overflow-and-trap</code>(L9.5) <code>np-rebind-on-ruined-path</code> <code>np-finalize-loops</code>(L9.75) <code>np-optimize-pred-in-value</code> <code>np-remove-complex-opera*</code>(L10) <code>np-push-mrvs</code>(L10.5) <code>np-normalize-context</code>(L11) <code>np-flatten-case-lambda</code>(L12) <code>np-insert-trap-check</code>(L12.5) <code>np-impose-calling-conventions</code>(L13)</td>
+<td>决定在哪里放栈溢出检查和 <code>%trap</code> 检查；<code>loop</code> 变成 <code>label</code>/<code>goto</code>；操作数平坦化；按 value/effect/pred 上下文规范化；落实调用约定（参数进寄存器、帧变量 <code>fv<i>n</i></code>）</td></tr>
+<tr><td>机器级</td><td><code>np-expand-hand-coded</code>(L13.5) <code>np-expose-allocation-pointer</code>(L14) <code>np-expose-basic-blocks</code>(L15a) <code>np-remove-repeater-blocks!</code> <code>np-propagate-pariahty!</code> <code>np-insert-profiling</code> <code>np-add-in-links!</code> <code>np-compute-loop-depth!</code> <code>np-weight-references!</code></td>
+<td>手写例程（<code>invoke</code>、<code>list-procedure</code> 等）展开；bump 分配显式化；切基本块；把“冷”路径标为 pariah；按循环深度给引用加权，供寄存器分配参考</td></tr>
+<tr><td>寄存器分配</td><td><code>np-allocate-registers</code>(L16)，内部子 pass：<code>do-live-analysis!</code> <code>record-call-live!</code> <code>do-spillable-conflict!</code> <code>assign-frame!</code> <code>assign-new-frame!</code> <code>finalize-frame-locations!</code> <b><code>select-instructions!</code></b> <code>do-unspillable-conflict!</code> <code>assign-registers!</code> <code>finalize-register-locations!</code> <code>expose-overflow-check-blocks!</code></td>
+<td>后端的指令选择<b>嵌在寄存器分配循环里</b>：先决定溢出，再让后端选指令（可能引入 unspillable 临时量），着色失败就多溢出一些再重来</td></tr>
+<tr><td>收尾</td><td><code>np-remove-repeater-blocks-again!</code> <code>np-optimize-block-order!</code> <code>np-generate-code</code></td><td>块排序（pariah 块放到最后）；调用后端汇编器，解析跳转距离，产出代码与重定位</td></tr>
+</table>
+<div class="box note">
+<p><b>它没有做什么</b>：没有 SSA，没有通用的 CSE/GVN，也没有循环不变量外提。下面<a href="#ex5">例 5</a> 中 <code>(fl* x x)</code> 会把 <code>x</code> 从内存读两次。Chez 把优化预算集中在前端（cp0 内联 + 类型恢复）和数据表示上，后端追求“简单、快、可预期”。</p>
+</div>
+
+<h3 id="np-style">2.4 一个 pass 长什么样</h3>
+<p>nanopass 框架让每个 pass 只写“有变化的部分”，其余结构由框架自动遍历和重建。下面是 <code>np-finalize-loops</code> 的完整代码（<code>cpnanopass.ss</code> 第 3288 行），它把 <code>loop</code> 形式变成带标签的代码块，把对循环变量的调用变成“赋值 + goto”：</p>
+<pre><code>(define-pass np-finalize-loops : L9.5 (ir) -> L9.75 ()
+  (Expr : Expr (ir) -> Expr ()
+    [(loop ,x (,x* ...) ,body)
+     (let ([Ltop (make-local-label (uvar-name x))])
+       (uvar-location-set! x (cons Ltop x*))
+       (let ([body (Expr body)])
+         (uvar-location-set! x #f)
+         `(label ,Ltop ,body)))]
+    [(call ,info ,mdcl ,x ,[e*] ...)
+     (guard (uvar-location x))
+     (let ([Ltop.x* (uvar-location x)])
+       (fold-left (lambda (body x e) `(seq (set! ,x ,e) ,body))
+         `(goto ,(car Ltop.x*)) (cdr Ltop.x*) e*))]))</code></pre>
+<p>输入输出语言 <code>L9.5</code>/<code>L9.75</code> 在 <code>np-languages.ss</code> 中用 <code>define-language … (extends …)</code> 增量定义，框架会检查每个 pass 的输出是否符合目标文法。每个 pass 都能单独打印（<code>$np-tracer</code>），这是 Chez 编译器可读、可调试的根本原因。</p>
+
+<!-- ============================================================ -->
+<h2 id="rv64">3. RV64G 后端导读</h2>
+<p>RV64G 后端随 10.0.0 加入（与 AArch64、LoongArch64 同批），机器类型为 <code>rv64le</code>（非线程）和 <code>trv64le</code>（线程）。LoongArch 后端与它高度同构，读懂一个就能读另一个。官方接口说明见 <code>IMPLEMENTATION.md</code> 的 “Machine Registers”“Instruction Selection”“Foreign Function ABI” 三节。</p>
+
+<h3 id="rv64-layout">3.1 riscv64.ss 的三段结构</h3>
+<table>
+<tr><th>段</th><th>行</th><th>内容</th><th>接口</th></tr>
+<tr><td>SECTION 1</td><td>1–53</td><td><code>define-registers</code>：reserved / allocable / machine-dependent 三类</td><td>被 <code>np-register.ss</code> 展开为 <code>%tc</code>、<code>arg-registers</code> 等</td></tr>
+<tr><td>SECTION 2</td><td>55–622</td><td>指令选择：一组 <code>define-instruction</code>，把 <code>L15c</code> 的 <code>inline</code> 原语变成 <code>L15d</code> 的 <code>set!</code>/<code>asm</code></td><td><code>primitive : L15c.Triv … → (listof L15d.Effect)</code></td></tr>
+<tr><td>SECTION 3</td><td>625–2609</td><td>汇编器 <code>asm-module</code>：<code>asm-*</code> 指令过程、<code>define-op</code> 编码、跳转/重定位，以及 <code>asm-foreign-call</code>、<code>asm-foreign-callable</code></td><td><code>instruction : (listof code) L16.Triv … → (listof code)</code></td></tr>
+</table>
+<p>平台常量 <code>rv64.def</code> 只有 12 行：</p>
+<pre><code>(define-constant architecture 'riscv64)
+(define-constant ptr-bits 64)
+(define-constant asm-arg-reg-max 15)   <span class="cm">; 可作为参数寄存器的 allocable 寄存器数</span>
+(define-constant asm-arg-reg-cnt 3)    <span class="cm">; Scheme 调用实际用前 3 个传参</span>
+(define-constant asm-fpreg-max 6)
+(define-constant native-endianness 'little)
+(define-constant unaligned-floats #t)
+(define-constant unaligned-integers #t)
+(define-constant align-rpheader #t)    <span class="cm">; 返回点头按 8 字节对齐（10.5.0 修复）</span>
+(define-constant integer-divide-instruction #t)</code></pre>
+
+<h3 id="rv64-regs">3.2 寄存器映射</h3>
+<p><code>define-registers</code> 每项格式为 <code>[名字 别名… callee-saved? 编码 类型]</code>。对照 RISC-V 标准 ABI 名称整理如下（<span class="r-res">&nbsp;红&nbsp;</span> reserved，<span class="r-alloc">&nbsp;绿&nbsp;</span> allocable，<span class="r-md">&nbsp;黄&nbsp;</span> machine-dependent）：</p>
+<table>
+<tr><th>Chez 名</th><th>物理</th><th>ABI</th><th>用途</th></tr>
+<tr class="r-res"><td><code>%tc</code></td><td>x8</td><td>s0</td><td>thread context，C 的 callee-saved 寄存器，所以调 C 时不必保存</td></tr>
+<tr class="r-res"><td><code>%sfp</code></td><td>x9</td><td>s1</td><td>Scheme 帧指针（Scheme 栈指针）</td></tr>
+<tr class="r-res"><td><code>%ap</code></td><td>x18</td><td>s2</td><td>分配指针</td></tr>
+<tr class="r-res"><td><code>%trap</code></td><td>x27</td><td>s11</td><td>事件倒计数器</td></tr>
+<tr class="r-alloc"><td><code>%ac0</code></td><td>x19</td><td>s3</td><td>调用时放参数个数，返回时放结果</td></tr>
+<tr class="r-alloc"><td><code>%xp</code></td><td>x20</td><td>s4</td><td>通用临时 / 分配结果</td></tr>
+<tr class="r-alloc"><td><code>%ts</code> / <code>%td</code></td><td>x5 / x21</td><td>t0 / s5</td><td>通用临时</td></tr>
+<tr class="r-alloc"><td><code>%cp</code></td><td>x22</td><td>s6</td><td>被调用的闭包指针</td></tr>
+<tr class="r-alloc"><td><code>%Carg1</code>…<code>%Carg8</code></td><td>x10–x17</td><td>a0–a7</td><td>C 参数寄存器；<b>x10–x12 同时是 Scheme 的 3 个参数寄存器</b></td></tr>
+<tr class="r-alloc"><td>（无名）</td><td>x6 x7 x28, x23–x26</td><td>t1–t3, s7–s10</td><td>可分配</td></tr>
+<tr class="r-alloc"><td><code>%fp1</code>…<code>%fp6</code></td><td>f0–f5</td><td>ft0–ft5</td><td>可分配浮点寄存器</td></tr>
+<tr class="r-md"><td><code>%real-zero</code> / <code>%ra</code> / <code>%sp</code></td><td>x0 / x1 / x2</td><td>zero / ra / sp</td><td>只在调 C、调内核例程时使用；Scheme 之间的调用不用 <code>ra</code></td></tr>
+<tr class="r-md"><td><code>%scratch0</code>(<code>%jump</code>) / <code>%scratch1</code></td><td>x30 / x31</td><td>t5 / t6</td><td>汇编器内部临时，如长跳转、索引寻址</td></tr>
+<tr class="r-md"><td><code>%cond</code></td><td>x29</td><td>t4</td><td><b>模拟条件码</b>（RISC-V 没有标志寄存器）</td></tr>
+<tr class="r-md"><td><code>%Cfparg1</code>…<code>%Cfparg8</code></td><td>f10–f17</td><td>fa0–fa7</td><td>C 浮点参数/返回值</td></tr>
+<tr class="r-md"><td><code>%fpscratch</code></td><td>f7</td><td>ft7</td><td>浮点临时</td></tr>
+</table>
+<p><code>np-register.ss</code> 中的 <code>define-allocable-registers</code> 要求 allocable 段必须以 <code>%ac0 %xp %ts %td</code> 开头，然后从剩余的整数寄存器中按出现顺序取前 <code>asm-arg-reg-cnt</code>=3 个作为 Scheme 参数寄存器（因此是 x10、x11、x12），其余作为“extra registers”。<code>gp</code>（x3）、<code>tp</code>（x4）完全没有使用。</p>
+
+<h3 id="rv64-isel">3.3 指令选择：define-instruction</h3>
+<p>每个 <code>define-instruction</code> 定义一个原语，形如 <code>(op (目标 类型…) (操作数 类型…) …)</code> 的子句按顺序尝试。RV64 支持的操作数类型谓词只有 <code>ur</code>（寄存器）、<code>imm12</code>（12 位有符号立即数）、<code>shamt</code>（移位量）、<code>mem</code>/<code>fpmem</code>、<code>fpur</code>，由 <code>coercible?</code>/<code>coerce-opnd</code> 宏实现（第 112–158 行）：</p>
+<pre><code>(define-instruction value (+)
+  [(op (z ur) (x ur) (y imm12 ur))
+   `(set! ,(make-live-info) ,z (asm ,info ,asm-add ,x ,y))])
+
+(define-instruction value (logand logor logxor)
+  [(op (z ur) (x ur) (y imm12 ur))
+   `(set! ,(make-live-info) ,z (asm ,info ,(select-op op) ,x ,y))])
+
+(define-instruction pred (type-check?)          <span class="cm">; (x & mask) == type</span>
+  [(op (x ur) (mask imm12 ur) (type imm12 ur))
+   (let ([u (make-tmp 'u)])
+     (values
+      (with-output-language (L15d Effect)
+        `(set! ,(make-live-info) ,u (asm ,null-info ,asm-logand ,x ,mask)))
+      `(asm ,info-cc-eq ,asm-eq ,u ,type)))])</code></pre>
+<p>要点：</p>
+<ul>
+  <li>操作数不满足类型时，宏会自动生成临时量把它“强制”成合适的形式：立即数超出 12 位就先装进寄存器；<code>mref</code> 偏移超出 12 位，<code>mref->mref</code> 会算出地址再访问（第 63–86 行）。</li>
+  <li><b>子句顺序很重要</b>：<code>coercible?*</code> 对 <code>ur</code> 恒返回真（任何东西都能装进寄存器），所以“立即数在左”的特化子句必须写在通用子句之前。<a href="#ex6">例 6</a> 就是利用这一点做的改进。</li>
+  <li>此阶段 <code>make-tmp</code> 生成的是 <em>unspillable</em>：必须分到寄存器的短命临时量。</li>
+</ul>
+
+<h3 id="rv64-asm">3.4 汇编器</h3>
+<p>汇编层用 <code>define-op</code> 把助记符绑定到编码函数，<code>emit</code> 调用它们，<code>emit-code</code> 用位域拼出 32 位指令字。机器码列表<b>从后往前</b>构造：每个 <code>asm-*</code> 过程接收“后续代码” <code>code*</code>，返回在前面加上自己的新列表。</p>
+<pre><code>(define-op add  bin-op     #b0110011 #b000 #b0000000)
+(define-op addi bin-imm-op #b0010011 #b000)
+(define-op ld   bin-imm-op #b0000011 #b011)
+(define-op beq  conditional-branch-op #b1100011 #b000)
+
+(define bin-op
+  (lambda (op opcode funct3 funct7 dest rs1 rs2 code*)
+    (emit-code (op dest rs1 rs2 code*)
+      [25 funct7] [20 (ax-ea-reg-code rs2)] [15 (ax-ea-reg-code rs1)]
+      [12 funct3] [7 (ax-ea-reg-code dest)] [0 opcode])))
+
+(define asm-add                                   <span class="cm">; 一个“指令过程”</span>
+  (lambda (code* dest src0 src1)
+    (Trivit (dest src0 src1)                      <span class="cm">; L16 Triv -> (reg …)/(imm n)/(disp …)</span>
+      (record-case src1
+        [(imm) (n) (emit addi dest src0 n code*)]
+        [else (emit add dest src0 src1 code*)]))))</code></pre>
+<p><code>emit-code</code> 同时通过 <code>aop-cons*</code> 附加一份人类可读的 <code>(asm add …)</code> 记录，只在打开 <code>$assembly-output</code> 时保留——这就是后文所有汇编清单的来源。</p>
+
+<h3 id="rv64-cond">3.5 没有标志位：%cond</h3>
+<p>Chez 的中间语言沿用了“条件码”模型（x86、ARM 都有标志寄存器）：比较原语是 <code>pred</code>，溢出检测通过 <code>(inline … %condition-code)</code> 读取。RISC-V 没有标志寄存器，后端专门保留 <code>x29</code> 作为 <code>%cond</code>，所有比较先把 0/1 结果写进它，再 <code>bne/beq %cond, zero</code> 跳转：</p>
+<pre><code>(define-who asm-relop                              <span class="cm">; 第 1279 行</span>
+  ...
+    [(eq?) (emit xor %scratch0 x y (emit sltiu %cond %scratch0 1 '()))]
+    [(u<)  (emit sltu %cond x y '())]
+    [(<)   (emit slt %cond x y '())]
+    [(<=)  (emit slt %scratch0 y x (emit xori %cond %scratch0 1 '()))]
+    ...)
+
+(define asm-add/ovfl                               <span class="cm">; 有符号加法溢出</span>
+  (lambda (code* dest src0 src1)
+    (Trivit (dest src0 src1)
+      (emit add %cond src0 src1                    <span class="cm">; 和先暂存在 %cond</span>
+        (emit slt %scratch0 %cond src0             <span class="cm">; 和 &lt; 第一个加数 ?</span>
+          (emit slti %scratch1 src1 0              <span class="cm">; 第二个加数 &lt; 0 ?</span>
+            (emit addi dest %cond 0
+              (emit xor %cond %scratch0 %scratch1 code*))))))))  <span class="cm">; 两者不同 = 溢出</span>
+
+(define asm-mul/ovfl                               <span class="cm">; 用 mulh 取高 64 位比较</span>
+  ... (emit mulh %scratch1 src0 src1 (emit mul dest src0 src1 (emit srai %cond dest 63 ...</code></pre>
+<p>代价是：<code>(fx= a b)</code> 这样的分支需要 <code>xor</code> + <code>sltiu</code> + <code>bne</code> 三条指令，而 RISC-V 本可以一条 <code>beq a, b</code> 完成（见<a href="#takeaways">第 8 节</a>的讨论）。</p>
+
+<h3 id="rv64-reloc">3.6 常量、跳转与重定位</h3>
+<ul>
+  <li><b>小立即数</b>：12 位以内用 <code>addi rd, zero, n</code>；32 位以内用 <code>lui</code> + <code>addi</code>（<code>ax-mov32</code>）。</li>
+  <li><b>64 位常量与对象引用</b>：<code>ax-mov64</code> 生成“内联字面量”：<code>auipc rd, 0; ld rd, rd, 12; jal zero, 12; .quad 值</code>。<code>jal</code> 跳过紧随其后的 8 字节数据。需要链接的对象（符号、闭包、library entry）在此处挂一个 <code>riscv64-abs</code> 重定位。</li>
+  <li><b>跨 code object 的跳转/调用</b>：<code>asm-helper-jump</code>/<code>asm-helper-call</code> 用同样的内联字面量装载目标地址，再 <code>jalr</code>；重定位类型分别为 <code>riscv64-jump</code> 和 <code>riscv64-call</code>。</li>
+  <li><b>本地跳转</b>：<code>asm-jump</code> 总是 <code>auipc %jump, hi; jalr zero, %jump, lo</code>（源码里有 <code>;;@ todo add jal for 12-bit offset?</code>）；条件跳转在 ±4KB 内用单条 <code>beq/bne</code>，否则用“反向短跳 + 长跳”组合（<code>asm-conditional-jump</code>）。</li>
+  <li><b>C 侧回填</b>：<code>c/fasl.c</code> 的 <code>riscv64_set_abs</code>/<code>riscv64_set_jump</code> 只改写序列中的 8 字节字面量（并重写第一条 <code>auipc</code>，因为 vfasl 可能覆盖过它），所以重定位不需要修改任何立即数位域。10.5.0 起这 8 字节按两个 4 字节分半读写，避免非对齐访问。</li>
+</ul>
+<pre><code>20:      auipc          %ac0, 0
+24:      ld             %ac0, %ac0, 12
+28:      jal            %real-zero, 12
+32:      quad:          0
+40:      relocation:    (riscv64-abs 0 (object lt))     <span class="cm">◀ 装载符号 'lt：4 条指令位置，共 20 字节</span></code></pre>
+
+<!-- ============================================================ -->
+<h2 id="lab">4. 实验环境搭建</h2>
+<p>不需要 RISC-V 机器。Chez 的交叉编译机制会把编译器的一部分用目标平台常量重新编译，打包成 <code>xpatch</code>；在宿主机的 Chez 里加载它，<code>compile-file</code>/<code>compile-to-port</code> 就会生成 RV64 代码。</p>
+<pre><code><span class="cm"># 1. 获取源码与子模块</span>
+git clone https://github.com/cisco/ChezScheme.git &amp;&amp; cd ChezScheme
+git submodule update --init --depth 1
+
+<span class="cm"># 2. 构建宿主机版本（从 boot/pb 自举，M 系列 Mac 约 2 分钟）</span>
+./configure            <span class="cm"># 输出 "Configuring for tarm64osx, and will create boot files via pb"</span>
+make -j
+
+<span class="cm"># 3. 生成 RV64 交叉编译补丁与启动文件（约 10 秒；改过后端后重跑约 2 分钟）</span>
+make bootquick XM=trv64le
+ls xc-trv64le/s/xpatch boot/trv64le/
+
+<span class="cm"># 4. 运行本文配套脚本</span>
+git clone https://github.com/lhtin/html.git &amp;&amp; cd html/chezscheme-lab
+CHEZ_DIR=/path/to/ChezScheme ./run.sh ex1-fxplus.ss</code></pre>
+<p>核心是 <code>chezscheme-lab/rv64-lab.ss</code> 中的两个辅助函数：</p>
+<pre><code>(load (getenv "CHEZ_XPATCH"))                 <span class="cm">; 打印 "loading trv64le cross compiler"</span>
+
+(define rv64                                  <span class="cm">; (rv64 expr [passes] [asm?] [opt-level])</span>
+  (case-lambda
+    ...
+    [(expr passes asm? level)
+     (parameterize ([print-gensym #f]
+                    [optimize-level level]
+                    [generate-inspector-information #f]
+                    [generate-procedure-source-information #f]
+                    [#%$assembly-output (and asm? (current-output-port))])
+       (#%$np-tracer passes)                  <span class="cm">; 打印这些 pass 的输出 IR</span>
+       (let-values ([(op get) (open-bytevector-output-port)])
+         (compile-to-port (list expr) op))     <span class="cm">; 交叉模式下 compile/eval 被禁用</span>
+       (#%$np-tracer '()))]))
+
+(define (front expr level)                    <span class="cm">; 只看前端优化后的源码</span>
+  (parameterize ([optimize-level level]
+                 [expand/optimize-output (current-output-port)])
+    ...))</code></pre>
+<table>
+<tr><th>脚本</th><th>对应小节</th></tr>
+<tr><td><code>ex1-fxplus.ss</code></td><td><a href="#ex1">5.1 安全级别与 fx+</a></td></tr>
+<tr><td><code>ex2-cp0-cptypes.ss</code></td><td><a href="#ex2">5.2 cp0 与 cptypes</a></td></tr>
+<tr><td><code>ex3-loop.ss</code></td><td><a href="#ex3">5.3 循环识别</a></td></tr>
+<tr><td><code>ex4-closures.ss</code></td><td><a href="#ex4">5.4 闭包优化</a></td></tr>
+<tr><td><code>ex5-flonum.ss</code></td><td><a href="#ex5">5.5 浮点拆箱</a></td></tr>
+<tr><td><code>patch-commuted-add.diff</code></td><td><a href="#ex6">5.6 动手改后端</a></td></tr>
+<tr><td><code>ex6-ffi.ss</code></td><td><a href="#abi-c-call">7.2</a>、<a href="#abi-callable">7.3</a> FFI</td></tr>
+<tr><td><code>ex7-callconv.ss</code></td><td><a href="#abi-scheme">7.1 Scheme 内部调用</a></td></tr>
+<tr><td><code>ex8-debug.ss</code></td><td><a href="#debug">6 调试方法</a></td></tr>
+</table>
+<div class="box warn">
+<p><b>想在真机上跑</b>：在 RISC-V Linux 上 <code>./configure</code> 会自动识别为 <code>trv64le</code>，从 <code>boot/pb</code> 自举即可；也可以把第 3 步生成的 <code>boot/trv64le</code> 拷过去，<code>./configure -m=trv64le</code> 后直接 <code>make</code>，省去 pb 解释自举的时间。这一步本文环境没有实测，以 <code>BUILDING</code> 文件为准。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="examples">5. 优化过程案例</h2>
+<p>每个例子都给出：源码、观察命令、关键输出与解读、可以继续尝试的变体。汇编清单中 <code>entry.N</code>、<code>dcl.N</code> 等是基本块标签；行首数字是字节偏移；每个 lambda 还会附带一段很短的顶层代码（返回静态闭包），文中通常省略。</p>
+
+<h3 id="ex1">5.1 安全级别与 fx+：类型检查合并与溢出检测</h3>
+<p><b>源码</b>：<code>(lambda (x y) (fx+ x y))</code>，分别在 <code>optimize-level</code> 3 和 2 下编译（<code>ex1-fxplus.ss</code>）。</p>
+<div class="grid2">
+<div><p class="cap">optimize-level 3（不安全）</p>
+<pre><code>entry.0:
+0:  xori   %scratch0, %ac0, 2   <span class="cm">◀ 参数个数 == 2 ?</span>
+4:  sltiu  %cond, %scratch0, 1
+8:  beq    %cond, %real-zero, 16
+dcl.1:
+12: <span class="hl">add    %ac0, %x10, %x11</span>  <span class="cm">◀ 整个函数体</span>
+16: ld     %scratch0, %sfp, 0   <span class="cm">◀ 取返回地址</span>
+20: jalr   %real-zero, %scratch0, 0
+lf.2:                           <span class="cm">◀ 参数个数错误</span>
+24: auipc  %scratch0, 0
+28: ld     %scratch0, %scratch0, 12
+32: jal    %real-zero, 12
+36: quad jump addr
+44: jalr   %real-zero, %scratch0, 0
+48: relocation: (riscv64-jump 65
+      (library-code #(libspec doargerr 176)))</code></pre></div>
+<div><p class="cap">optimize-level 2（安全）</p>
+<pre><code>entry.4:
+0:  xori   %scratch0, %ac0, 2
+4:  sltiu  %cond, %scratch0, 1
+8:  beq    %cond, %real-zero, 76
+dcl.5:
+12: <span class="hl">or     %x26, %x10, %x11</span>   <span class="cm">◀ 两个 fixnum? 合并</span>
+16: <span class="hl">andi   %scratch0, %x26, 7</span>
+20: sltiu  %cond, %scratch0, 1
+24: beq    %cond, %real-zero, 36 <span class="cm">◀ 否 → Llib</span>
+lt.6:
+28: add    %cond, %x10, %x11    <span class="cm">◀ +/ovfl 序列</span>
+32: slt    %scratch0, %cond, %x10
+36: slti   %scratch1, %x11, 0
+40: addi   %ac0, %cond, 0
+44: xor    %cond, %scratch0, %scratch1
+48: bne    %cond, %real-zero, 12 <span class="cm">◀ 溢出 → Llib</span>
+lf.7:
+52: ld     %scratch0, %sfp, 0
+56: jalr   %real-zero, %scratch0, 0
+Llib.8:                          <span class="cm">◀ 慢路径：库函数 fx+</span>
+60: ... (riscv64-jump 65 (library-code #(libspec fx+ 51256)))</code></pre></div>
+</div>
+<h4>解读</h4>
+<ul>
+  <li><b>入口的参数个数检查</b>总是存在：<code>%ac0</code> 中是调用者放的参数个数（原始整数，不是 fixnum）。</li>
+  <li><b>level 3</b>：<code>cpprim.ss</code> 中 <code>(define-inline 3 fx+ [(e1 e2) (%inline + ,e1 ,e2)])</code>，因为 fixnum 标签是 0，两个带标签的数直接相加就是正确结果。叶子函数既没有栈溢出检查也没有 <code>%trap</code> 检查。</li>
+  <li><b>level 2</b>：<code>define-inline 2 fx+</code> 生成“两个参数都是 fixnum 吗？→ <code>+/ovfl</code> → 溢出吗？”的结构，失败都跳到同一个 <code>Llib</code> 标签调用库函数（它负责报错）。<code>np-simplify-if</code> 把 <code>(and (fixnum? x) (fixnum? y))</code> 改写成 <code>(fixnum? (fxlogor x y))</code>，于是只需一次 <code>or</code> + <code>andi 7</code>。</li>
+  <li>慢路径块被标记为 pariah（冷路径），<code>np-optimize-block-order!</code> 把它们排到函数末尾，快路径保持直线执行。</li>
+</ul>
+<p><b>变体</b>：把 <code>fx+</code> 换成 <code>+</code>（泛型加法，fixnum 快路径 + 内联溢出检查 + 库函数处理 bignum/flonum）；或者把参数换成 <code>(fx+ x 1)</code>，看立即数如何进入 <code>addi</code>。</p>
+
+<h3 id="ex2">5.2 cp0 与 cptypes：源码级优化</h3>
+<p>这两个 pass 的效果直接用 <code>expand/optimize-output</code> 看源码形式最清楚（<code>ex2-cp0-cptypes.ss</code>）。</p>
+<h4>cp0：内联 + 常量折叠</h4>
+<div class="grid2">
+<div><p class="cap">输入</p>
+<pre><code>(let ([sq (lambda (x) (* x x))])
+  (+ (sq 3) (sq 4)))
+
+(lambda (v)
+  (let ([f (lambda (x) (+ x 1))])
+    (map f (list 1 2 v))))</code></pre></div>
+<div><p class="cap">cp0 之后</p>
+<pre><code>25
+
+(lambda (v) (#3%list 2 3 (#3%+ 1 v)))</code></pre></div>
+</div>
+<p><code>sq</code> 被内联两次，<code>(* 3 3)</code>、<code>(* 4 4)</code>、<code>(+ 9 16)</code> 全部折叠。第二个例子中 <code>map</code> 作用在已知长度的 <code>list</code> 上，被展开成逐元素的调用再内联 <code>f</code>，常量部分折叠成 2、3。用 <code>(parameterize ([run-cp0 (lambda (cp0 x) x)]) …)</code> 关掉 cp0 后，输出保持原样：<code>(let ([sq (lambda (x) (#2%* x x))]) (#2%+ (sq 3) (sq 4)))</code>。</p>
+<p>输出中的 <code>#2%</code>/<code>#3%</code> 前缀表示“按 optimize-level 2/3 语义调用该原语”，即安全/不安全版本。</p>
+
+<h4>cptypes：沿分支恢复类型</h4>
+<div class="grid2">
+<div><p class="cap">level 2，<code>enable-type-recovery</code> 为 #t（默认）</p>
+<pre><code>(lambda (x)
+  (if (#2%pair? x)
+      (<span class="hl">#3%car</span> x)
+      (if (#2%vector? x)
+          (<span class="hl">#3%vector-length</span> x)
+          0)))</code></pre></div>
+<div><p class="cap">level 2，<code>enable-type-recovery</code> 为 #f</p>
+<pre><code>(lambda (x)
+  (if (#2%pair? x)
+      (#2%car x)
+      (if (#2%vector? x)
+          (#2%vector-length x)
+          0)))</code></pre></div>
+</div>
+<p>在 <code>(pair? x)</code> 为真的分支里，cptypes 记录 <code>x</code> 的类型为 pair，于是安全的 <code>car</code> 可以降为不检查类型的 <code>#3%car</code>。这样在安全模式下仍能得到接近不安全模式的代码，这是 cptypes 最大的价值。</p>
+<p><b>变体</b>：试试 <code>(lambda (x) (vector-ref x 0) (vector-length x))</code>——第一次访问成功后，后面的 <code>x</code> 已知是 vector。</p>
+
+<h3 id="ex3">5.3 循环识别：从 letrec 到 label/goto</h3>
+<p><b>源码</b>（<code>ex3-loop.ss</code>）：</p>
+<pre class="light"><code>(lambda (n)
+  (let loop ([i 0] [acc 0])
+    (if (fx= i n) acc (loop (fx+ i 1) (fx+ acc i)))))</code></pre>
+<p>跟踪 <code>np-recognize-let</code>、<code>np-convert-loops</code>、<code>np-finalize-loops</code>、<code>np-impose-calling-conventions</code> 四个 pass 的输出：</p>
+<details open><summary>np-convert-loops 之后（L4.875）</summary>
+<pre><code>(let ([tloop '0] [tloop '0])
+  (<span class="hl">loop</span>
+    loop
+    (let ([i tloop] [acc tloop])
+      (if (call #f #[primref fx= 1393890 (-2)] i n)
+          acc
+          (call #f loop
+            (call #f #[primref fx+ 282082 (-1)] '1 i)
+            (call #f #[primref fx+ 282082 (-1)] acc i))))))</code></pre></details>
+<details open><summary>np-finalize-loops 之后（L9.75，原语已展开）</summary>
+<pre><code>(let ([tloop 0] [tloop 0])
+  (<span class="hl">label</span> loop
+    (let ([i tloop] [acc tloop])
+      (if (inline #&lt;info&gt; %eq? i n)
+          acc
+          (<span class="hl">trap-check</span> #t
+            (begin
+              (set! tloop (inline #&lt;info&gt; %+ acc i))
+              (set! tloop (inline #&lt;info&gt; %+ <span class="hl">8</span> i))   <span class="cm">◀ fixnum 1 = 8</span>
+              (<span class="hl">goto</span> loop)))))))</code></pre></details>
+<details><summary>np-impose-calling-conventions 之后（L13，节选）</summary>
+<pre><code>(set! n %x10)                          <span class="cm">◀ 第一个参数在 x10</span>
+(set! tloop 0) (set! tloop 0)
+(label loop)
+(set! acc tloop) (set! i tloop)
+(if (inline #&lt;info&gt; %eq? i n)
+    (begin (set! %ac0 acc) (jump fv0 (%ac0)))     <span class="cm">◀ 结果放 %ac0，跳到 SFP[0]</span>
+    (begin
+      (set! %trap (inline #&lt;info&gt; %-/eq %trap 1))
+      (if (inline #&lt;info&gt; %condition-code)
+          (begin (pariah) ... (new-frame ...) (jump #&lt;literal #(libspec event 32817)&gt; (fv0)) ...)
+          (nop))
+      (set! tloop (inline #&lt;info&gt; %+ acc i))
+      (set! tloop (inline #&lt;info&gt; %+ 8 i))
+      (goto loop)))</code></pre></details>
+<pre><code>dcl.1:
+12: addi   %ac0, %real-zero, 0      <span class="cm">◀ acc 分到 %ac0</span>
+16: addi   %x26, %real-zero, 0      <span class="cm">◀ i 分到 x26</span>
+loop.2:
+20: xor    %scratch0, %x26, %x10    <span class="cm">◀ (fx= i n)：三条指令</span>
+24: sltiu  %cond, %scratch0, 1
+28: bne    %cond, %real-zero, 132
+lf.3:
+32: addi   %x25, %real-zero, 1      <span class="cm">◀ %trap -= 1</span>
+36: sub    %trap, %trap, %x25
+40: sltiu  %cond, %trap, 1
+44: bne    %cond, %real-zero, 24    <span class="cm">◀ 减到 0 → 调 event（冷路径）</span>
+ej.4:
+48: add    %ac0, %ac0, %x26         <span class="cm">◀ acc += i</span>
+52: <span class="hl">addi   %x25, %real-zero, 8</span>
+56: <span class="hl">add    %x26, %x25, %x26</span>      <span class="cm">◀ i += 1，多了一条指令，见 5.6</span>
+60: auipc  %scratch0, 0
+64: jalr   %real-zero, %scratch0, -40   <span class="cm">◀ 回到 loop.2</span>
+lt.5:                               <span class="cm">◀ event 冷路径：保存活跃变量 → 调用 → 恢复</span>
+68: sd     %x10, %sfp, 8
+72: sd     %x26, %sfp, 16
+76: sd     %ac0, %sfp, 24
+80: addi   %sfp, %sfp, 32
+...</code></pre>
+<h4>解读</h4>
+<ul>
+  <li><code>np-recognize-loops</code> 的判定条件（源码注释）：函数只在自身尾位置调用自己，外部恰好调用一次，且参数个数都匹配。它依赖 <code>cpletrec</code> 把候选函数单独放在一个 <code>letrec</code> 里。</li>
+  <li>识别后不再分配闭包、不再走调用约定，循环变量变成可以被重复赋值的临时量（<code>tloop</code>），最终成为纯粹的寄存器循环。</li>
+  <li><code>np-place-overflow-and-trap</code> 在回边插入 <code>trap-check</code>，保证长循环也能响应中断和 GC 请求。这是 Chez 实现抢占式线程/引擎（engine）的基础。</li>
+  <li>冷路径中保存 <code>x10</code>、<code>x26</code>、<code>ac0</code> 到帧，说明 <b>Scheme 侧没有 callee-saved 寄存器</b>，所有跨调用活跃的变量都由调用者存到帧里（<code>assign-frame!</code>）。</li>
+</ul>
+<p><b>变体</b>：把 <code>(loop …)</code> 放到非尾位置（如 <code>(fx+ 1 (loop …))</code>），循环识别失败，会看到真正的递归调用和帧操作。</p>
+
+<h3 id="ex4">5.4 闭包优化：三种配置对比</h3>
+<p><b>源码</b>（<code>ex4-closures.ss</code>）：<code>walk</code> 是非尾递归，有一个自由变量 <code>k</code>，且只在已知位置被调用（well-known）。</p>
+<pre class="light"><code>(lambda (k lst)
+  (letrec ([walk (lambda (l)
+                   (if (null? l) '() (cons (k (car l)) (walk (cdr l)))))])
+    (walk lst)))</code></pre>
+<p>分别关闭 <code>$lift-closures</code>、<code>$optimize-closures</code> 两个内部参数，观察 <code>np-expand-closures</code> 或 <code>np-expand/optimize-closures</code> 的输出：</p>
+<details open><summary>A：两者都关（朴素闭包转换）</summary>
+<pre><code>(anon (case-lambda [clause (k lst) #f 2
+   (let ([walk (<span class="hl">alloc #&lt;info&gt; 32</span>)])          <span class="cm">◀ 每次调用都分配 32 字节</span>
+     (set! (mref walk zero 3 uptr) (label-ref walk 65))   <span class="cm">◀ 代码指针</span>
+     (set! (mref walk zero 11 uptr) k)                    <span class="cm">◀ 自由变量 k</span>
+     (set! (mref walk zero 19 uptr) walk)                 <span class="cm">◀ 自由变量 walk（自引用）</span>
+     (call dcl walk lst))]))
+(walk (case-lambda [clause (l) cp 1
+   (if (call #f #[primref null? …] l) '()
+       (call #f #[primref cons …]
+         (call #f (<span class="hl">mref cp zero 11 uptr</span>) (call #f #[primref car …] l))
+         (call dcl (<span class="hl">mref cp zero 19 uptr</span>) (call #f #[primref cdr …] l))))]))</code></pre></details>
+<details open><summary>B：只开闭包优化（$lift-closures #f）</summary>
+<pre><code>(anon (case-lambda [clause (k lst) #f 2 (call dcl <span class="hl">k</span> lst)]))   <span class="cm">◀ 不再分配</span>
+(walk (case-lambda [clause (l) cp 1
+   (if (call #f #[primref null? …] l) '()
+       (call #f #[primref cons …]
+         (call #f <span class="hl">cp</span> (call #f #[primref car …] l))     <span class="cm">◀ cp 就是 k 本身</span>
+         (call dcl <span class="hl">cp</span> (call #f #[primref cdr …] l))))]))</code></pre></details>
+<details open><summary>C：默认配置（先提升 well-known 闭包）</summary>
+<pre><code>(anon (case-lambda [clause (k lst) #f 2 (call dcl #f k lst)]))
+(walk (case-lambda [clause (<span class="hl">k l</span>) #f 2                         <span class="cm">◀ k 变成显式参数</span>
+   (if (call #f #[primref null? …] l) '()
+       (call #f #[primref cons …]
+         (call #f k (call #f #[primref car …] l))
+         (call dcl #f k (call #f #[primref cdr …] l))))]))</code></pre></details>
+<h4>解读</h4>
+<ul>
+  <li><b>A</b>：朴素闭包转换，<code>walk</code> 的闭包同时存了 <code>k</code> 和它自己，每次进入外层函数都要堆分配。</li>
+  <li><b>B</b>：<code>np-expand/optimize-closures</code> 实现了 “Optimizing Closures in O(0) Time”：已知函数调用自己时不需要通过闭包找到自己，于是自引用被删除；只剩一个自由变量的闭包退化为“singleton”，闭包指针 <code>cp</code> 直接就是那个变量 <code>k</code>，完全不用分配。</li>
+  <li><b>C</b>：<code>np-lift-well-known-closures</code>（lambda lifting）先把 well-known 函数提升到外层，把自由变量变成额外参数，闭包消失；代价是多传一个参数，好处是 <code>k</code> 可以放在普通参数寄存器里。</li>
+  <li>没有逃逸的闭包（例如例 3 的顶层 <code>anon</code>）是静态常量 <code>#&lt;literal anon&gt;</code>，A 配置下连它都要分配。</li>
+</ul>
+<p>对比一个真正需要闭包的例子 <code>(lambda (n) (lambda (x) (fx+ x n)))</code>：内层 lambda 逃逸，必须分配 16 字节（代码指针 + <code>n</code>），内层通过 <code>ld %x26, %cp, 11</code> 取 <code>n</code>：</p>
+<pre><code>dcl.1:
+12: addi   %xp, %ap, -3            <span class="cm">◀ xp = ap + (closure 标签 5 − 8)</span>
+16: addi   %ap, %ap, 16            <span class="cm">◀ bump 16 字节</span>
+20: ld     %x26, %tc, 168          <span class="cm">◀ eap</span>
+24: sltu   %cond, %x26, %ap
+28: bne    %cond, %real-zero, 44   <span class="cm">◀ 越界 → get-room</span>
+...
+56: sd     %x26, %ac0, 3           <span class="cm">◀ 写代码指针</span>
+60: sd     %x10, %ac0, 11          <span class="cm">◀ 写自由变量 n</span>
+...
+dcl.6:                             <span class="cm">◀ 内层 lambda</span>
+12: ld     %x26, %cp, 11
+16: add    %ac0, %x10, %x26</code></pre>
+
+<h3 id="ex5">5.5 浮点拆箱：np-unbox-fp-vars!</h3>
+<p>flonum 是堆上的装箱对象，每次运算结果都要分配 16 字节。<code>np-unbox-fp-vars!</code> 用并查集把“只在浮点运算之间流动”的变量标为 <code>fp</code> 类型，让它们留在浮点寄存器里（<code>ex5-flonum.ss</code>）。</p>
+<div class="grid2">
+<div><p class="cap">累加结果直接返回：<code>s</code> 保持装箱</p>
+<pre class="light"><code>(lambda (v n)
+  (let loop ([i 0] [s 0.0])
+    (if (fx= i n)
+        s
+        (loop (fx+ i 1)
+              (fl+ s (flvector-ref v i))))))</code></pre>
+<pre><code>ej.10:                          <span class="cm">◀ 每次迭代</span>
+64: add    %scratch0, %x26, %x10
+68: fld    %fp6, %scratch0, 9   <span class="cm">◀ v[i]</span>
+72: fld    %fp5, %xp, 6         <span class="cm">◀ 拆箱 s</span>
+76: fadd.d %fp6, %fp5, %fp6
+80: <span class="hl">addi   %xp, %ap, -6</span>       <span class="cm">◀ 分配新 flonum</span>
+84: <span class="hl">addi   %ap, %ap, 16</span>
+88: ld     %x25, %tc, 168
+92: sltu   %cond, %x25, %ap
+96: bne    %cond, %real-zero, 24
+ej.11:
+100: <span class="hl">fsd    %fp6, %xp, 6</span>      <span class="cm">◀ 装箱</span>
+104: addi  %x25, %real-zero, 8
+108: add   %x26, %x25, %x26
+...</code></pre></div>
+<div><p class="cap">结果流入 <code>flsqrt</code>：<code>s</code> 被拆箱</p>
+<pre class="light"><code>(lambda (v n)
+  (flsqrt
+    (let loop ([i 0] [s 0.0])
+      (if (fx= i n)
+          s
+          (loop (fx+ i 1)
+                (fl+ s (flvector-ref v i)))))))</code></pre>
+<pre><code>dcl.1:
+32: fld    %fp6, %x26, 6        <span class="cm">◀ s 的初值装入 fp6</span>
+36: addi   %x26, %real-zero, 0
+loop.2:
+...
+ej.4:                           <span class="cm">◀ 每次迭代</span>
+68: add    %scratch0, %x26, %x10
+72: fld    %fp5, %scratch0, 9
+76: <span class="hl">fadd.d %fp6, %fp6, %fp5</span>   <span class="cm">◀ 无分配</span>
+80: addi   %x25, %real-zero, 8
+84: add    %x26, %x25, %x26
+88: auipc  %scratch0, 0
+92: jalr   %real-zero, %scratch0, -48</code></pre></div>
+</div>
+<p>跟踪 <code>np-unbox-fp-vars!</code> 能看到变量被改名为 <code>tloopfp</code>、<code>sfp</code>（后缀 <code>fp</code> 表示拆箱）。左边的例子里，<code>s</code> 在函数尾位置被返回，源码中 <code>Lvalue</code> 子句遇到 <code>lhs = #f</code>（结果流向未知的消费者）就调用 <code>ensure-not-unboxed!</code>，并沿并查集把整组变量都退回装箱表示。</p>
+<p>另外两个观察：</p>
+<ul>
+  <li><code>(fl+ (fl* x x) (fl* y y))</code> 编译后 <code>x</code>、<code>y</code> 各被 <code>fld</code> 两次——没有 CSE。</li>
+  <li><code>(flfma a b c)</code> 直接生成一条 <code>fmadd.d %fp6, %fp4, %fp5, %fp6</code>（10.5.0 起在 RISC-V 上使用原生 FMA 指令）。</li>
+</ul>
+
+<h3 id="ex6">5.6 动手改后端：让 addi 吃下左侧立即数</h3>
+<p>例 3 中 <code>(fx+ i 1)</code> 产生了 <code>addi x25, zero, 8; add x26, x25, x26</code> 两条指令。原因：cp0 把常量规范到前面，生成 <code>(%+ 8 i)</code>；而 RV64 的 <code>+</code> 只有一条“立即数在右”的子句，且 <code>ur</code> 能匹配任何操作数，于是常量 8 被先装进寄存器。对比 <code>arm64.ss</code> 第 248 行，它有一条交换律子句 <code>[(op (z ur) (x unsigned12) (y ur)) … ,y ,x]</code>。</p>
+<p>补丁（<code>chezscheme-lab/patch-commuted-add.diff</code>）：</p>
+<pre><code>   (define-instruction value (+)
+<span class="cm">+    [(op (z ur) (x imm12) (y ur))
++     `(set! ,(make-live-info) ,z (asm ,info ,asm-add ,y ,x))]</span>
+     [(op (z ur) (x ur) (y imm12 ur))
+      `(set! ,(make-live-info) ,z (asm ,info ,asm-add ,x ,y))])</code></pre>
+<pre class="light"><code>cd ChezScheme
+git apply /path/to/chezscheme-lab/patch-commuted-add.diff
+make bootquick XM=trv64le        # 重新生成 xpatch，约 2 分钟
+cd /path/to/chezscheme-lab &amp;&amp; ./run.sh ex3-loop.ss</code></pre>
+<div class="grid2">
+<div><p class="cap">修改前</p>
+<pre><code>ej.4:
+48: add    %ac0, %ac0, %x26
+52: addi   %x25, %real-zero, 8
+56: add    %x26, %x25, %x26
+60: auipc  %scratch0, 0
+64: jalr   %real-zero, %scratch0, -40</code></pre></div>
+<div><p class="cap">修改后（实测）</p>
+<pre><code>ej.4:
+52: add    %ac0, %ac0, %x26
+56: <span class="hl">addi   %x26, %x26, 8</span>
+60: auipc  %scratch0, 0
+64: jalr   %real-zero, %scratch0, -36</code></pre></div>
+</div>
+<div class="box warn">
+<p><b>踩过的坑</b>：笔者第一次把新子句加在原子句<em>之后</em>，重新生成后汇编毫无变化。查 <code>define-instruction</code> 宏（<code>cpnanopass.ss</code> 第 9985 行）才发现 <code>coercible?*</code> 对 <code>ur</code> 直接返回真，第一条子句永远先匹配。顺序调换后才生效。</p>
+</div>
+<p><b>继续练习</b>：</p>
+<ul>
+  <li><code>%trap</code> 递减 <code>addi x25, zero, 1; sub trap, trap, x25</code> 来自 <code>-/eq</code> 只接受 <code>(ur ur)</code>；给它加一条 <code>imm12</code> 子句，改用 <code>addi %trap, %trap, -1</code> 再 <code>sltiu</code>。</li>
+  <li><code>asm-jump</code> 对短距离也用 <code>auipc + jalr</code>，可在距离满足 ±1MB 时改用单条 <code>jal</code>（注意跳转距离在 <code>np-generate-code</code> 中会迭代收敛，指令长度变化要处理好）。</li>
+  <li>改完一定要跑测试：在 <code>trv64le</code> 真机或模拟器上 <code>cd trv64le/mats &amp;&amp; zuo . test-some-fast</code>。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="debug">6. 编译器调试方法</h2>
+
+<h3>6.1 观察工具</h3>
+<table>
+<tr><th>工具</th><th>用法</th><th>看到什么</th></tr>
+<tr><td><code>expand-output</code></td><td><code>(parameterize ([expand-output (current-output-port)]) …)</code></td><td>宏展开后的 <code>Lsrc</code>（还原为 S 表达式）</td></tr>
+<tr><td><code>expand/optimize-output</code></td><td>同上</td><td>cp0/cptypes/cpletrec 之后的源码</td></tr>
+<tr><td><code>#%$np-tracer</code></td><td><code>(#%$np-tracer '(np-convert-closures np-finalize-loops))</code>；传 <code>#t</code> 跟踪全部；传 <code>'()</code> 关闭</td><td>指定 nanopass 的输出 IR，打印到 <code>current-error-port</code></td></tr>
+<tr><td><code>#%$assembly-output</code></td><td><code>(parameterize ([#%$assembly-output (current-output-port)]) (compile-file …))</code></td><td>最终汇编、块标签、重定位条目</td></tr>
+<tr><td><code>print-gensym</code></td><td>设为 <code>#f</code></td><td>IR 中变量名去掉唯一后缀，便于阅读和 diff</td></tr>
+<tr><td><code>#%$enable-pass-timing</code></td><td><code>(#%$enable-pass-timing #t)</code> <code>(#%$clear-pass-stats)</code> 编译 <code>(#%$print-pass-stats)</code></td><td>每个 pass 的调用次数、CPU 时间、分配字节数</td></tr>
+<tr><td><code>inspect/object</code></td><td><code>((inspect/object proc) 'code)</code> 等</td><td>运行时检查 code object、闭包、自由变量（需要 <code>generate-inspector-information</code>）</td></tr>
+</table>
+<p>寄存器分配内部的子 pass 也能跟踪，输出包含 Graphviz 格式的基本块图和带活跃变量的指令：</p>
+<pre><code>&gt; (rv64 '(lambda (x y) (fx+ x y)) '(assign-registers!) #f 3)
+output of assign-registers!:
+digraph BLOCKS {
+   node [shape = box]; entry_0 dcl_1 lf_2 [color=red]
+   entry_0 -&gt; dcl_1;
+   entry_0 -&gt; lf_2;
+}
+entry.0 (depth = 0):
+   (if (asm "asm-relop-internal" %ac0 2) (goto "dcl.1") (goto "lf.2"))
+dcl.1 (depth = 0):
+   (set! &lt;live: %x11 fv0&gt; x.3 %x10)
+   (set! &lt;live: fv0 x.3&gt; y.4 %x11)
+   (set! &lt;live: fv0&gt; %ac0 (asm "asm-add" x.3 y.4))
+   (jump (mref %sfp zero 0 uptr))
+lf.2 (depth = 0, pariah):
+   (goto doargerr)</code></pre>
+
+<h3>6.2 控制优化的开关（做对照实验用）</h3>
+<table>
+<tr><th>参数</th><th>默认</th><th>作用</th></tr>
+<tr><td><code>optimize-level</code></td><td>0</td><td>0–2 安全，3 不安全（删掉类型与参数个数以外的检查）</td></tr>
+<tr><td><code>run-cp0</code></td><td>跑两轮</td><td><code>(lambda (cp0 x) x)</code> 关闭前端优化</td></tr>
+<tr><td><code>cp0-score-limit</code> / <code>cp0-effort-limit</code></td><td>20 / 200</td><td>内联的代码膨胀与工作量上限</td></tr>
+<tr><td><code>enable-type-recovery</code></td><td>#t</td><td>cptypes 开关</td></tr>
+<tr><td><code>#%$suppress-primitive-inlining</code></td><td>#f</td><td>原语全部走过程调用，便于定位 cpprim 中的问题</td></tr>
+<tr><td><code>#%$optimize-closures</code> / <code>#%$lift-closures</code></td><td>#t / #t</td><td>闭包优化与 well-known 闭包提升</td></tr>
+<tr><td><code>#%$loop-unroll-limit</code></td><td>0</td><td>大于 0 时启用 <code>np-profile-unroll-loops</code>（源码注释：“disabling loop unrolling for now”）</td></tr>
+<tr><td><code>generate-interrupt-trap</code></td><td>#t</td><td>关掉后不再插入 <code>%trap</code> 检查</td></tr>
+<tr><td><code>commonization-level</code></td><td>0</td><td>cpcommonize 的激进程度（0–9）</td></tr>
+</table>
+
+<h3>6.3 调试编译器本身</h3>
+<ul>
+  <li><b>打开内部断言</b>：编译器里大量 <code>safe-assert</code>，只在编译编译器时 <code>debug-level</code> ≥ 1 才生效（<code>cmacros.ss</code> 第 2509 行）。在工作区 <code>&lt;machine&gt;/s</code> 里用 <code>zuo . d=1</code> 重建（构建参数定义在 <code>s/build.zuo</code> 的 <code>default-options</code>）。</li>
+  <li><b>用安全模式编译系统</b>：<code>zuo . o=0</code>（<code>IMPLEMENTATION.md</code> 推荐用于调试新增功能）。编译器自身默认用 o=3 编译，内部 bug 往往表现为莫名其妙的内存错误，o=0 能尽早报错。</li>
+  <li><b>给整个系统出汇编</b>：构建参数 <code>compile=compile-with-asm</code>（定义在 <code>s/debug.ss</code>）会为每个源文件写一个 <code>.asm</code>；<code>pps=t</code> 在构建末尾打印 pass 计时。</li>
+  <li><b>读错误信息里的 who</b>：后端出错多半是 <code>(sorry! who "unexpected combination of src ~s and dest ~s" …)</code> 这样的消息，<code>who</code> 就是出错的 <code>asm-*</code> 或 pass 名，配合 <code>$np-tracer</code> 打印前一个 pass 的输出即可定位。</li>
+  <li><b>交叉编译时注意 host/target</b>：<code>(native-endianness)</code> 是宿主机的，<code>(constant native-endianness)</code> 是目标机的；写编译器代码时用错会导致只在交叉编译时出问题。</li>
+  <li><b>坏了就重新自举</b>：改动 library entry、C entry 或对象布局后，索引会整体移位，用 <code>make re.boot</code> 从源码完整重新自举（先改版本号）。</li>
+  <li><b>测试</b>：<code>mats/*.ms</code>，在工作区 <code>&lt;machine&gt;/mats</code> 下 <code>zuo . 7.mo</code> 跑单个文件，<code>zuo . test-some-fast</code>/<code>test</code>/<code>test-more</code> 跑多配置；期望错误输出变化时用 <code>zuo . experr</code> 重新生成。</li>
+  <li><b>真机调试生成代码</b>：Chez 没有自带 RV64 反汇编器，<code>$assembly-output</code> 就是最好的“反汇编”。在 gdb 里断到 <code>S_generic_invoke</code>/<code>S_call_help</code> 等内核入口，用 <code>x/20i $pc</code> 对照 <code>$assembly-output</code> 的偏移即可。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="abi">7. 调用约定</h2>
+<p>Chez 里有两套完全独立的调用约定：Scheme 过程之间的内部约定（jump + 堆上的 Scheme 栈），以及与 C 交互时遵守的平台 ABI（RV64 上是 LP64D）。两者在 <code>foreign-procedure</code>/<code>foreign-callable</code> 生成的桩代码中衔接。</p>
+
+<h3 id="abi-scheme">7.1 Scheme 内部调用约定</h3>
+<p>用一个 5 参数的非尾调用观察（<code>ex7-callconv.ss</code>）：<code>(lambda (f) (fx+ 1 (f 10 20 30 40 50)))</code></p>
+<pre><code>entry.0:
+4:   addi   %x26, %real-zero, 1     <span class="cm">◀ %trap -= 1（非叶子函数才有）</span>
+8:   sub    %trap, %trap, %x26
+12:  sltiu  %cond, %trap, 1
+16:  bne    %cond, %real-zero, 180
+ej.1:
+20:  xori   %scratch0, %ac0, 1      <span class="cm">◀ 本函数参数个数 == 1 ?</span>
+24:  sltiu  %cond, %scratch0, 1
+28:  beq    %cond, %real-zero, 144
+dcl.2:
+32:  addi   %cp, %x10, 0            <span class="cm">◀ 被调闭包 f → %cp</span>
+36:  ld     %x26, %tc, 152          <span class="cm">◀ 栈段末尾 esp</span>
+40:  sltu   %cond, %sfp, %x26       <span class="cm">◀ 栈溢出检查</span>
+44:  beq    %cond, %real-zero, 96
+post-overflow-check.3:
+48:  addi   %x26, %real-zero, 320   <span class="cm">◀ 第 4 个参数 40（fixnum 320）</span>
+52:  sd     %x26, %sfp, 16          <span class="cm">◀ → 新帧 SFP[1]</span>
+56:  addi   %x26, %real-zero, 400   <span class="cm">◀ 第 5 个参数 50</span>
+60:  sd     %x26, %sfp, 24          <span class="cm">◀ → 新帧 SFP[2]</span>
+64:  addi   %x10, %real-zero, 80    <span class="cm">◀ 前 3 个参数 → x10 x11 x12</span>
+68:  addi   %x11, %real-zero, 160
+72:  addi   %x12, %real-zero, 240
+76:  addi   %sfp, %sfp, 8           <span class="cm">◀ 推进帧（本帧大小 8）</span>
+docall.4:
+80:  auipc  %x26, 0
+84:  addi   %x26, %x26, 40          <span class="cm">◀ 返回地址 = rpl.5 之后</span>
+88:  sd     %x26, %sfp, 0           <span class="cm">◀ 写入新帧 SFP[0]</span>
+92:  addi   %ac0, %real-zero, 5     <span class="cm">◀ 参数个数</span>
+96:  ld     %scratch0, %cp, 3       <span class="cm">◀ 闭包的代码指针</span>
+100: jalr   %real-zero, %scratch0, 0   <span class="cm">◀ jump，不是 call</span>
+rpl.5:
+104: code-top-link                  <span class="cm">◀ 返回点头（数据）</span>
+112: mrv pt:        (0 1 error)
+120: addi   %sfp, %sfp, -8          <span class="cm">◀ 调用者负责拨回 SFP</span>
+124: addi   %x26, %real-zero, 8
+128: add    %ac0, %x26, %ac0        <span class="cm">◀ 结果在 %ac0</span>
+132: ld     %scratch0, %sfp, 0
+136: jalr   %real-zero, %scratch0, 0</code></pre>
+<table>
+<tr><th>项目</th><th>约定</th></tr>
+<tr><td>被调过程</td><td>闭包放 <code>%cp</code>（x22），跳到 <code>cp+3</code> 处存放的代码地址；直接调用已知过程时跳到它的 <code>dcl</code> 标签，跳过参数个数检查</td></tr>
+<tr><td>参数</td><td>前 3 个放 <code>x10</code>/<code>x11</code>/<code>x12</code>，其余放在新帧的 <code>SFP[1]</code>、<code>SFP[2]</code>……</td></tr>
+<tr><td>参数个数</td><td><code>%ac0</code>（x19），原始整数；被调者入口检查，不匹配跳 <code>doargerr</code>；<code>case-lambda</code> 据此分派子句</td></tr>
+<tr><td>返回地址</td><td>新帧 <code>SFP[0]</code>，不使用 <code>ra</code>；返回时 <code>ld; jalr</code></td></tr>
+<tr><td>返回值</td><td>单值在 <code>%ac0</code>；多值通过返回点头中的 <code>mrv pt</code> 信息走另一条路径</td></tr>
+<tr><td>保存</td><td>没有 callee-saved 寄存器：跨调用活跃的变量都由调用者存进自己的帧（例 3 的冷路径）</td></tr>
+<tr><td>尾调用</td><td>不推进 <code>SFP</code>，直接 jump，复用当前帧的返回地址</td></tr>
+<tr><td>检查</td><td>非叶子函数入口有 <code>%trap</code> 检查和栈溢出检查（与 TC 中 <code>esp</code> 比较），溢出时调用 <code>dooverflow</code> 分配新的栈段</td></tr>
+</table>
+
+<h3 id="abi-c-call">7.2 Scheme 调 C：foreign-procedure</h3>
+<p>处理链条：<code>foreign-procedure</code> 宏 → <code>np-expand-foreign</code> 生成带 <code>foreign-call</code> 的包装 lambda → <code>np-impose-calling-conventions</code> 调用后端的 <code>asm-foreign-call</code>，后者返回 5 个过程：<code>allocate</code>（分配 C 栈空间）、<code>c-args</code>（每个参数如何装入寄存器/栈）、<code>c-call</code>、<code>c-result</code>、<code>deallocate</code>。</p>
+<h4>参数分类（categorize-arguments，第 1819 行）</h4>
+<table>
+<tr><th>参数类型</th><th>RV64 位置</th></tr>
+<tr><td>整数、指针、Scheme 对象</td><td><code>a0</code>–<code>a7</code>，用完后上栈（8 字节一个槽）</td></tr>
+<tr><td><code>double</code>/<code>float</code></td><td><code>fa0</code>–<code>fa7</code>；浮点寄存器用完或是 varargs 部分时用整数寄存器；再不行上栈</td></tr>
+<tr><td>结构体：只有一个浮点成员</td><td>一个浮点寄存器</td></tr>
+<tr><td>结构体：恰好两个成员，至少一个浮点，各 ≤ 8 字节</td><td><code>'mix</code>：浮点+整数或浮点+浮点两个寄存器</td></tr>
+<tr><td>结构体 ≤ 8 字节</td><td>一个整数寄存器</td></tr>
+<tr><td>结构体 9–16 字节</td><td>两个整数寄存器；只剩一个时 <code>'split</code>（前 8 字节进寄存器，其余上栈）</td></tr>
+<tr><td>结构体 &gt; 16 字节</td><td>按引用传递（复制一份，传指针）</td></tr>
+<tr><td>返回 &gt; 16 字节的结构体</td><td>调用者传隐藏指针（<code>result-via-pointer-argument?</code>）</td></tr>
+<tr><td>返回 ≤ 16 字节的结构体</td><td>从寄存器取回后写入 Scheme 侧提供的缓冲区（<code>add-fill-result</code>）</td></tr>
+</table>
+<h4>实例：<code>(foreign-procedure "mix3" (double int double) double)</code></h4>
+<pre><code>mix3:
+12: addi   %x26, %x10, 0
+16: auipc  %x25, 0 ...              <span class="cm">◀ 装载本 code object 地址</span>
+36: sd     %x25, %tc, 144           <span class="cm">◀ 存入 TC 的 cp 槽</span>
+40: sd     %trap, %tc, 184          <span class="cm">◀ 把 Scheme 虚拟寄存器同步回 TC</span>
+44: sd     %ap, %tc, 160
+48: sd     %sfp, %tc, 136
+52: fld    %Cfparg2, %x12, 6        <span class="cm">◀ 第 3 个参数 y → fa1（从 flonum 拆箱）</span>
+56: srai   %x10, %x11, 3            <span class="cm">◀ 第 2 个参数 n → a0（去掉 fixnum 标签）</span>
+60: fld    %Cfparg1, %x26, 6        <span class="cm">◀ 第 1 个参数 x → fa0</span>
+64: ld     %x26, %cp, 11            <span class="cm">◀ C 函数地址（闭包的自由变量）</span>
+68: <span class="hl">jalr   %ra, %x26, 0</span>             <span class="cm">◀ 真正的 C 调用</span>
+72: ld     %trap, %tc, 184          <span class="cm">◀ 从 TC 恢复</span>
+76: ld     %ap, %tc, 160
+80: ld     %sfp, %tc, 136
+84: addi   %xp, %ap, -6             <span class="cm">◀ 分配 flonum 装箱 fa0 结果</span>
+...
+104: fsd   %Cfparg1, %xp, 6</code></pre>
+<p>注意参数是<b>逆序</b>装入的（<code>IMPLEMENTATION.md</code>：“reverse order … tends to improve register allocation”），且 <code>int</code> 进 <code>a0</code> 而不是 <code>a1</code>——整数和浮点寄存器各自独立计数，符合 LP64D。<code>%tc</code> 在 <code>s0</code>，是 C 的 callee-saved 寄存器，不必保存。<code>%trap</code>/<code>%ap</code>/<code>%sfp</code> 虽然也是 callee-saved，但 C 代码（如回调 Scheme、触发 GC）需要从 TC 中读到最新值，所以要写回 TC（<code>build-foreign-call</code> 中的 <code>with-saved-scheme-state</code>）。同理，桩代码把自己的 code object 写进 TC 的 <code>cp</code> 槽，源码注释为 “cp must hold our closure or our code object. we choose code object”；声明了 <code>__atomic</code>（保证不会回调 Scheme）的调用会省掉这一步。</p>
+<h4>实例：结构体 <code>{double x; long n;}</code> 按值传递</h4>
+<pre><code>48: ld     %x10, %x10, 9            <span class="cm">◀ 从 ftype 指针对象中取出地址</span>
+52: fld    %Cfparg1, %x10, 0        <span class="cm">◀ x → fa0  ('mix 分类)</span>
+56: ld     %x10, %x10, 8            <span class="cm">◀ n → a0</span>
+60: ld     %x26, %cp, 11
+64: jalr   %ra, %x26, 0
+...
+80: addi   %ac0, %x10, 0            <span class="cm">◀ 返回 long：检查能否放进 fixnum</span>
+84: slli   %x26, %ac0, 3
+88: srai   %x26, %x26, 3
+92: xor    %scratch0, %x26, %ac0
+96: sltiu  %cond, %scratch0, 1
+100: beq   %cond, %real-zero, 16    <span class="cm">◀ 放不下 → dofretint64 生成 bignum</span>
+104: slli  %ac0, %ac0, 3            <span class="cm">◀ 打上 fixnum 标签</span></code></pre>
+<p>声明了 <code>__collect_safe</code> 的外部调用会在调用前后插入 <code>deactivate-thread</code>/<code>activate-thread</code>（<code>add-deactivate/errno</code>），让其他线程在本线程阻塞于 C 时可以进行 GC；<code>(__errno)</code> 约定则在调用后立即调 <code>save-errno</code>。</p>
+
+<h3 id="abi-callable">7.3 C 回调 Scheme：foreign-callable</h3>
+<p><code>asm-foreign-callable</code> 返回 4 个过程：<code>c-init</code>、<code>c-args</code>、<code>c-result</code>、<code>c-return</code>。源码注释给出了桩代码的 C 栈帧布局：</p>
+<pre class="light"><code>   +---------------------------+
+   |    incoming stack args    |
+   +---------------------------+&lt;- 16-byte boundary
+   |       saved reg args      |
+   +---------------------------+&lt;- 8-byte boundary
+   |    by-reference copies    |
+   +---------------------------+&lt;- 8-byte boundary
+   |     activatation state    |
+   |       if necessary        |
+   +---------------------------+&lt;- 8-byte boundary
+   |      &amp;-return space       |
+   |       if necessary        |
+   +---------------------------+&lt;- 8-byte boundary
+   |   callee-save regs + ra   |
+   +---------------------------+&lt;- 8-byte boundary
+   |      maybe padding        |
+   +---------------------------+&lt;- 16-byte boundary</code></pre>
+<p><code>(foreign-callable f (int double) double)</code> 生成的入口代码（节选）：</p>
+<pre><code>0:   addi   %sp, %sp, -128
+4:   sd     %x10, %sp, 112          <span class="cm">◀ 先把参数寄存器存到 C 栈</span>
+8:   fsd    %Cfparg1, %sp, 120
+12:  sd     %ra, %sp, 8             <span class="cm">◀ 保存 ra 与所有 Scheme 会用到的 callee-saved 寄存器</span>
+16:  sd     %tc, %sp, 16
+...
+60:  sd     %x26, %sp, 104
+84:  jalr   %ra, %x26, 0            <span class="cm">◀ (entry 1) = get-thread-context</span>
+88:  addi   %tc, %x10, 0            <span class="cm">◀ 建立 %tc</span>
+92:  ld     %cp, %tc, 144           <span class="cm">◀ 从 TC 载入 Scheme 虚拟寄存器</span>
+96:  ld     %trap, %tc, 184
+100: ld     %ap, %tc, 160
+104: ld     %sfp, %tc, 136
+...                                 <span class="cm">◀ 装箱 double 参数、给 int 打 fixnum 标签</span>
+160: sd     %x26, %tc, 0            <span class="cm">◀ 参数写进 TC 的 arg-regs 区</span>
+164: sd     %xp, %tc, 8
+168: addi   %ac0, %real-zero, 2     <span class="cm">◀ 参数个数</span>
+...
+260: jalr   %ra, %x26, 0            <span class="cm">◀ (entry 28) = Scall-one-result，进入 Scheme</span>
+264: ld     %ac0, %tc, 120
+...
+280: fld    %Cfparg1, %ac0, 6       <span class="cm">◀ 结果 flonum 拆箱到 fa0</span>
+284: ld     %ra, %sp, 8             <span class="cm">◀ 恢复 callee-saved 寄存器</span>
+...
+340: jalr   %real-zero, %ra, 0      <span class="cm">◀ C 返回</span></code></pre>
+<p>进入 Scheme 不是直接跳转，而是经由 C 内核的 <code>Scall-one-result</code> → <code>S_call_help</code> → 手写的 <code>invoke</code> 例程。Scheme 侧返回时，<code>invoke</code> 用 <code>S_return</code> 通过 <code>longjmp</code> 回到 <code>S_call_help</code>，这样 C 栈与 Scheme 栈可以独立伸缩，continuation 跨越 C 帧也不会出错。</p>
+
+<h3 id="abi-kernel">7.4 与 C 内核的接口</h3>
+<ul>
+  <li><b>library entry</b>：<code>library.ss</code> 中用 <code>define-library-entry</code> 定义的 Scheme 例程（如 <code>doargerr</code>、<code>fx+</code> 慢路径、<code>get-room</code>、<code>event</code>），在 <code>cmacros.ss</code> 的 <code>declare-library-entries</code> 中登记编号；汇编中的 <code>(library-code #(libspec fx+ 51256))</code> 就是对它的重定位引用。</li>
+  <li><b>C entry</b>：内核用 <code>S_install_c_entry</code> 注册的 C 函数或数据（<code>thread-context</code>、<code>get-thread-context</code>、<code>Scall-one-result</code>……），在 <code>declare-c-entries</code> 中按顺序编号，汇编里写作 <code>(entry N)</code>。</li>
+  <li><b>asmlibcall / c-simple-call</b>：调用这些例程时用 <code>jalr %ra</code>，必要时先把 <code>ra</code> 压到 C 栈（<code>asm-helper-call</code> 的 <code>save-ra?</code>）。</li>
+  <li><b>契约同步</b>：编译器用 <code>mkheader.ss</code> 生成 <code>scheme.h</code>/<code>equates.h</code>，把对象布局、TC 偏移等常量交给 C 内核；<code>mkgc.ss</code> 生成 GC 的遍历代码。改对象布局时两边必须一起改。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="takeaways">8. 核心 Takeaways</h2>
+<ol class="take">
+<li><b>很多小 pass 胜过几个大 pass。</b>约 60 个 nanopass，每个只做一件事，IR 文法逐级收紧，每一步都能打印和校验。前面 <code>fib</code> 的 pass 计时显示整个编译总共约 0.3 毫秒，pass 多并不意味着编译慢。可调试性是这种结构的最大回报：本文所有分析都只靠 <code>$np-tracer</code> 和 <code>$assembly-output</code> 完成。</li>
+<li><b>优化预算押在前端和数据表示上。</b>cp0 的在线内联加上 cptypes 的类型恢复，在源码层面就消掉了大部分开销；后端没有 SSA、CSE、LICM，靠的是巧妙的表示：fixnum 标签为 0，加减法直接用 <code>add</code>；fixnum 的移位位数等于 \(\log_2\) 字长，下标就是字节偏移；闭包、pair、flonum 的标签偏移都能折进访存立即数。</li>
+<li><b>安全性是可调的，而且安全模式也不慢。</b>level 2 的检查是“合并后的快路径检查 + 冷路径库调用”，冷块被排到函数末尾；cptypes 进一步把已证明的检查删掉。level 3 才是真正的“信任程序员”。</li>
+<li><b>调用就是 jump，栈是自己的。</b>Scheme 栈在堆上分段，返回点头嵌在代码里，GC 和 continuation 直接遍历；没有 callee-saved 寄存器，调用者负责保存，这让 <code>call/cc</code>、引擎、尾调用都很便宜。代价是与 C 交互时需要桩代码搬运寄存器和 TC。</li>
+<li><b>后端接口窄，所以新后端只有约 2600 行。</b>一个后端只需提供三样东西：<code>define-registers</code>、一组 <code>define-instruction</code>（带自动操作数强制）、一组 <code>asm-*</code> 指令过程，再加 FFI 的两个函数。寄存器分配、帧布局、块排序都在机器无关部分完成。指令选择嵌在寄存器分配的迭代里，后端可以放心地假设“uvar 最后一定会在寄存器里”。</li>
+<li><b>交叉编译是第一等公民。</b><code>xpatch</code> 让你在任何宿主机上研究任何后端，<code>boot/pb</code> 让任何平台都能从零自举。本文就是在 Mac 上完成对 RV64 后端的全部观察和修改验证。</li>
+<li><b>RV64 后端继承了“条件码”模型，留有改进空间。</b>IR 层把比较当作设置标志位的 <code>pred</code>，RV64 用 <code>%cond</code> 寄存器模拟，于是 <code>(fx= i n)</code> 需要 <code>xor + sltiu + bne</code> 三条指令，而 RISC-V 一条 <code>beq</code> 就够了；类似地，实测还有：立即数在左时多一条 <code>addi</code>（本文已修复验证）、<code>%trap</code> 递减用了 <code>addi + sub</code>、本地跳转总是 <code>auipc + jalr</code>、64 位常量需要 20 字节的内联字面量、没有使用 Zba/Zbb 扩展（<code>zext32</code> 用两条移位实现）。源码里以 <code>;;@ todo</code> 标注的地方就是现成的改进清单。</li>
+<li><b>后端 pattern 的顺序就是语义。</b><code>define-instruction</code> 按顺序匹配，<code>ur</code> 能吞下任何操作数，所以特化子句必须写在前面——这是笔者实测踩到的坑，也是读其他后端时判断“它是否覆盖了某种情况”的关键。</li>
+<li><b>编译器与运行时通过生成的头文件维持契约。</b><code>cmacros.ss</code> 是唯一的真相来源，<code>scheme.h</code>、<code>equates.h</code>、GC 遍历代码都由它生成；重定位格式则是后端、<code>compile.ss</code> 与 <code>c/fasl.c</code> 三方的“共谋”。改其中任何一处，都要想清楚另外两处。</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="refs">9. 参考资料</h2>
+<ul>
+  <li>仓库内：<code>IMPLEMENTATION.md</code>（实现概述）、<code>BUILDING</code>（构建与自举）、<code>release_notes/release_notes.stex</code>（RV64 支持见 10.0.0，非对齐访问与结构体传参修复见 10.5.0）。</li>
+  <li>R. Kent Dybvig, David Eby, Carl Bruggeman. <i>Don't Stop the BiBOP: Flexible and Efficient Storage Management for Dynamically Typed Languages</i>. Indiana University TR #400, 1994.</li>
+  <li>Robert Hieb, R. Kent Dybvig, Carl Bruggeman. <i>Representing Control in the Presence of First-Class Continuations</i>. PLDI 1990.</li>
+  <li>Oscar Waddell, R. Kent Dybvig. <i>Fast and Effective Procedure Inlining</i>. SAS 1997.（cp0 的算法基础）</li>
+  <li>Andrew W. Keep, Alex Hearn, R. Kent Dybvig. <i>Optimizing Closures in O(0) Time</i>. Scheme Workshop 2012.</li>
+  <li>Dipanwita Sarkar. <i>Nanopass Compiler Infrastructure</i>. PhD dissertation, Indiana University, 2008；Andrew W. Keep. <i>A Nanopass Framework for Commercial Compiler Development</i>. PhD dissertation, Indiana University, 2013.</li>
+  <li>Matthew Flatt, R. Kent Dybvig. <i>Compiler and Runtime Support for Continuation Marks</i>. PLDI 2020.</li>
+  <li>RISC-V International. <i>RISC-V ELF psABI Specification</i>（LP64D 调用约定）。</li>
+</ul>
+</main>
+</body>
+</html>

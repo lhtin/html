@@ -1,0 +1,11 @@
+--- a/s/riscv64.ss
++++ b/s/riscv64.ss
+@@ -183,6 +183,8 @@
+   (define asm-eq (asm-relop info-cc-eq))
+ 
+   (define-instruction value (+)
++    [(op (z ur) (x imm12) (y ur))
++     `(set! ,(make-live-info) ,z (asm ,info ,asm-add ,y ,x))]
+     [(op (z ur) (x ur) (y imm12 ur))
+      `(set! ,(make-live-info) ,z (asm ,info ,asm-add ,x ,y))])
+ 

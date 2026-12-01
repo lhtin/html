@@ -1,0 +1,13 @@
+;; 例 2: 前端优化 cp0 与 cptypes
+(printf "\n===== cp0: inline + fold =====\n")
+(front '(let ([sq (lambda (x) (* x x))]) (+ (sq 3) (sq 4))) 2)
+(front '(lambda (v) (let ([f (lambda (x) (+ x 1))]) (map f (list 1 2 v)))) 3)
+(printf "\n===== cp0 off =====\n")
+(parameterize ([run-cp0 (lambda (cp0 x) x)])
+  (front '(let ([sq (lambda (x) (* x x))]) (+ (sq 3) (sq 4))) 2))
+(printf "\n===== cptypes on (level 2) =====\n")
+(front '(lambda (x) (if (pair? x) (car x) (if (vector? x) (vector-length x) 0))) 2)
+(printf "\n===== cptypes off (level 2) =====\n")
+(parameterize ([enable-type-recovery #f])
+  (front '(lambda (x) (if (pair? x) (car x) (if (vector? x) (vector-length x) 0))) 2))
+(exit)

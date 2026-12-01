@@ -23,7 +23,7 @@
 
 以下三处必须同步更新：
 
-1. `index.html`：在对应分组（「家庭小课堂」或「实用工具」）里增删卡片，卡片包含图标、标题、一句简介和文件名；同时更新底部的「共 N 个页面」。
+1. `index.html`：在对应分组（「家庭小课堂」「实用工具」或「技术文档」）里增删卡片，卡片包含图标、标题、一句简介和文件名；同时更新底部的「共 N 个页面」。
 2. `README.md`：在对应分组下增删链接。链接使用 GitHub Pages 地址 `https://lhtin.github.io/html/<文件名>`，中文文件名需 URL 编码（如 `壁虎小课堂.html` → `%E5%A3%81%E8%99%8E%E5%B0%8F%E8%AF%BE%E5%A0%82.html`，可用 `python3 -c "import urllib.parse;print(urllib.parse.quote('文件名.html'))"` 生成）。
 3. 如需新的分组，`index.html` 与 `README.md` 要同时添加。
 

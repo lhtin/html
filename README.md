@@ -14,3 +14,7 @@
 
 - [运动小助手](https://lhtin.github.io/html/%E8%BF%90%E5%8A%A8%E5%B0%8F%E5%8A%A9%E6%89%8B.html)
 - [牛马倒计时](https://lhtin.github.io/html/%E7%89%9B%E9%A9%AC%E5%80%92%E8%AE%A1%E6%97%B6.html)
+
+## 技术文档
+
+- [Chez Scheme 代码导读：以 RV64G 后端为例](https://lhtin.github.io/html/ChezScheme%E4%BB%A3%E7%A0%81%E5%AF%BC%E8%AF%BB.html)（配套脚本见 [`chezscheme-lab/`](chezscheme-lab/)）
