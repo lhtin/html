@@ -1,0 +1,13 @@
+diff --git a/s/riscv64.ss b/s/riscv64.ss
+index deef745..bca7155 100644
+--- a/s/riscv64.ss
++++ b/s/riscv64.ss
+@@ -183,7 +183,7 @@
+   (define asm-eq (asm-relop info-cc-eq))
+ 
+   (define-instruction value (+)
+-    [(op (z ur) (x ur) (y imm12 ur))
++    [(op (z ur) (x ur imm12) (y imm12 ur))
+      `(set! ,(make-live-info) ,z (asm ,info ,asm-add ,x ,y))])
+ 
+   (define-instruction value (+/carry)
