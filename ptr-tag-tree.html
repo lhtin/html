@@ -129,13 +129,16 @@
   .hiline { margin-top: 6px; font-size: 13px; color: #1e3a8a; background: #eff6ff; border-radius: 5px; padding: 3px 8px; }
   .hiline b { color: #1d4ed8; }
   .access { margin-top: 5px; font: 12px "SF Mono", Menlo, monospace; color: #065f46; }
-  .layout { display: flex; gap: 0; margin-top: 7px; flex-wrap: wrap; align-items: flex-end; }
+  ul.notes { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #374151; max-width: 900px; }
+  ul.notes li { margin: 2px 0; }
+  ul.notes code { font-size: 12px; background: #f3f4f6; padding: 0 4px; border-radius: 3px; }
+  .layout { display: flex; gap: 0; margin-top: 7px; flex-wrap: wrap; align-items: stretch; }
   .layout .cell {
     display: flex; flex-direction: column; align-items: center;
     border: 1px solid #cbd5e1; margin-right: -1px; background: #f8fafc; padding: 2px 8px 3px;
   }
-  .layout .cell .off { font: 9px "SF Mono", Menlo, monospace; color: #059669; }
-  .layout .cell .fn { font: 11px "SF Mono", Menlo, monospace; color: #334155; }
+  .layout .cell .off { font: 9px/12px "SF Mono", Menlo, monospace; color: #059669; }
+  .layout .cell .fn { font: 11px/15px "SF Mono", Menlo, monospace; color: #334155; }
   .layout .cell.h { background: #ede9fe; border-color: #c4b5fd; }
   .layout .cell.h .fn { color: #5b21b6; font-weight: 600; }
   .layout .lbl { color: var(--muted); font-size: 11px; margin-right: 8px; align-self: center; }
@@ -179,7 +182,7 @@
 
 <div class="panel">
   <h2>64 位的值是怎么构成的</h2>
-  <div class="desc" style="margin:-4px 0 10px">公式里的字母和下方位格子图例一致：V 数值、A 地址、C 码点、L 长度、I immutable、S 符号、M 位图、F 标志。</div>
+  <div class="desc" style="margin:-4px 0 10px">公式里的字母和下方位格子图例一致：V 数值、A 地址、C 码点、L 长度、I immutable、S 符号、M 位图（mask）、F 标志。</div>
   <div class="cols">
     <div class="col">
       <h3>立即数：(值 &lt;&lt; k) + 标签</h3>
@@ -276,7 +279,7 @@ ld   a2, 15(a0)   <span class="c"># (cdr p)：读 0x0FF9+15 = 0x1008</span></pre
     <span class="item"><span class="bits"><span class="bit b-L">L</span></span>长度</span>
     <span class="item"><span class="bits"><span class="bit b-I">I</span></span>immutable 位</span>
     <span class="item"><span class="bits"><span class="bit b-S">S</span></span>符号位</span>
-    <span class="item"><span class="bits"><span class="bit b-M">M</span></span>stencil 位图</span>
+    <span class="item"><span class="bits"><span class="bit b-M">M</span></span>stencil 位图（mask）</span>
     <span class="item"><span class="bits"><span class="bit b-F">F</span></span>子类型标志</span>
   </div>
   <div class="legend" style="margin-top:10px">
@@ -313,19 +316,24 @@ const TREE = {
       desc: "A 所指向的 16 字节中，前 8 字节（A ~ A+7，低地址）是 car，后 8 字节（A+8 ~ A+15，高地址）是 cdr，各存一个完整的 ptr。无 header。weak pair 布局相同；ephemeron 在后面多 prev-ref(+23)、next(+31) 两个 GC 用的字。三者靠所在内存空间（space）区分。",
       layout: ["car@+7", "cdr@+15"] },
     { name: "flonum", form: "ptr = A − 8 + 0b010", kind: "ptr", pat: "AAAAAA010",
-      access: "double 值 = *(double *)(p + 6)",
+      access: "浮点值（double）= *(double *)(p + 6)",
       desc: "无 header，堆上只有一个 8 字节 IEEE double。",
       layout: ["double@+6"] },
     { name: "symbol", form: "ptr = A − 8 + 0b011", kind: "ptr", pat: "AAAAAA011",
-      access: "全局值 = *(p + 5)　　名字 = *(p + 29)",
+      access: "全局值（value）= *(p + 5)　　名字（name）= *(p + 29)",
       desc: "name 字段区分普通符号、uninterned 符号和 gensym。",
       layout: ["value@+5", "pvalue@+13", "plist@+21", "name@+29", "splist@+37", "hash@+45"] },
     { name: "（未使用）", kind: "unused", pat: "AAAAAA100",
       desc: "64 位下空闲；32 位下 fixnum 占用 x00 两个标签。" },
     { name: "closure", form: "ptr = A − 8 + 0b101", kind: "ptr", pat: "AAAAAA101",
-      access: "code = *(p + 3)　　第 i 个自由变量 = *(p + 11 + 8i)",
+      access: "入口地址（entry）= *(p + 3)　　第 i 个自由变量（free i）= *(p + 11 + 8i)",
       desc: "过程。continuation 也用这个标签（它的 code 对象带 continuation 标志）。",
-      layout: ["code@+3", "free 0@+11", "free 1@+19", "…"] },
+      notes: [
+        "entry 存的是 code 对象里机器码的起始地址，即 `code 的 ptr + 65`，不是 code 对象的 ptr。调用过程就是读出 entry 直接跳过去，例如 RISC-V 上 `ld t0, 3(cp)` 再 `jalr t0`。",
+        "反过来 code 对象 = `entry − 65`（C 运行时的 `CLOSCODE` 宏）。entry 不是普通 ptr，GC 要专门处理它。",
+        "自由变量个数不存在 closure 里，而是存在 code 对象的 closure-length 字段；同一个 lambda 产生的所有 closure 共享一个 code 对象。",
+      ],
+      layout: ["entry@+3", "free 0@+11", "free 1@+19", "…"] },
     { name: "immediate", form: "ptr = (K << 3) + 0b110，K 区分具体是哪种立即数", kind: "group", pat: "xxxxxx110",
       desc: "其他立即数，整个值就在 ptr 里。",
       split: { w: "ptr", hi: 7, lo: 3 },
@@ -355,18 +363,18 @@ const TREE = {
           split: { w: "header", hi: 2, lo: 2 },
           children: [
             { name: "vector", form: "header = (L << 4) + (I << 3) + 0b000", desc: "L 是元素个数，I 是 immutable 位。header 本身正好是 fixnum 2L+I，取长度只需右移。", kind: "hdr", pat: "LLLLLI000",
-              access: "第 i 个元素 = *(p + 9 + 8i)",
+              access: "第 i 个元素（elt i）= *(p + 9 + 8i)",
               layout: ["header@+1", "elt 0@+9", "elt 1@+17", "…"] },
             { name: "（未使用）", kind: "unused", pat: "xxxxxx100", desc: "64 位下空闲；32 位下 vector 占用。" },
           ] },
         { name: "bytevector", form: "header = (L << 3) + (I << 2) + 0b01", desc: "L 是字节数，I 是 immutable 位。", kind: "hdr", pat: "LLLLLLI01",
-          access: "第 i 个字节 = *(u8 *)(p + 9 + i)",
+          access: "第 i 个字节（byte i）= *(u8 *)(p + 9 + i)",
           layout: ["header@+1", "byte 0@+9", "byte 1@+10", "…"] },
         { name: "string / 数字 / 其他对象", kind: "group", pat: "xxxxxxx10",
           split: { w: "header", hi: 2, lo: 2 },
           children: [
             { name: "string", form: "header = (L << 4) + (I << 3) + 0b010", desc: "L 是字符个数，I 是 immutable 位。", kind: "hdr", pat: "LLLLLI010",
-              access: "(string-ref s i) 就是从 s + 9 + 4i 读 4 字节，读出来直接就是字符的 ptr",
+              access: "(string-ref s i) 就是从 s + 9 + 4i 读 4 字节（char i），读出来直接就是字符的 ptr",
               ex: "\"A中\" 的数据区：s+9 存 0x00004116（#\\A），s+13 存 0x004E2D16（#\\中）。(string-ref s 0) 读出 0x4116，就是 #\\A。",
               layout: ["header@+1", "char 0@+9", "char 1@+13", "…"] },
             { name: "数字 / stencil vector / 其他对象", kind: "group", pat: "xxxxxx110",
@@ -380,9 +388,11 @@ const TREE = {
                       split: { w: "header", hi: 5, lo: 5 },
                       children: [
                         { name: "positive bignum", form: "header = (L << 6) + 0b000110", kind: "hdr", pat: "LLL000110",
+                          ex: "#x123456789ABCDEF0（超过 fixnum 上限 2⁶⁰−1）：L = 2，header = (2 << 6) + 0b000110 = 0x86，bigit 0 = 0x12345678，bigit 1 = 0x9ABCDEF0",
                           access: "第 i 个 bigit = *(u32 *)(p + 9 + 4i)，高位在前",
                           layout: ["header@+1", "bigit 0@+9", "bigit 1@+13", "…"] },
                         { name: "negative bignum", form: "header = (L << 6) + 0b100110", kind: "hdr", pat: "LLL100110",
+                          ex: "-#x123456789ABCDEF0：header = (2 << 6) + 0b100110 = 0xA6，bigit 和正数完全相同",
                           access: "存的是绝对值，符号只在 header 的 bit 5",
                           layout: ["header@+1", "bigit 0@+9", "bigit 1@+13", "…"] },
                       ] },
@@ -390,32 +400,41 @@ const TREE = {
                       split: { w: "header", hi: 7, lo: 5 },
                       children: [
                         { name: "ratnum", form: "header = 0x16", kind: "hdr", pat: "000010110", hex: "0x16",
-                          desc: "有理数。分子分母本身是 fixnum 或 bignum 的 ptr。",
+                          desc: "有理数。分子（numerator）和分母（denominator）本身是 fixnum 或 bignum 的 ptr。",
                           layout: ["header@+1", "numerator@+9", "denominator@+17", "pad@+25"] },
                         { name: "inexactnum", form: "header = 0x36", kind: "hdr", pat: "000110110", hex: "0x36",
-                          desc: "非精确复数，实部虚部是未装箱的 double。",
+                          desc: "非精确复数，如 1.5+2.0i。实部（double real）和虚部（double imag）是未装箱的 double：字段里直接存 8 字节浮点数位模式，而不是指向 flonum 对象的 ptr。",
                           layout: ["header@+1", "pad@+9", "double real@+17", "double imag@+25"] },
                         { name: "exactnum", form: "header = 0x56", kind: "hdr", pat: "001010110", hex: "0x56",
-                          desc: "精确复数，实部虚部是精确数的 ptr。",
+                          desc: "精确复数，如 1/2+3i。实部（real）和虚部（imag）是精确数（exact number，即 fixnum、bignum 或 ratnum）的 ptr。",
                           layout: ["header@+1", "real@+9", "imag@+17", "pad@+25"] },
                       ] },
                   ] },
                 { name: "stencil vector / 其他对象", kind: "group", pat: "xxxxx1110",
                   split: { w: "header", hi: 4, lo: 4 },
                   children: [
-                    { name: "stencil vector", form: "header = (M << 6) + 低 6 位类型码", desc: "M 是位图，元素个数 = M 中 1 的个数。", kind: "group", pat: "xxxx01110",
+                    { name: "stencil vector", form: "header = (M << 6) + 低 6 位类型码", desc: "带位图的紧凑向量。M 是位图（mask）：第 b 位为 1 表示第 b 号槽位存在。元素（elt）个数 = M 中 1 的个数。", kind: "group", pat: "xxxx01110",
+                      notes: [
+                        "作用：实现稀疏的 trie 节点（例如 HAMT 持久化哈希表）。一个节点有很多可能的槽位，但只有少数存在；M 记录哪些槽位存在，只为存在的槽位分配元素。位图和元素放在同一个对象里，不需要另外用一个字存位图。",
+                        "elt 可以是任意 Scheme 值：每个元素都是一个完整的 ptr，和 vector 的元素一样。",
+                        "位置换算：位图里第 b 位对应的元素下标是 `popcount(M & ((1 << b) − 1))`，即比它低的 1 的个数。",
+                        "M 最多 58 位（`(stencil-vector-mask-width)`，即 64 − 6），所以一个 stencil vector 最多 58 个元素。",
+                        "`stencil-vector-update` 可以一次删掉、加上若干槽位，返回新的 stencil vector，适合函数式更新。",
+                      ],
+                      ex: "(stencil-vector #b10101 'x 'y 'z)：M = 21，header = (21 << 6) + 0b001110 = 0x54E，3 个元素；bit 0 → x，bit 2 → y，bit 4 → z",
                       split: { w: "header", hi: 5, lo: 5 },
                       children: [
                         { name: "stencil-vector", form: "header = (M << 6) + 0b001110", kind: "hdr", pat: "MMM001110",
-                          layout: ["header@+1", "elt 0@+9", "…"] },
+                          layout: ["header@+1", "elt 0@+9", "elt 1@+17", "…"] },
                         { name: "sys-stencil-vector", form: "header = (M << 6) + 0b101110", kind: "hdr", pat: "MMM101110",
-                          layout: ["header@+1", "elt 0@+9", "…"] },
+                          desc: "布局和 stencil-vector 相同，供运行时或宿主系统内部使用。stencil-vector? 对它返回 #f，所以用户代码不会把系统内部的数据结构误当成自己的 stencil vector。",
+                          layout: ["header@+1", "elt 0@+9", "elt 1@+17", "…"] },
                       ] },
                     { name: "其他对象", kind: "group", pat: "xxxx11110",
                       split: { w: "header", hi: 7, lo: 5 },
                       children: [
                         { name: "box", form: "header = (I << 8) + 0x1E", desc: "I 是 immutable 位。", kind: "hdr", pat: "I00011110", hex: "0x1E",
-                          access: "(unbox b) = *(b + 9)",
+                          access: "(unbox b) = 盒中的值（ref）= *(b + 9)",
                           layout: ["header@+1", "ref@+9"] },
                         { name: "（forward-marker）", kind: "gc", pat: "000111110", hex: "0x3E",
                           desc: "保留给 GC，不能作为 header。" },
@@ -423,13 +442,40 @@ const TREE = {
                           layout: ["header@+1", "tc@+9"] },
                         { name: "phantom", form: "header = 0x7E", kind: "hdr", pat: "001111110", hex: "0x7E", desc: "向 GC 报告外部内存占用。" },
                         { name: "rtd-counts", form: "header = 0x9E", kind: "hdr", pat: "010011110", hex: "0x9E", desc: "记录类型的分代实例计数。" },
-                        { name: "code", form: "header = (F << 8) + 0xBE", desc: "F 是 code flags（system、continuation、template、guardian、mutable-closure 等）。", kind: "hdr", pat: "F10111110", hex: "0xBE",
-                          access: "机器码从 p + 65 开始",
+                        { name: "code", form: "header = (F << 8) + 0xBE", desc: "一个 lambda 编译后的结果：机器码加上运行时需要的元数据。同一个 lambda 产生的所有 closure 共享同一个 code 对象。", kind: "hdr", pat: "F10111110", hex: "0xBE",
+                          access: "机器码（布局中的“机器码…”）从 p + 65 开始，closure 的 entry 就指向这里",
+                          notes: [
+                            "header（+1）：F 是 code flags，包括 system `0x1`、continuation `0x2`、template `0x4`、guardian `0x8`、mutable-closure `0x10`、arity-in-closure `0x20`、single-valued `0x40`。",
+                            "length（+9）：机器码的字节数，是原始整数，不是 ptr。",
+                            "reloc（+17）：重定位表（reloc-table）的地址。机器码里嵌着对常量、其他 code 对象、库函数等的引用，GC 移动这些对象时，靠这张表找到机器码里的引用并改写。",
+                            "name（+25）：过程名字符串，或 #f。用于错误信息和调试器。",
+                            "arity-mask（+33）：可接受参数个数的位图，第 n 位为 1 表示接受 n 个参数；带剩余参数时是负数。例如 `(lambda (x) …)` 是 2，`(case-lambda [() …] [(x) …])` 是 3，`(lambda x …)` 是 -1。",
+                            "closure-length（+41）：自由变量个数，是原始整数。GC 和 `$closure-length` 靠它知道 closure 有多大。",
+                            "info（+49）：调试信息，通常是一个 code-info 记录（源码位置、源表达式、自由变量名、返回点信息等），也可能是 #f。",
+                            "pinfo*（+57）：profile 计数器信息，只有开启 compile-profile 时才非空。",
+                            "机器码（+65 起）：真正的指令。",
+                          ],
                           layout: ["header@+1", "length@+9", "reloc@+17", "name@+25", "arity-mask@+33", "closure-length@+41", "info@+49", "pinfo*@+57", "机器码…@+65"] },
-                        { name: "port", form: "header = (F << 8) + 0xDE", desc: "F 是端口标志（input、output、binary 等），所以 input-port? 之类也是一次掩码比较。", kind: "hdr", pat: "F11011110", hex: "0xDE",
+                        { name: "port", form: "header = (F << 8) + 0xDE", desc: "F 是 16 位端口标志（port flags），从 header 的 bit 8 开始。F 的第 k 位就是 header 的第 k + 8 位。", kind: "hdr", pat: "F11011110", hex: "0xDE",
+                          notes: [
+                            "端口种类（创建时确定）：bit 0 input `0x1`、bit 1 output `0x2`（两者都有就是输入输出端口）、bit 2 binary `0x4`（为 0 表示 textual）。",
+                            "状态：bit 3 closed `0x8`（已关闭）、bit 7 bol `0x80`（当前在行首，`fresh-line` 用）、bit 8 eof `0x100`（已读到文件尾，下一次读返回 eof）、bit 11 input-mode `0x800`（输入输出 textual 端口当前处于输入状态，从输出切到输入时要先刷新缓冲区）。",
+                            "文件属性：bit 4 file `0x10`（文件端口）、bit 5 compressed `0x20`（gzip/LZ4 压缩）、bit 6 exclusive `0x40`（打开时用了 lock 选项，文件加锁）。",
+                            "缓冲方式：bit 9 block-buffered `0x200`、bit 10 line-buffered `0x400`，都不设表示不缓冲（buffer-mode none）。",
+                            "其他：bit 12 char-positions `0x1000`（端口位置按字符计，如字符串端口）；bit 13 r6rs `0x2000`、bit 14 fold-case `0x4000`、bit 15 no-fold-case `0x8000`，分别由读到 `#!r6rs`、`#!fold-case`、`#!no-fold-case` 设置，影响 reader 的行为。",
+                            "类型判断都是一次掩码比较：`input-port?` 检查 `(header & 0x1FF) == 0x1DE`；`textual-input-port?` 还要检查 binary 位，是 `(header & 0x5FF) == 0x1DE`。",
+                          ],
+                          ex: "(open-input-string \"abc\")：F = input | block-buffered | char-positions = 0x1201，header = (0x1201 << 8) + 0xDE = 0x1201DE",
                           layout: ["header@+1", "handler@+9", "ocount@+17", "icount@+25", "olast@+33", "obuffer@+41", "ilast@+49", "ibuffer@+57", "info@+65", "name@+73"] },
                         { name: "tlc", form: "header = 0xFE", kind: "hdr", pat: "011111110", hex: "0xFE",
-                          desc: "弱/eq 哈希表的表项。",
+                          desc: "eq 哈希表（包括 weak / ephemeron 版本）桶链表里的一个节点。三个字段都是 ptr。",
+                          notes: [
+                            "keyval（+9）：一个 pair，`car` 是键（key），`cdr` 是值（value）。普通 eq 表用 `cons`，weak 表用 `weak-cons`，ephemeron 表用 `ephemeron-cons`；`eq-hashtable-cell` 返回的就是这个 pair。",
+                            "ht（+17）：指向所属 eq hashtable 记录的 ptr，不是哈希值；tlc 里不存哈希值，每次用时由键的地址现算。GC 搬动键之后哈希值会变，GC 靠这个字段找到表的桶数组（vec），把节点挪到新的桶里（`c/gc.c` 1750 行）。",
+                            "eq hashtable 本身就是一个 record（见下面 record 节点，定义在 `s/hashtable-types.ss`）：rtd `+1`、type `+9`（符号 `eq`）、mutable? `+17`（布尔）、vec `+25`（桶数组，一个 vector，每个桶是一条 tlc 链表）、minlen `+33`（fixnum，桶数组最小长度）、size `+41`（fixnum，表项个数）、subtype `+49`（fixnum：0 normal、1 weak、2 ephemeron）。",
+                            "next（+25）：链表中的下一个 tlc；到链尾时是一个 fixnum，等于这个桶的下标（空桶里存的也是自己的下标）。GC 沿 next 走到链尾就知道节点原来在哪个桶。节点被删除后 next 设为 `#f`。",
+                          ],
+                          ex: "(eq-hashtable-set! h 'a 1)：新建 tlc，keyval = (a . 1)，ht = h，next = 原来的桶头（空桶时是桶下标 fixnum）",
                           layout: ["header@+1", "keyval@+9", "ht@+17", "next@+25"] },
                       ] },
                   ] },
@@ -442,15 +488,24 @@ const TREE = {
               split: { w: "header", hi: 3, lo: 3 },
               children: [
                 { name: "fxvector", form: "header = (L << 4) + 0b0011", kind: "hdr", pat: "LLLLL0011",
-                  access: "第 i 个元素 = *(p + 9 + 8i)，是 fixnum 的 ptr",
+                  access: "第 i 个元素（fixnum i）= *(p + 9 + 8i)，是 fixnum 的 ptr",
                   layout: ["header@+1", "fixnum 0@+9", "fixnum 1@+17", "…"] },
                 { name: "flvector", form: "header = (L << 4) + 0b1011", kind: "hdr", pat: "LLLLL1011",
-                  access: "第 i 个元素 = *(double *)(p + 9 + 8i)，未装箱",
+                  access: "第 i 个元素（double i）= *(double *)(p + 9 + 8i)，未装箱：直接存浮点数位模式，不像 vector 那样存指向 flonum 的 ptr",
                   layout: ["header@+1", "double 0@+9", "double 1@+17", "…"] },
               ] },
             { name: "record", form: "header = rtd 的 ptr = A − 8 + 0b111，A 是 rtd 的地址", kind: "hdr", pat: "AAAAAA111",
-              access: "rtd = *(p + 1)　　第 i 个字段 = *(p + 9 + 8i)（字段可能有对齐填充）",
+              access: "rtd = *(p + 1)　　第 i 个字段（field i）= *(p + 9 + 8i)（字段可能有对齐填充）",
               desc: "rtd 也是 record，它的 ptr 低 3 位为 111，所以 header & 7 == 7 即为 record。",
+              notes: [
+                "用处：用户自定义的结构体类型，由 `define-record-type`（R6RS）或 `define-record`（Chez 扩展）定义。系统内部也大量使用 record，例如哈希表、condition（`&error` 等）、rtd 本身。",
+                "rtd（record-type descriptor，记录类型描述符）描述一个 record 类型：名字、父类型、字段列表、总大小、指针位图（pm）等。同一类型的所有实例共享一个 rtd，header 就存它的 ptr。",
+                "字段默认是 `ptr` 类型，可以放任意 Scheme 值，每个占 8 字节。",
+                "`define-record` 还可以给字段指定原始类型：`int`、`unsigned`、`short`、`long`、`iptr`、`uptr`、`float`、`double`、`integer-8/16/32/64`、`unsigned-8/16/32/64`、`single-float`、`double-float`。这类字段直接存原始数值（未装箱），按自己的大小和对齐存放，所以字段之间可能有填充。",
+                "GC 靠 rtd 的 pm（pointer mask）区分字段：第 i 位对应 record 的第 i 个 8 字节字（第 0 位是 header 本身），为 1 表示这个字存的是 ptr，GC 要跟踪；为 0 表示原始数据，GC 跳过。",
+                "子类型的实例先放父类型的字段，再放自己的字段，所以父类型的访问函数可以直接用于子类型的实例。",
+              ],
+              ex: "(make-eq-hashtable) 就是一个 record：rtd 是 eq-ht 的 rtd，字段依次为 type、mutable?、vec、minlen、size、subtype（父类 hashtable、ht 的字段在前）",
               layout: ["rtd@+1", "field 0@+9", "field 1@+17", "…"] },
           ] },
       ] },
@@ -555,6 +610,24 @@ function render(node, parentSplit, depth) {
     d.className = "desc";
     d.textContent = node.desc;
     card.appendChild(d);
+  }
+  if (node.notes) {
+    const ul = document.createElement("ul");
+    ul.className = "notes";
+    node.notes.forEach(t => {
+      const li = document.createElement("li");
+      t.split("`").forEach((part, i) => {
+        if (i % 2) {
+          const c = document.createElement("code");
+          c.textContent = part;
+          li.appendChild(c);
+        } else {
+          li.appendChild(document.createTextNode(part));
+        }
+      });
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
   }
   if (node.ex) {
     const e = document.createElement("div");
