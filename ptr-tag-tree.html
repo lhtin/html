@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chez Scheme 64 位对象表示：类型标签树</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --line: #c9d1dc;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --hl: #fde68a;
+    --c-bit: #111827;
+    --c-x: #c0c6cf;
+    --c-V: #2563eb;
+    --c-A: #64748b;
+    --c-C: #7c3aed;
+    --c-L: #059669;
+    --c-I: #ea580c;
+    --c-S: #dc2626;
+    --c-M: #0891b2;
+    --c-F: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 36px 60px;
+    background: var(--bg); color: var(--text);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+
+  .panel {
+    background: var(--card); border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 16px;
+  }
+  .panel h2 { font-size: 15px; margin: 0 0 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  .legend .item { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .toolbar { display: flex; gap: 8px; margin: 0 0 14px; }
+  .toolbar button {
+    border: 1px solid #d1d5db; background: #fff; border-radius: 6px;
+    padding: 5px 12px; cursor: pointer; font-size: 13px;
+  }
+  .toolbar button:hover { background: #f3f4f6; }
+
+  /* 位格子 */
+  .bits { display: inline-flex; gap: 2px; vertical-align: middle; }
+  .bit {
+    position: relative; width: 20px; height: 22px; border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font: 600 12px/1 "SF Mono", Menlo, monospace;
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+  }
+  .bit.hi { width: 46px; }
+  .bit.gap { margin-right: 6px; }
+  .bit::before {
+    content: attr(data-i); position: absolute; top: -13px; left: 0; right: 0;
+    text-align: center; font: 9px/1 "SF Mono", Menlo, monospace; color: #9ca3af; font-weight: 400;
+  }
+  .bit.new { background: var(--hl); border-color: #f59e0b; }
+  .b-0, .b-1 { color: var(--c-bit); }
+  .b-x { color: var(--c-x); }
+  .b-V { color: var(--c-V); } .b-A { color: var(--c-A); } .b-C { color: var(--c-C); }
+  .b-L { color: var(--c-L); } .b-I { color: var(--c-I); } .b-S { color: var(--c-S); }
+  .b-M { color: var(--c-M); } .b-F { color: var(--c-F); }
+
+  /* 64 位总览条 */
+  .ptrbar { display: flex; height: 40px; border-radius: 6px; overflow: hidden; margin: 8px 0 4px; font-weight: 600; }
+  .ptrbar div { display: flex; align-items: center; justify-content: center; color: #fff; }
+  .ptrbar .hi { flex: 61; background: #64748b; }
+  .ptrbar .lo { flex: 9; background: #f59e0b; min-width: 120px; }
+  .ptrbar-idx { display: flex; justify-content: space-between; font: 11px "SF Mono", Menlo, monospace; color: var(--muted); }
+
+  /* 树 */
+  ul.tree { list-style: none; margin: 0; padding: 0 0 0 30px; position: relative; }
+  ul.tree.root { padding-left: 0; }
+  ul.tree li { position: relative; padding: 8px 0 0 0; }
+  ul.tree:not(.root) > li::before {
+    content: ""; position: absolute; left: -20px; top: 0; bottom: 0;
+    border-left: 2px solid var(--line);
+  }
+  ul.tree:not(.root) > li:last-child::before { bottom: auto; height: 34px; }
+  ul.tree:not(.root) > li::after {
+    content: ""; position: absolute; left: -20px; top: 34px; width: 18px;
+    border-top: 2px solid var(--line);
+  }
+  li.collapsed > ul.tree { display: none; }
+
+  .node {
+    display: inline-block; background: var(--card);
+    border: 1px solid #e5e7eb; border-left: 4px solid #94a3b8;
+    border-radius: 8px; padding: 8px 12px 9px; min-width: 420px; max-width: 1100px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .node.k-imm   { border-left-color: #2563eb; }
+  .node.k-ptr   { border-left-color: #059669; }
+  .node.k-hdr   { border-left-color: #7c3aed; }
+  .node.k-group { border-left-color: #f59e0b; background: #fffdf5; }
+  .node.k-unused{ border-left-color: #d1d5db; opacity: .6; }
+  .node.k-gc    { border-left-color: #9ca3af; background: #fafafa; }
+
+  .row1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row2 { padding: 16px 0 0 28px; display: flex; align-items: center; gap: 12px; }
+  .toggle {
+    width: 18px; height: 18px; border-radius: 4px; border: 1px solid #d1d5db; background: #fff;
+    font: 12px/16px monospace; text-align: center; cursor: pointer; user-select: none; color: #374151;
+  }
+  .toggle.leaf { visibility: hidden; }
+  .name { font-weight: 700; font-size: 15px; }
+  .chip {
+    font: 12px "SF Mono", Menlo, monospace; padding: 1px 7px; border-radius: 10px;
+    background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+  }
+  .badge { font-size: 11px; padding: 1px 7px; border-radius: 10px; color: #fff; }
+  .badge.k-imm { background: #2563eb; } .badge.k-ptr { background: #059669; }
+  .badge.k-hdr { background: #7c3aed; } .badge.k-group { background: #d97706; }
+  .badge.k-unused, .badge.k-gc { background: #9ca3af; }
+  .hex { font: 12px "SF Mono", Menlo, monospace; color: var(--muted); }
+  .desc { color: #374151; margin-top: 6px; }
+  .split {
+    margin-top: 6px; font-size: 12px; color: #b45309; font-weight: 600;
+  }
+  .split code { background: #fef3c7; padding: 0 5px; border-radius: 4px; }
+  .ex { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .hiline { margin-top: 6px; font-size: 13px; color: #1e3a8a; background: #eff6ff; border-radius: 5px; padding: 3px 8px; }
+  .hiline b { color: #1d4ed8; }
+  .access { margin-top: 5px; font: 12px "SF Mono", Menlo, monospace; color: #065f46; }
+  .layout { display: flex; gap: 0; margin-top: 7px; flex-wrap: wrap; align-items: flex-end; }
+  .layout .cell {
+    display: flex; flex-direction: column; align-items: center;
+    border: 1px solid #cbd5e1; margin-right: -1px; background: #f8fafc; padding: 2px 8px 3px;
+  }
+  .layout .cell .off { font: 9px "SF Mono", Menlo, monospace; color: #059669; }
+  .layout .cell .fn { font: 11px "SF Mono", Menlo, monospace; color: #334155; }
+  .layout .cell.h { background: #ede9fe; border-color: #c4b5fd; }
+  .layout .cell.h .fn { color: #5b21b6; font-weight: 600; }
+  .layout .lbl { color: var(--muted); font-size: 11px; margin-right: 8px; align-self: center; }
+
+  /* 高位说明面板 */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .col { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; background: #fcfcfd; }
+  .col h3 { margin: 0 0 6px; font-size: 14px; }
+  .col p { margin: 4px 0; color: #374151; font-size: 13px; }
+  .demo { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .demo .blk { min-width: 300px; }
+  .demo h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .wordbits { display: flex; font: 12px "SF Mono", Menlo, monospace; border-radius: 5px; overflow: hidden; border: 1px solid #cbd5e1; }
+  .wordbits span { padding: 5px 8px; }
+  .wordbits .h { background: #e2e8f0; color: #334155; flex: 1; }
+  .wordbits .t { background: #fde68a; color: #92400e; font-weight: 700; }
+  .wordnote { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  table.mem { border-collapse: collapse; font: 12px "SF Mono", Menlo, monospace; }
+  table.mem td { border: 1px solid #cbd5e1; padding: 5px 10px; }
+  table.mem td.addr { color: var(--muted); border: none; text-align: right; }
+  table.mem td.val { background: #f0fdf4; min-width: 190px; }
+  table.mem td.arrow { border: none; color: #059669; }
+  pre.asm { margin: 0; background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; font: 12px/1.6 "SF Mono", Menlo, monospace; }
+  pre.asm .c { color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<h1>Chez Scheme 64 位对象表示：类型标签树</h1>
+<div class="sub">依据 <code>s/cmacros.ss</code>（type-* / mask-* 常量与 define-primitive-structure-disps）。判断方式统一为 <code>(word &amp; mask) == type</code>。</div>
+
+<div class="panel">
+  <h2>一个 ptr = 64 位</h2>
+  <div class="ptrbar"><div class="hi">[63:3] 立即数的值，或对象地址的编码</div><div class="lo">[2:0] 主标签</div></div>
+  <div class="ptrbar-idx"><span>63</span><span>3 | 2 &nbsp; 0</span></div>
+  <div class="desc" style="margin-top:10px">
+    第一层先看 ptr 的 <code>[2:0]</code>。标签为 <code>110</code>（immediate）时继续看 ptr 的 <code>[7:3]</code>；
+    标签为 <code>111</code>（typed object）时去掉标签、解引用，再看对象首字 <b>header</b> 的低位。
+  </div>
+</div>
+
+<div class="panel">
+  <h2>64 位的值是怎么构成的</h2>
+  <div class="desc" style="margin:-4px 0 10px">公式里的字母和下方位格子图例一致：V 数值、A 地址、C 码点、L 长度、I immutable、S 符号、M 位图、F 标志。</div>
+  <div class="cols">
+    <div class="col">
+      <h3>立即数：(值 &lt;&lt; k) + 标签</h3>
+      <p>fixnum：<code>ptr = (V &lt;&lt; 3) + 0b000</code>，V 是整数本身（补码）。</p>
+      <p>char：<code>ptr = (C &lt;&lt; 8) + 0x16</code>。<code>#f</code>、<code>'()</code> 等是固定常量，如 <code>#f = 0x06</code>。</p>
+    </div>
+    <div class="col">
+      <h3>指针：A − 8 + 标签</h3>
+      <p>A 是对象在堆上的起始地址，<b>16 字节对齐，即低 4 位为 0</b>。A − 8 的低 4 位是 <code>1000</code>，低 3 位为 0，标签正好填进去（<code>c/types.h</code> 的 <code>TYPE</code> 宏）。</p>
+      <p>读字段：<code>*(ptr + 8 − 标签 + 字段偏移)</code>，例如 pair 的 car 是 <code>*(ptr + 7)</code>。</p>
+    </div>
+    <div class="col">
+      <h3>header：(长度/标志 &lt;&lt; k) + 类型码</h3>
+      <p>typed object 的首字 header 也是一个 64 位字，例如 vector：<code>header = (L &lt;&lt; 4) + (I &lt;&lt; 3) + 0b000</code>。</p>
+      <p>record 例外：header 就是 rtd 的 ptr，<code>= A − 8 + 0b111</code>（A 是 rtd 的地址）。</p>
+    </div>
+  </div>
+
+  <table class="mem" style="margin:4px 0 16px">
+    <tr><td class="addr">fixnum</td><td class="val">(V &lt;&lt; 3) + 0b000</td><td class="arrow">例：5 → 0x28</td></tr>
+    <tr><td class="addr">pair</td><td class="val">A − 8 + 0b001</td><td class="arrow">例：A = 0x1000 → 0x0FF9</td></tr>
+    <tr><td class="addr">flonum</td><td class="val">A − 8 + 0b010</td><td class="arrow"></td></tr>
+    <tr><td class="addr">symbol</td><td class="val">A − 8 + 0b011</td><td class="arrow"></td></tr>
+    <tr><td class="addr">closure</td><td class="val">A − 8 + 0b101</td><td class="arrow"></td></tr>
+    <tr><td class="addr">char</td><td class="val">(C &lt;&lt; 8) + 0x16</td><td class="arrow">例：#\A → 0x4116</td></tr>
+    <tr><td class="addr">其他立即数</td><td class="val">固定常量，低 3 位为 0b110</td><td class="arrow">#f 0x06　#t 0x0E　'() 0x26　eof 0x36　void 0x2E</td></tr>
+    <tr><td class="addr">typed object</td><td class="val">A − 8 + 0b111</td><td class="arrow">再读 header = *(ptr + 1) 区分具体类型</td></tr>
+  </table>
+
+  <h2 style="margin-top:4px">例子：<code>(define p (cons 1 2))</code>，假设分配在地址 <code>0x1000</code></h2>
+  <div class="demo">
+    <div class="blk">
+      <h4>p 本身（寄存器里的 64 位值）</h4>
+      <div class="wordbits"><span class="h">p = 0x1000 − 8 + 0b001 = 0x0000…0FF9</span><span class="t">001</span></div>
+      <div class="wordnote">0x1000 − 8 = 0x0FF8（二进制 …1111 1000，低 3 位为 0），加上标签 001 得到 0x0FF9。p 只记录了地址，car/cdr 的值在堆上。</div>
+      <h4 style="margin-top:14px">堆上的 16 字节</h4>
+      <table class="mem">
+        <tr><td class="addr">0x1000</td><td class="val">car = 0x0000…0008</td><td class="arrow">← p + 7（pair-car-disp）</td></tr>
+        <tr><td class="addr">0x1008</td><td class="val">cdr = 0x0000…0010</td><td class="arrow">← p + 15（pair-cdr-disp）</td></tr>
+      </table>
+      <div class="wordnote">car、cdr 本身也是 ptr：fixnum 1 编码为 0x8，fixnum 2 编码为 0x10。如果 car 是另一个 pair，这里存的就是那个 pair 的 ptr（低 3 位 001），链表就是这样一层层串起来的。</div>
+    </div>
+    <div class="blk">
+      <h4>取 car / cdr（RISC-V）</h4>
+<pre class="asm"><span class="c"># a0 = p = 0x0FF9</span>
+ld   a1, 7(a0)    <span class="c"># (car p)：读 0x0FF9+7 = 0x1000</span>
+ld   a2, 15(a0)   <span class="c"># (cdr p)：读 0x0FF9+15 = 0x1008</span></pre>
+      <h4 style="margin-top:14px">C 运行时里（<code>scheme.h</code>）</h4>
+<pre class="asm">#define Scar(x) (*((ptr *)((uptr)(x)+7)))
+#define Scdr(x) (*((ptr *)((uptr)(x)+15)))</pre>
+      <div class="wordnote">标签被直接折进了 load 指令的立即数偏移里，取字段不需要先清掉标签。</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:18px">pair 一句话总结</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>p = A − 8 + 0b001，指向 16 字节</h3>
+      <p>A 是一块 16 字节内存的起始地址（16 字节对齐，低 4 位为 0），所以 <code>p + 7</code> 正好等于 A。</p>
+    </div>
+    <div class="col">
+      <h3>16 字节中前 8 字节是 car，后 8 字节是 cdr</h3>
+      <p>A 所指向的 16 字节中，car 占前 8 字节（A ~ A+7，<b>低地址</b>），cdr 占后 8 字节（A+8 ~ A+15，<b>高地址</b>），和 <code>define-primitive-structure-disps pair</code> 的字段顺序一致。</p>
+    </div>
+    <div class="col">
+      <h3>car / cdr 里存的是 ptr，不一定是地址</h3>
+      <p>每个 8 字节存一个完整的 ptr，要再看它自己的低 3 位：可能是 fixnum、<code>'()</code> 这样的立即数，也可能是另一个对象的 ptr，那时它的高位才又是一个地址。</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:4px">例子：<code>'(1 2)</code>，两个 pair 分别在 <code>0x1000</code> 和 <code>0x1010</code></h2>
+  <div class="demo">
+    <div class="blk">
+      <table class="mem">
+        <tr><td class="addr">0x1000</td><td class="val">car = 0x0000…0008</td><td class="arrow">fixnum 1（低 3 位 000）</td></tr>
+        <tr><td class="addr">0x1008</td><td class="val">cdr = 0x0000…1009</td><td class="arrow">pair 的 ptr（低 3 位 001）：0x1010 − 8 + 1</td></tr>
+        <tr><td class="addr">0x1010</td><td class="val">car = 0x0000…0010</td><td class="arrow">fixnum 2</td></tr>
+        <tr><td class="addr">0x1018</td><td class="val">cdr = 0x0000…0026</td><td class="arrow">'()（立即数 0x26）</td></tr>
+      </table>
+      <div class="wordnote">列表本身的值是 0x0FF9（指向 0x1000 那个 pair）。沿着 cdr 走：0x0FF9 → 0x1009 → 0x26，遇到 '() 结束。</div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>图例</h2>
+  <div class="legend">
+    <span class="item"><span class="bits"><span class="bit b-0">0</span><span class="bit b-1">1</span></span>已确定的位</span>
+    <span class="item"><span class="bits"><span class="bit new b-1">1</span></span>本层新确定的位</span>
+    <span class="item"><span class="bits"><span class="bit b-x">x</span></span>尚未区分</span>
+    <span class="item"><span class="bits"><span class="bit b-V">V</span></span>fixnum 数值</span>
+    <span class="item"><span class="bits"><span class="bit b-A">A</span></span>地址 A（格子里是 A − 8 的对应位）</span>
+    <span class="item"><span class="bits"><span class="bit b-C">C</span></span>字符码点</span>
+    <span class="item"><span class="bits"><span class="bit b-L">L</span></span>长度</span>
+    <span class="item"><span class="bits"><span class="bit b-I">I</span></span>immutable 位</span>
+    <span class="item"><span class="bits"><span class="bit b-S">S</span></span>符号位</span>
+    <span class="item"><span class="bits"><span class="bit b-M">M</span></span>stencil 位图</span>
+    <span class="item"><span class="bits"><span class="bit b-F">F</span></span>子类型标志</span>
+  </div>
+  <div class="legend" style="margin-top:10px">
+    <span class="item"><span class="badge k-imm">立即数</span>值就在 ptr 里</span>
+    <span class="item"><span class="badge k-ptr">指针</span>主标签即可识别</span>
+    <span class="item"><span class="badge k-hdr">header</span>由对象首字识别</span>
+    <span class="item"><span class="badge k-group">分组</span>继续按更高位区分</span>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button onclick="setAll(false)">全部展开</button>
+  <button onclick="setAll(true)">全部折叠</button>
+  <button onclick="setDepth(1)">只看主标签</button>
+  <button onclick="setDepth(2)">展开两层</button>
+</div>
+
+<div id="tree"></div>
+
+<script>
+// pat: 9 个字符。第 0 个代表 [63:8]，第 1..8 个依次代表 bit 7..0。
+const X = "xxxxxxxxx";
+
+const TREE = {
+  name: "ptr", kind: "group", pat: X,
+  desc: "任意 Scheme 值",
+  split: { w: "ptr", hi: 2, lo: 0 },
+  children: [
+    { name: "fixnum", form: "ptr = (V << 3) + 0b000", kind: "imm", pat: "VVVVVV000",
+      desc: "范围 [-2⁶⁰, 2⁶⁰-1]。加减和比较直接用机器指令。",
+      ex: "5 → 0x28　　-1 → 0xFFFFFFFFFFFFFFF8" },
+    { name: "pair", form: "ptr = A − 8 + 0b001", kind: "ptr", pat: "AAAAAA001",
+      access: "car = *(p + 7)　　cdr = *(p + 15)",
+      desc: "A 所指向的 16 字节中，前 8 字节（A ~ A+7，低地址）是 car，后 8 字节（A+8 ~ A+15，高地址）是 cdr，各存一个完整的 ptr。无 header。weak pair 布局相同；ephemeron 在后面多 prev-ref(+23)、next(+31) 两个 GC 用的字。三者靠所在内存空间（space）区分。",
+      layout: ["car@+7", "cdr@+15"] },
+    { name: "flonum", form: "ptr = A − 8 + 0b010", kind: "ptr", pat: "AAAAAA010",
+      access: "double 值 = *(double *)(p + 6)",
+      desc: "无 header，堆上只有一个 8 字节 IEEE double。",
+      layout: ["double@+6"] },
+    { name: "symbol", form: "ptr = A − 8 + 0b011", kind: "ptr", pat: "AAAAAA011",
+      access: "全局值 = *(p + 5)　　名字 = *(p + 29)",
+      desc: "name 字段区分普通符号、uninterned 符号和 gensym。",
+      layout: ["value@+5", "pvalue@+13", "plist@+21", "name@+29", "splist@+37", "hash@+45"] },
+    { name: "（未使用）", kind: "unused", pat: "AAAAAA100",
+      desc: "64 位下空闲；32 位下 fixnum 占用 x00 两个标签。" },
+    { name: "closure", form: "ptr = A − 8 + 0b101", kind: "ptr", pat: "AAAAAA101",
+      access: "code = *(p + 3)　　第 i 个自由变量 = *(p + 11 + 8i)",
+      desc: "过程。continuation 也用这个标签（它的 code 对象带 continuation 标志）。",
+      layout: ["code@+3", "free 0@+11", "free 1@+19", "…"] },
+    { name: "immediate", form: "ptr = (K << 3) + 0b110，K 区分具体是哪种立即数", kind: "group", pat: "xxxxxx110",
+      desc: "其他立即数，整个值就在 ptr 里。",
+      split: { w: "ptr", hi: 7, lo: 3 },
+      children: [
+        { name: "#f", form: "ptr = 0x06", kind: "imm", pat: "000000110", hex: "0x06",
+          desc: "mask-boolean = 0xF7，和 #t 只差 bit 3。" },
+        { name: "#t", form: "ptr = 0x0E", kind: "imm", pat: "000001110", hex: "0x0E", },
+        { name: "char", form: "ptr = (C << 8) + 0x16，C 是 Unicode 码点", kind: "imm", pat: "C00010110", hex: "0x16",
+          desc: "string 中的每个 char 只有 4 字节大小。比如 'A' 为 0x0041，'中' 为 0x4E2D，存储的时候就是 0x004116、0x4E2D16。",
+          ex: "#\\A → 0x4116　　#\\中 → 0x4E2D16" },
+        { name: "unbound", form: "ptr = 0x1E", kind: "gc", pat: "000011110", hex: "0x1E", desc: "运行时内部：未绑定变量。" },
+        { name: "'()", form: "ptr = 0x26", kind: "imm", pat: "000100110", hex: "0x26", },
+        { name: "void", form: "ptr = 0x2E", kind: "imm", pat: "000101110", hex: "0x2E", },
+        { name: "eof", form: "ptr = 0x36", kind: "imm", pat: "000110110", hex: "0x36", },
+        { name: "forward-marker", form: "ptr = 0x3E", kind: "gc", pat: "000111110", hex: "0x3E",
+          desc: "仅 GC 使用：写在被搬走对象的首字，因此不能用作任何 header。" },
+        { name: "black-hole", form: "ptr = 0x46", kind: "gc", pat: "001000110", hex: "0x46", desc: "运行时内部。" },
+        { name: "bwp", form: "ptr = 0x4E", kind: "gc", pat: "001001110", hex: "0x4E", desc: "弱引用的对象被回收后留下的值（broken weak pointer）。" },
+        { name: "ftype-guardian-rep", form: "ptr = 0x56", kind: "gc", pat: "001010110", hex: "0x56", desc: "运行时内部。" },
+      ] },
+    { name: "typed object", form: "ptr = A − 8 + 0b111；header = *(ptr + 1)", kind: "group", pat: "AAAAAA111",
+      access: "header = *(p + 1)",
+      desc: "读出对象首字 header 后继续区分。下面各节点的位格子描述的都是 header，不再是 ptr；布局中的偏移仍是相对 ptr 的。",
+      split: { w: "header", hi: 1, lo: 0 },
+      children: [
+        { name: "vector 类", kind: "group", pat: "xxxxxxx00",
+          split: { w: "header", hi: 2, lo: 2 },
+          children: [
+            { name: "vector", form: "header = (L << 4) + (I << 3) + 0b000", desc: "L 是元素个数，I 是 immutable 位。header 本身正好是 fixnum 2L+I，取长度只需右移。", kind: "hdr", pat: "LLLLLI000",
+              access: "第 i 个元素 = *(p + 9 + 8i)",
+              layout: ["header@+1", "elt 0@+9", "elt 1@+17", "…"] },
+            { name: "（未使用）", kind: "unused", pat: "xxxxxx100", desc: "64 位下空闲；32 位下 vector 占用。" },
+          ] },
+        { name: "bytevector", form: "header = (L << 3) + (I << 2) + 0b01", desc: "L 是字节数，I 是 immutable 位。", kind: "hdr", pat: "LLLLLLI01",
+          access: "第 i 个字节 = *(u8 *)(p + 9 + i)",
+          layout: ["header@+1", "byte 0@+9", "byte 1@+10", "…"] },
+        { name: "string / 数字 / 其他对象", kind: "group", pat: "xxxxxxx10",
+          split: { w: "header", hi: 2, lo: 2 },
+          children: [
+            { name: "string", form: "header = (L << 4) + (I << 3) + 0b010", desc: "L 是字符个数，I 是 immutable 位。", kind: "hdr", pat: "LLLLLI010",
+              access: "(string-ref s i) 就是从 s + 9 + 4i 读 4 字节，读出来直接就是字符的 ptr",
+              ex: "\"A中\" 的数据区：s+9 存 0x00004116（#\\A），s+13 存 0x004E2D16（#\\中）。(string-ref s 0) 读出 0x4116，就是 #\\A。",
+              layout: ["header@+1", "char 0@+9", "char 1@+13", "…"] },
+            { name: "数字 / stencil vector / 其他对象", kind: "group", pat: "xxxxxx110",
+              split: { w: "header", hi: 3, lo: 3 },
+              children: [
+                { name: "数字（other-number）", kind: "group", pat: "xxxxx0110",
+                  desc: "低 4 位都是 0110，number? 一次掩码比较即可。",
+                  split: { w: "header", hi: 4, lo: 4 },
+                  children: [
+                    { name: "bignum", form: "header = (L << 6) + (S << 5) + 0b00110", desc: "L 是 bigit 个数（每个 32 位），S 是符号位。", kind: "group", pat: "xxxx00110",
+                      split: { w: "header", hi: 5, lo: 5 },
+                      children: [
+                        { name: "positive bignum", form: "header = (L << 6) + 0b000110", kind: "hdr", pat: "LLL000110",
+                          access: "第 i 个 bigit = *(u32 *)(p + 9 + 4i)，高位在前",
+                          layout: ["header@+1", "bigit 0@+9", "bigit 1@+13", "…"] },
+                        { name: "negative bignum", form: "header = (L << 6) + 0b100110", kind: "hdr", pat: "LLL100110",
+                          access: "存的是绝对值，符号只在 header 的 bit 5",
+                          layout: ["header@+1", "bigit 0@+9", "bigit 1@+13", "…"] },
+                      ] },
+                    { name: "其他数字", kind: "group", pat: "xxxx10110",
+                      split: { w: "header", hi: 7, lo: 5 },
+                      children: [
+                        { name: "ratnum", form: "header = 0x16", kind: "hdr", pat: "000010110", hex: "0x16",
+                          desc: "有理数。分子分母本身是 fixnum 或 bignum 的 ptr。",
+                          layout: ["header@+1", "numerator@+9", "denominator@+17", "pad@+25"] },
+                        { name: "inexactnum", form: "header = 0x36", kind: "hdr", pat: "000110110", hex: "0x36",
+                          desc: "非精确复数，实部虚部是未装箱的 double。",
+                          layout: ["header@+1", "pad@+9", "double real@+17", "double imag@+25"] },
+                        { name: "exactnum", form: "header = 0x56", kind: "hdr", pat: "001010110", hex: "0x56",
+                          desc: "精确复数，实部虚部是精确数的 ptr。",
+                          layout: ["header@+1", "real@+9", "imag@+17", "pad@+25"] },
+                      ] },
+                  ] },
+                { name: "stencil vector / 其他对象", kind: "group", pat: "xxxxx1110",
+                  split: { w: "header", hi: 4, lo: 4 },
+                  children: [
+                    { name: "stencil vector", form: "header = (M << 6) + 低 6 位类型码", desc: "M 是位图，元素个数 = M 中 1 的个数。", kind: "group", pat: "xxxx01110",
+                      split: { w: "header", hi: 5, lo: 5 },
+                      children: [
+                        { name: "stencil-vector", form: "header = (M << 6) + 0b001110", kind: "hdr", pat: "MMM001110",
+                          layout: ["header@+1", "elt 0@+9", "…"] },
+                        { name: "sys-stencil-vector", form: "header = (M << 6) + 0b101110", kind: "hdr", pat: "MMM101110",
+                          layout: ["header@+1", "elt 0@+9", "…"] },
+                      ] },
+                    { name: "其他对象", kind: "group", pat: "xxxx11110",
+                      split: { w: "header", hi: 7, lo: 5 },
+                      children: [
+                        { name: "box", form: "header = (I << 8) + 0x1E", desc: "I 是 immutable 位。", kind: "hdr", pat: "I00011110", hex: "0x1E",
+                          access: "(unbox b) = *(b + 9)",
+                          layout: ["header@+1", "ref@+9"] },
+                        { name: "（forward-marker）", kind: "gc", pat: "000111110", hex: "0x3E",
+                          desc: "保留给 GC，不能作为 header。" },
+                        { name: "thread", form: "header = 0x5E", kind: "hdr", pat: "001011110", hex: "0x5E",
+                          layout: ["header@+1", "tc@+9"] },
+                        { name: "phantom", form: "header = 0x7E", kind: "hdr", pat: "001111110", hex: "0x7E", desc: "向 GC 报告外部内存占用。" },
+                        { name: "rtd-counts", form: "header = 0x9E", kind: "hdr", pat: "010011110", hex: "0x9E", desc: "记录类型的分代实例计数。" },
+                        { name: "code", form: "header = (F << 8) + 0xBE", desc: "F 是 code flags（system、continuation、template、guardian、mutable-closure 等）。", kind: "hdr", pat: "F10111110", hex: "0xBE",
+                          access: "机器码从 p + 65 开始",
+                          layout: ["header@+1", "length@+9", "reloc@+17", "name@+25", "arity-mask@+33", "closure-length@+41", "info@+49", "pinfo*@+57", "机器码…@+65"] },
+                        { name: "port", form: "header = (F << 8) + 0xDE", desc: "F 是端口标志（input、output、binary 等），所以 input-port? 之类也是一次掩码比较。", kind: "hdr", pat: "F11011110", hex: "0xDE",
+                          layout: ["header@+1", "handler@+9", "ocount@+17", "icount@+25", "olast@+33", "obuffer@+41", "ilast@+49", "ibuffer@+57", "info@+65", "name@+73"] },
+                        { name: "tlc", form: "header = 0xFE", kind: "hdr", pat: "011111110", hex: "0xFE",
+                          desc: "弱/eq 哈希表的表项。",
+                          layout: ["header@+1", "keyval@+9", "ht@+17", "next@+25"] },
+                      ] },
+                  ] },
+              ] },
+          ] },
+        { name: "fxvector / flvector / record", kind: "group", pat: "xxxxxxx11",
+          split: { w: "header", hi: 2, lo: 2 },
+          children: [
+            { name: "fxvector / flvector", form: "header = (L << 4) + 低 4 位类型码", desc: "L 是元素个数，没有 immutable 位。", kind: "group", pat: "xxxxxx011",
+              split: { w: "header", hi: 3, lo: 3 },
+              children: [
+                { name: "fxvector", form: "header = (L << 4) + 0b0011", kind: "hdr", pat: "LLLLL0011",
+                  access: "第 i 个元素 = *(p + 9 + 8i)，是 fixnum 的 ptr",
+                  layout: ["header@+1", "fixnum 0@+9", "fixnum 1@+17", "…"] },
+                { name: "flvector", form: "header = (L << 4) + 0b1011", kind: "hdr", pat: "LLLLL1011",
+                  access: "第 i 个元素 = *(double *)(p + 9 + 8i)，未装箱",
+                  layout: ["header@+1", "double 0@+9", "double 1@+17", "…"] },
+              ] },
+            { name: "record", form: "header = rtd 的 ptr = A − 8 + 0b111，A 是 rtd 的地址", kind: "hdr", pat: "AAAAAA111",
+              access: "rtd = *(p + 1)　　第 i 个字段 = *(p + 9 + 8i)（字段可能有对齐填充）",
+              desc: "rtd 也是 record，它的 ptr 低 3 位为 111，所以 header & 7 == 7 即为 record。",
+              layout: ["rtd@+1", "field 0@+9", "field 1@+17", "…"] },
+          ] },
+      ] },
+  ],
+};
+
+const KIND = { imm: "立即数", ptr: "指针", hdr: "header", group: "分组", unused: "未使用", gc: "内部" };
+
+function bitIndex(i) { return i === 0 ? "63–8" : String(8 - i); }
+
+function renderBits(pat, split) {
+  const wrap = document.createElement("span");
+  wrap.className = "bits";
+  for (let i = 0; i < 9; i++) {
+    const c = pat[i];
+    const b = 8 - i;
+    const s = document.createElement("span");
+    s.className = "bit b-" + c + (i === 0 ? " hi gap" : "");
+    if (split && i > 0 && b <= split.hi && b >= split.lo) s.classList.add("new");
+    s.dataset.i = bitIndex(i);
+    s.textContent = i === 0 ? (c === "x" ? "x…x" : c + "…" + c) : c;
+    wrap.appendChild(s);
+  }
+  return wrap;
+}
+
+function splitValue(pat, split) {
+  let s = "";
+  for (let b = split.hi; b >= split.lo; b--) s += pat[8 - b];
+  return s;
+}
+
+function splitName(split) {
+  return split.hi === split.lo ? `${split.w}[${split.hi}]` : `${split.w}[${split.hi}:${split.lo}]`;
+}
+
+function render(node, parentSplit, depth) {
+  const li = document.createElement("li");
+  li.dataset.depth = depth;
+  const card = document.createElement("div");
+  card.className = "node k-" + node.kind;
+
+  const row = document.createElement("div");
+  row.className = "row1";
+
+  const tg = document.createElement("span");
+  tg.className = "toggle" + (node.children ? "" : " leaf");
+  tg.textContent = "−";
+  tg.onclick = () => {
+    li.classList.toggle("collapsed");
+    tg.textContent = li.classList.contains("collapsed") ? "+" : "−";
+  };
+  row.appendChild(tg);
+
+  if (parentSplit) {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = `${splitName(parentSplit)} = ${splitValue(node.pat, parentSplit)}`;
+    row.appendChild(chip);
+  }
+
+  const nm = document.createElement("span");
+  nm.className = "name";
+  nm.textContent = node.name;
+  row.appendChild(nm);
+
+  const bd = document.createElement("span");
+  bd.className = "badge k-" + node.kind;
+  bd.textContent = KIND[node.kind];
+  row.appendChild(bd);
+
+  card.appendChild(row);
+
+  const row2 = document.createElement("div");
+  row2.className = "row2";
+  row2.appendChild(renderBits(node.pat, parentSplit));
+  if (node.hex) {
+    const hx = document.createElement("span");
+    hx.className = "hex";
+    hx.textContent = node.hex;
+    row2.appendChild(hx);
+  }
+  card.appendChild(row2);
+
+  if (node.form) {
+    const h = document.createElement("div");
+    h.className = "hiline";
+    h.innerHTML = "<b>构成：</b>";
+    const f = document.createElement("code");
+    f.textContent = node.form;
+    h.appendChild(f);
+    card.appendChild(h);
+  }
+  if (node.access) {
+    const a = document.createElement("div");
+    a.className = "access";
+    a.textContent = "访问：" + node.access;
+    card.appendChild(a);
+  }
+  if (node.desc) {
+    const d = document.createElement("div");
+    d.className = "desc";
+    d.textContent = node.desc;
+    card.appendChild(d);
+  }
+  if (node.ex) {
+    const e = document.createElement("div");
+    e.className = "ex mono";
+    e.textContent = "例：" + node.ex;
+    card.appendChild(e);
+  }
+  if (node.layout) {
+    const l = document.createElement("div");
+    l.className = "layout";
+    const lbl = document.createElement("span");
+    lbl.className = "lbl";
+    lbl.textContent = "内存布局（绿色数字 = 相对 ptr 的字节偏移）";
+    l.appendChild(lbl);
+    node.layout.forEach((f, i) => {
+      const [fn, off] = f.split("@");
+      const cell = document.createElement("span");
+      cell.className = "cell" + (i === 0 && (fn === "header" || fn === "rtd") ? " h" : "");
+      const o = document.createElement("span");
+      o.className = "off";
+      o.textContent = off || "\u00a0";
+      const n = document.createElement("span");
+      n.className = "fn";
+      n.textContent = fn;
+      cell.append(o, n);
+      l.appendChild(cell);
+    });
+    card.appendChild(l);
+  }
+  if (node.split) {
+    const sp = document.createElement("div");
+    sp.className = "split";
+    sp.innerHTML = `↓ 按 <code>${splitName(node.split)}</code> 区分`;
+    card.appendChild(sp);
+  }
+  li.appendChild(card);
+
+  if (node.children) {
+    const ul = document.createElement("ul");
+    ul.className = "tree";
+    node.children.forEach(c => ul.appendChild(render(c, node.split, depth + 1)));
+    li.appendChild(ul);
+  }
+  return li;
+}
+
+const rootUl = document.createElement("ul");
+rootUl.className = "tree root";
+rootUl.appendChild(render(TREE, null, 0));
+document.getElementById("tree").appendChild(rootUl);
+
+function applyCollapse(pred) {
+  document.querySelectorAll("#tree li").forEach(li => {
+    if (!li.querySelector(":scope > ul")) return;
+    const c = pred(+li.dataset.depth);
+    li.classList.toggle("collapsed", c);
+    li.querySelector(":scope > .node .toggle").textContent = c ? "+" : "−";
+  });
+}
+function setAll(collapsed) { applyCollapse(() => collapsed); }
+function setDepth(n) { applyCollapse(d => d >= n); }
+</script>
+</body>
+</html>

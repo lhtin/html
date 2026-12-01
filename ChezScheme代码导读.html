@@ -198,6 +198,7 @@ ol.take > li { margin-bottom: 12px; }
 <tr><td>closure</td><td><code>101</code></td><td>代码指针在 <code>+3</code>，第一个自由变量在 <code>+11</code></td></tr>
 <tr><td>typed object</td><td><code>111</code></td><td>首字为类型字；vector/flvector 数据从 <code>+9</code> 开始</td></tr>
 </table>
+<p>标签为 <code>110</code> 的 immediate 值怎样继续靠 <code>[7:3]</code> 区分、typed object 的对象头怎样编码，完整的层级见配套图解<a href="ptr-tag-tree.html">《Chez Scheme 64 位对象表示：类型标签树》</a>。</p>
 <div class="box tip">
 <p><b>一个精妙之处</b>：64 位下 fixnum 左移 3 位，恰好等于 \(\log_2 8\)（一个字 8 字节）。所以 fixnum 下标 <code>i</code> 的机器表示本身就是字节偏移，<code>(vector-ref v i)</code> 只需 <code>add t, v, i; ld x, t, 9</code>，不用移位。fixnum 标签为 0 也让加减法可以直接用 <code>add</code>/<code>sub</code>。</p>
 </div>
@@ -300,7 +301,7 @@ ol.take > li { margin-bottom: 12px; }
 <table>
 <tr><th>顺序</th><th>读什么</th><th>读完能回答的问题</th></tr>
 <tr><td>1</td><td><code>IMPLEMENTATION.md</code> 全文（<a href="ChezScheme实现概述.html">中英对照译文</a>）</td><td>官方地图：对象布局、调用约定、后端接口、如何加原语、如何跑测试</td></tr>
-<tr><td>2</td><td><code>s/cmacros.ss</code>：类型标签（822–829 行）、对象布局（1347–1700 行）、library entry 表（2756 行）、C entry 表（3129 行）</td><td>一个 pair、闭包、code object 在内存里长什么样；编译器与 C 内核靠什么对上号</td></tr>
+<tr><td>2</td><td><code>s/cmacros.ss</code>：类型标签（822–829 行）、对象布局（1347–1700 行）、library entry 表（2756 行）、C entry 表（3129 行）（<a href="ptr-tag-tree.html">类型标签树图解</a>）</td><td>一个 pair、闭包、code object 在内存里长什么样；编译器与 C 内核靠什么对上号</td></tr>
 <tr><td>3</td><td><code>s/primdata.ss</code> 挑几个熟悉的原语，再看 <code>s/primvars.ss</code></td><td>优化器从哪里知道一个原语的参数类型、返回类型、是否纯</td></tr>
 <tr><td>4</td><td><code>s/compile.ss</code> 的 <code>compile</code>（1783 行）和 <code>compile-file-help</code>（627 行）</td><td>一个表达式按什么顺序经过哪些 pass</td></tr>
 <tr><td>5</td><td><code>s/base-lang.ss</code> 的 <code>Lsrc</code>，<code>s/cp0.ss</code> 的 pass 主体（5426 行）和 <code>copy2</code>（1995 行），<code>s/cptypes.ss</code>（2262 行）</td><td>内联、常量折叠、类型恢复各自怎么做</td></tr>
