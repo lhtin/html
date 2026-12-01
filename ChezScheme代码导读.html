@@ -164,7 +164,7 @@ ol.take > li { margin-bottom: 12px; }
 <tr><td><code>zuo/</code></td><td>子模块：构建工具（<code>configure</code> 生成的 Makefile 只是转调 zuo）</td><td></td></tr>
 <tr><td><code>mats/</code></td><td>测试集，<code>.ms</code> 文件，含各配置下的期望错误输出</td><td></td></tr>
 <tr><td><code>csug/</code>、<code>release_notes/</code></td><td>用户手册与发布说明（了解特性来历时很有用）</td><td></td></tr>
-<tr><td><code>IMPLEMENTATION.md</code></td><td>官方实现概述：对象布局、调用、寄存器、指令选择接口、FFI 接口——<b>强烈建议先读</b></td><td>1460 行</td></tr>
+<tr><td><code>IMPLEMENTATION.md</code></td><td>官方实现概述：对象布局、调用、寄存器、指令选择接口、FFI 接口——<b>强烈建议先读</b>（<a href="ChezScheme实现概述.html">中英对照译文</a>）</td><td>1460 行</td></tr>
 </table>
 
 <p><code>s/</code> 里与编译器相关的关键文件：</p>
@@ -299,7 +299,7 @@ ol.take > li { margin-bottom: 12px; }
 <h3 id="src-order">3.1 建议的阅读顺序</h3>
 <table>
 <tr><th>顺序</th><th>读什么</th><th>读完能回答的问题</th></tr>
-<tr><td>1</td><td><code>IMPLEMENTATION.md</code> 全文</td><td>官方地图：对象布局、调用约定、后端接口、如何加原语、如何跑测试</td></tr>
+<tr><td>1</td><td><code>IMPLEMENTATION.md</code> 全文（<a href="ChezScheme实现概述.html">中英对照译文</a>）</td><td>官方地图：对象布局、调用约定、后端接口、如何加原语、如何跑测试</td></tr>
 <tr><td>2</td><td><code>s/cmacros.ss</code>：类型标签（822–829 行）、对象布局（1347–1700 行）、library entry 表（2756 行）、C entry 表（3129 行）</td><td>一个 pair、闭包、code object 在内存里长什么样；编译器与 C 内核靠什么对上号</td></tr>
 <tr><td>3</td><td><code>s/primdata.ss</code> 挑几个熟悉的原语，再看 <code>s/primvars.ss</code></td><td>优化器从哪里知道一个原语的参数类型、返回类型、是否纯</td></tr>
 <tr><td>4</td><td><code>s/compile.ss</code> 的 <code>compile</code>（1783 行）和 <code>compile-file-help</code>（627 行）</td><td>一个表达式按什么顺序经过哪些 pass</td></tr>
@@ -1670,7 +1670,7 @@ rpl.5:
 <!-- ============================================================ -->
 <h2 id="refs">10. 参考资料</h2>
 <ul>
-  <li>仓库内：<code>IMPLEMENTATION.md</code>（实现概述）、<code>BUILDING</code>（构建与自举）、<code>release_notes/release_notes.stex</code>（RV64 支持见 10.0.0，非对齐访问与结构体传参修复见 10.5.0）。</li>
+  <li>仓库内：<code>IMPLEMENTATION.md</code>（实现概述，<a href="ChezScheme实现概述.html">中英对照译文</a>）、<code>BUILDING</code>（构建与自举）、<code>release_notes/release_notes.stex</code>（RV64 支持见 10.0.0，非对齐访问与结构体传参修复见 10.5.0）。</li>
   <li>R. Kent Dybvig, David Eby, Carl Bruggeman. <i>Don't Stop the BiBOP: Flexible and Efficient Storage Management for Dynamically Typed Languages</i>. Indiana University TR #400, 1994.</li>
   <li>Robert Hieb, R. Kent Dybvig, Carl Bruggeman. <i>Representing Control in the Presence of First-Class Continuations</i>. PLDI 1990.</li>
   <li>Oscar Waddell, R. Kent Dybvig. <i>Fast and Effective Procedure Inlining</i>. SAS 1997.（cp0 的算法基础）</li>

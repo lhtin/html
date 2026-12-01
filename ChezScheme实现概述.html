@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chez Scheme 实现概述（IMPLEMENTATION.md 中英对照）</title>
+<style>
+:root {
+  --fg: #2C2620; --muted: #5C534A; --bg: #FFFDF7; --side: #FFF6EA; --line: #E8DFD0;
+  --accent: #C2562A; --orange: #E0703C; --code-bg: #2B2520; --code-fg: #F3EBDD;
+  --en-bg: #FAF5EC; --en-bar: #CDBFAB; --tn: #FFF5D6;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 16px/1.75 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif; color: var(--fg); background: var(--bg); }
+nav#toc { position: fixed; top: 0; left: 0; bottom: 0; width: 290px; overflow-y: auto; background: var(--side); border-right: 1px solid var(--line); padding: 20px 16px 40px; font-size: 14px; }
+nav#toc h2 { font-size: 15px; margin: 0 0 10px; }
+nav#toc ol { padding-left: 18px; margin: 4px 0; }
+nav#toc li { margin: 3px 0; line-height: 1.45; }
+nav#toc a { color: var(--fg); text-decoration: none; }
+nav#toc a:hover { color: var(--orange); }
+nav#toc small { display: block; color: var(--muted); font-size: 12px; }
+main { margin-left: 290px; padding: 32px 48px 120px; max-width: 1080px; }
+h1 { font-size: 30px; margin: 0 0 6px; line-height: 1.35; }
+h2 { font-size: 24px; margin-top: 56px; padding-left: 12px; border-left: 5px solid var(--orange); line-height: 1.35; }
+h3 { font-size: 19px; margin-top: 36px; line-height: 1.4; }
+h1, h2, h3 { scroll-margin-top: 64px; }
+.h-en { display: block; }
+.h-zh { display: block; font-size: 0.82em; color: var(--accent); }
+a { color: var(--accent); }
+.meta { color: var(--muted); font-size: 14px; }
+code { font: 13.5px/1.5 "SF Mono", Menlo, Consolas, monospace; background: #F5ECDF; padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code-bg); color: var(--code-fg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.55 "SF Mono", Menlo, Consolas, monospace; margin: 12px 0 18px; }
+pre code { background: none; padding: 0; color: inherit; font: inherit; }
+.en, .zh { margin: 0; padding: 8px 14px; }
+.en { background: var(--en-bg); border-left: 3px solid var(--en-bar); color: #4A4038; border-radius: 0 6px 0 0; }
+.zh { border-left: 3px solid var(--orange); margin-bottom: 16px; border-radius: 0 0 6px 0; }
+.tn { margin: -8px 0 16px; padding: 6px 14px; background: var(--tn); border-left: 3px solid #E5B94A; font-size: 14px; color: var(--muted); border-radius: 0 0 6px 0; }
+ul, ol.body { padding-left: 22px; }
+li > .zh { margin-bottom: 10px; }
+li > code.sig { display: inline-block; margin: 6px 0 6px; font-size: 14px; }
+ul.sub { margin-top: 0; }
+blockquote { margin: 8px 0 16px; padding: 8px 14px; border-left: 3px solid var(--line); background: #fff; font-size: 14.5px; }
+blockquote p { margin: 0; }
+blockquote .zh-ref { color: var(--muted); margin-top: 4px; }
+.box { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid var(--line); background: var(--side); font-size: 15px; }
+.box > :first-child { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+.mode { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); margin-bottom: 8px; font-size: 14px; }
+.mode button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--fg); padding: 4px 12px; border-radius: 16px; cursor: pointer; }
+.mode button.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+body.only-en .zh, body.only-en .h-zh, body.only-en .tn, body.only-en .zh-ref { display: none; }
+body.only-zh .en, body.only-zh .h-en { display: none; }
+body.only-zh .h-zh { font-size: 1em; color: inherit; }
+body.only-en .en, body.only-zh .zh { margin-bottom: 14px; border-radius: 0 6px 6px 0; }
+@media (max-width: 1000px) { nav#toc { display: none; } main { margin-left: 0; padding: 16px; } }
+@media print { nav#toc, .mode { display: none; } main { margin-left: 0; } }
+</style>
+</head>
+<body>
+<nav id="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#overview">实现概述<small>Implementation Overview</small></a></li>
+    <li><a href="#compiled-files">编译文件与启动文件<small>Compiled Files and Boot Files</small></a></li>
+    <li><a href="#build-system">构建系统<small>Build System</small></a></li>
+    <li><a href="#porting">移植到新平台<small>Porting to a New Platform</small></a></li>
+    <li><a href="#adding">添加新功能<small>Adding Functionality</small></a></li>
+    <li><a href="#tests">编写与运行测试<small>Writing and Running Tests</small></a>
+      <ol>
+        <li><a href="#tests-one">运行一组测试</a></li>
+        <li><a href="#tests-config">在一种配置下运行测试</a></li>
+        <li><a href="#tests-all">在所有配置下运行测试</a></li>
+      </ol></li>
+    <li><a href="#objects">Scheme 对象<small>Scheme Objects</small></a></li>
+    <li><a href="#calls">函数与调用<small>Functions and Calls</small></a></li>
+    <li><a href="#primitives">原语、库入口与 C 入口<small>Primitives, Library Entries, and C Entries</small></a></li>
+    <li><a href="#linking">链接<small>Linking</small></a></li>
+    <li><a href="#pipeline">编译流水线<small>Compilation Pipeline</small></a></li>
+    <li><a href="#registers">机器寄存器<small>Machine Registers</small></a></li>
+    <li><a href="#regalloc">变量与寄存器分配<small>Variables and Register Allocation</small></a></li>
+    <li><a href="#isel-interface">指令选择：从编译器到后端<small>Instruction Selection: Compiler to Backend</small></a></li>
+    <li><a href="#isel-backend">指令选择：后端结构<small>Instruction Selection: Backend Structure</small></a></li>
+    <li><a href="#link-directives">链接指示<small>Directives for Linking</small></a></li>
+    <li><a href="#ffi">外部函数 ABI<small>Foreign Function ABI</small></a></li>
+    <li><a href="#cross">交叉编译与编译期常量<small>Cross Compilation and Compile-Time Constants</small></a></li>
+    <li><a href="#pb">可移植字节码<small>Portable Bytecode</small></a>
+      <ol>
+        <li><a href="#pbchunk-build">pbchunk 构建</a></li>
+        <li><a href="#pbchunk-protocol">pbchunk 内部协议</a></li>
+      </ol></li>
+    <li><a href="#version">修改版本号<small>Changing the Version Number</small></a></li>
+  </ol>
+</nav>
+
+<main>
+<p class="meta">原文：<a href="https://github.com/cisco/ChezScheme/blob/main/IMPLEMENTATION.md">cisco/ChezScheme 仓库的 <code>IMPLEMENTATION.md</code></a>（该文件最后修改于提交 <code>0108669</code>，2025-07-10；本译文对照的仓库版本为 <code>f0c0d38</code>）。<br>
+排版：每段英文原文后紧跟对应的中文译文；代码块保持原样不翻译；黄色底的“译注”是译者补充的说明。<br>
+配套阅读：<a href="ChezScheme代码导读.html">Chez Scheme 代码导读：以 RV64G 后端为例</a>。</p>
+
+<div class="mode" id="mode">
+  <span>显示：</span>
+  <button data-mode="both" class="on">中英对照</button>
+  <button data-mode="only-en">只看英文</button>
+  <button data-mode="only-zh">只看中文</button>
+</div>
+
+<!-- ============================================================ -->
+<h1 id="overview"><span class="h-en">Implementation Overview</span><span class="h-zh">实现概述</span></h1>
+
+<p class="en">The majority of the Chez Scheme compiler and libraries are implemented in Scheme and can be found in the "s" (for Scheme) subdirectory. The run-time kernel (including the garbage collector, support for interacting with the operating system, and some of the more complicated math library support) are implemented in C and can be found in the "c" directory.</p>
+<p class="zh">Chez Scheme 的编译器和库大部分用 Scheme 实现，位于 <code>s</code>（代表 Scheme）子目录。运行时内核（包括垃圾回收器、与操作系统交互的支持，以及部分较复杂的数学库支持）用 C 实现，位于 <code>c</code> 目录。</p>
+
+<p class="en">Some key files in "s":</p>
+<p class="zh"><code>s</code> 中的一些关键文件：</p>
+<ul>
+  <li>
+    <p class="en">"cmacros.ss": object layouts and other global constants, including constants that are needed by both the compiler and the kernel</p>
+    <p class="zh"><code>cmacros.ss</code>：对象布局和其他全局常量，包括编译器和内核都需要的常量</p>
+  </li>
+  <li>
+    <p class="en">"syntax.ss": the macro expander</p>
+    <p class="zh"><code>syntax.ss</code>：宏展开器</p>
+  </li>
+  <li>
+    <p class="en">"cpnanopass.ss" and "cpprim.ss": the main compiler, where "cpprim.ss" is the part that inlines primitives</p>
+    <p class="zh"><code>cpnanopass.ss</code> 和 <code>cpprim.ss</code>：主编译器，其中 <code>cpprim.ss</code> 是负责内联原语的部分</p>
+  </li>
+  <li>
+    <p class="en">"cp0.ss", "cptypes.ss", "cpletrec.ss", etc.: source-to-source passes that apply before the main compiler</p>
+    <p class="zh"><code>cp0.ss</code>、<code>cptypes.ss</code>、<code>cpletrec.ss</code> 等：在主编译器之前运行的源到源（source-to-source）pass</p>
+  </li>
+  <li>
+    <p class="en">"x86_64.ss", "arm64.ss", etc.: backends that are used by "cpnanopass.ss" and "cpprim.ss"</p>
+    <p class="zh"><code>x86_64.ss</code>、<code>arm64.ss</code> 等：供 <code>cpnanopass.ss</code> 和 <code>cpprim.ss</code> 使用的后端</p>
+  </li>
+  <li>
+    <p class="en">"ppc32osx.def", "tppc32osx.def", etc., with common combinations produced from the "unix.def" and "tunix.def" templates: provides platform-specific constants that feed into "cmacros.ss" and selects the backend used by "cpnanopass.ss" and "cpprim.ss"</p>
+    <p class="zh"><code>ppc32osx.def</code>、<code>tppc32osx.def</code> 等（常见的组合由 <code>unix.def</code> 和 <code>tunix.def</code> 模板生成）：提供平台相关的常量，输入给 <code>cmacros.ss</code>，并选定 <code>cpnanopass.ss</code> 和 <code>cpprim.ss</code> 所用的后端</p>
+  </li>
+</ul>
+
+<p class="en">Chez Scheme is a bootstrapped compiler, meaning you need a Chez Scheme compiler to build a Chez Scheme compiler. The compiler and makefiles support cross-compilation, so you can work from an already supported host to cross-compile the boot files and produce the header files for a new platform. In particular, the <code>pb</code> (portable bytecode) machine type can run on any supported hardware and operating system, so having <code>pb</code> boot files is one way to get started in a new environment.</p>
+<p class="zh">Chez Scheme 是一个自举（bootstrapped）编译器，也就是说，构建 Chez Scheme 编译器需要一个 Chez Scheme 编译器。编译器和 makefile 支持交叉编译，因此可以在一个已经支持的宿主平台上，为新平台交叉编译出启动文件（boot file）并生成头文件。特别地，<code>pb</code>（portable bytecode，可移植字节码）机器类型可以在任何受支持的硬件和操作系统上运行，所以手里有 <code>pb</code> 启动文件，就是在新环境中起步的一种办法。</p>
+
+<!-- ============================================================ -->
+<h2 id="compiled-files"><span class="h-en">Compiled Files and Boot Files</span><span class="h-zh">编译文件与启动文件</span></h2>
+
+<p class="en">A Scheme file conventionally uses the suffix ".ss" and it's compiled form uses the suffix ".so". The format of a compiled file is closely related to the fasl format that is exposed by <code>fasl-write</code> and <code>fasl-read</code>, but you can't compile Scheme code to some value that is written with <code>fasl-write</code>. Instead, <code>compile-file</code> and related functions directly generate compiled code in a fasled form that includes needed linking information (described more below in "Linking").</p>
+<p class="zh">Scheme 源文件按惯例使用 <code>.ss</code> 后缀，编译后的形式使用 <code>.so</code> 后缀。编译文件的格式与 <code>fasl-write</code> 和 <code>fasl-read</code> 所暴露的 fasl 格式密切相关，但你没法把 Scheme 代码编译成某个值、再用 <code>fasl-write</code> 写出来。实际做法是，<code>compile-file</code> 及相关函数直接生成 fasl 形式的编译代码，其中包含所需的链接信息（详见下文<a href="#linking">“链接”</a>一节）。</p>
+
+<p class="en">A boot file, usually with the suffix ".boot", has the same format as a compiled file, but with an extra header that identifies it as a boot file and takes care of some singleton objects, such as <code>#!base-rtd</code> and the stub to invoke compiled code.</p>
+<p class="zh">启动文件通常使用 <code>.boot</code> 后缀，格式与编译文件相同，只是多了一个文件头：它标明这是一个启动文件，并负责处理一些单例对象，比如 <code>#!base-rtd</code> 和用于调用编译代码的桩（stub）。</p>
+
+<p class="en">The vfasl format is used for the same purposes as the fasl format, but mostly for boot files. It is always platform-specific and its content is very close to the form that the content will take when loaded into memory. It can load especially quickly with streamlined linking and interning of symbols and record types, especially in uncompressed form. The build scripts do not convert boot files to vfasl format.</p>
+<p class="zh">vfasl 格式的用途与 fasl 格式相同，但主要用于启动文件。它总是平台相关的，其内容非常接近加载进内存后的形态。借助精简的链接过程以及符号和记录类型的驻留（interning），它加载得特别快，未压缩时尤其如此。构建脚本不会把启动文件转换成 vfasl 格式。</p>
+
+<!-- ============================================================ -->
+<h2 id="build-system"><span class="h-en">Build System</span><span class="h-zh">构建系统</span></h2>
+
+<p class="en">Chez Scheme assigns a <code>machine-type</code> name to each platform it runs on. The <code>machine-type</code> name carries three pieces of information:</p>
+<p class="zh">Chez Scheme 为它运行的每个平台分配一个 <code>machine-type</code> 名称。这个名称包含三部分信息：</p>
+<ul>
+  <li>
+    <p class="en"><i>whether the system threaded</i>: <code>t</code> indicates that it is, and an absence indicates that it's not threaded;</p>
+    <p class="zh"><i>系统是否支持线程</i>：<code>t</code> 表示支持，没有 <code>t</code> 表示不支持；</p>
+  </li>
+  <li>
+    <p class="en"><i>the hardware platform</i>: <code>i3</code> for x86, <code>a6</code> for x86_64, <code>arm32</code> for AArch32, <code>arm64</code> for AArch64, and <code>ppc32</code> for 32-bit PowerPC; and</p>
+    <p class="zh"><i>硬件平台</i>：<code>i3</code> 表示 x86，<code>a6</code> 表示 x86_64，<code>arm32</code> 表示 AArch32，<code>arm64</code> 表示 AArch64，<code>ppc32</code> 表示 32 位 PowerPC；以及</p>
+  </li>
+  <li>
+    <p class="en"><i>the operating system</i>: <code>le</code> for Linux, <code>nt</code> for Windows, <code>osx</code> for Mac OS, etc.</p>
+    <p class="zh"><i>操作系统</i>：<code>le</code> 表示 Linux，<code>nt</code> 表示 Windows，<code>osx</code> 表示 Mac OS，等等。</p>
+  </li>
+</ul>
+<p class="tn">译注：例如 <code>ta6le</code> 是支持线程的 x86_64 Linux，<code>tarm64osx</code> 是支持线程的 AArch64 macOS。RISC-V 64 位对应 <code>rv64</code>，如 <code>trv64le</code>。</p>
+
+<p class="en">When you run "configure", it looks for boot and header files as the directory "boot/<i>machine-type</i>". (If it doesn't find them, then configuration cannot continue.) For information on <code>pb</code> machine types, see "Portable Bytecode" below.</p>
+<p class="zh">运行 <code>configure</code> 时，它会在 <code>boot/<i>machine-type</i></code> 目录中查找启动文件和头文件（如果找不到，配置就无法继续）。关于 <code>pb</code> 机器类型，参见下文<a href="#pb">“可移植字节码”</a>一节。</p>
+
+<p class="en">The supported machine types are listed in "cmacros.ss" and reflected by a "boot/<i>machine-type</i>" directory for boot and headers files and a combination of "s/<i>kind</i>.def" files to describe the platform. Files for Unix machine types can be generated from "s/unix.def" or "s/tunix.def" with variables configured by the "configure" script.</p>
+<p class="zh">受支持的机器类型列在 <code>cmacros.ss</code> 中，每种机器类型对应一个存放启动文件和头文件的 <code>boot/<i>machine-type</i></code> 目录，以及一组描述该平台的 <code>s/<i>kind</i>.def</code> 文件。Unix 机器类型的这些文件可以由 <code>s/unix.def</code> 或 <code>s/tunix.def</code> 生成，其中的变量由 <code>configure</code> 脚本配置。</p>
+
+<p class="en">When you run "configure" it creates a new directory in the current directory to hold the build. The directory where you run "configure" is the "build directory", while the directory named "<i>machine-type</i>" created by "configure" is the "workarea directory".</p>
+<p class="zh">运行 <code>configure</code> 时，它会在当前目录下创建一个新目录来存放构建结果。运行 <code>configure</code> 的那个目录称为“构建目录”（build directory），而 <code>configure</code> 创建的、名为 <code><i>machine-type</i></code> 的目录称为“工作区目录”（workarea directory）。</p>
+
+<p class="en">Although "configure" generates "Makefile" in the build directory, that makefile just ensures that a local copy of <code>zuo</code> is built, and then it runs <code>zuo</code>. The "configure" script creates "main.zuo" alongside "Makefile", and that's what <code>zuo</code> uses by default. You can run <code>zuo</code> directly instead of <code>make</code>, especially if you have <code>zuo</code> installed already. When you run "configure", it stores configuration choices in a "Mf-config" file in the workarea directory, and it creates a "main.zuo" that reads "Mf-config" for the build configuration. So, anything you can do with <code>make</code> or <code>zuo</code> in the place where "configure" is run, you can also do with <code>zuo</code> in the workarea directory. When you run "configure" with different arguments to create different workareas, the top-level "Makefile" is replaced to point to a different workarea each time, but existing workareas remain set up for running <code>zuo</code>. The "main.zuo" in a workarea directory is anchored to that directory, so the current directory doesn't have to be the workarea directory to build there; so, for example, <code>zuo ta6le</code> would build in the "ta6le" workarea (since <code>zuo</code> accepts a directory argument to run "main.zuo" there) independent of where "Makefile" currently points.</p>
+<p class="zh">虽然 <code>configure</code> 会在构建目录中生成 <code>Makefile</code>，但这个 makefile 只负责确保本地构建出一份 <code>zuo</code>，然后运行 <code>zuo</code>。<code>configure</code> 脚本会在 <code>Makefile</code> 旁边创建 <code>main.zuo</code>，<code>zuo</code> 默认使用的就是它。你可以直接运行 <code>zuo</code> 而不是 <code>make</code>，如果已经装了 <code>zuo</code> 就更方便。运行 <code>configure</code> 时，它会把配置选项保存到工作区目录下的 <code>Mf-config</code> 文件中，并创建一个读取 <code>Mf-config</code> 作为构建配置的 <code>main.zuo</code>。所以，凡是能在运行 <code>configure</code> 的地方用 <code>make</code> 或 <code>zuo</code> 做的事，也都能在工作区目录里用 <code>zuo</code> 做。用不同参数运行 <code>configure</code> 来创建不同的工作区时，顶层 <code>Makefile</code> 每次都会被替换为指向新的工作区，但已有的工作区仍然可以运行 <code>zuo</code>。工作区目录里的 <code>main.zuo</code> 锚定在该目录上，所以不必把当前目录切换到工作区目录也能在那里构建；例如 <code>zuo ta6le</code> 会在 <code>ta6le</code> 工作区中构建（因为 <code>zuo</code> 接受一个目录参数，并运行该目录下的 <code>main.zuo</code>），与 <code>Makefile</code> 当前指向哪里无关。</p>
+
+<p class="en">Bootstrap from scratch by using <code>make re.boot</code>, which should work even with a relatively old version of Chez Scheme. Output is written directly to a "boot" subdirectory.</p>
+<p class="zh">用 <code>make re.boot</code> 从零开始自举，即使手头是相对较旧的 Chez Scheme 版本，这一步也应该能成功。输出会直接写到 <code>boot</code> 子目录。</p>
+
+<p class="en">If you have a working Chez Scheme build for the current sources and you want to cross-compile to generate <i>machine-type</i> boot and header files, the fastest approach is <code>zuo . bootquick</code> <i>machine-type</i>. The output is written to the "boot/<i>machine-type</i>" directory.</p>
+<p class="zh">如果你已经有一个与当前源码对应、能正常工作的 Chez Scheme 构建，想要交叉编译生成 <i>machine-type</i> 的启动文件和头文件，最快的方法是 <code>zuo . bootquick <i>machine-type</i></code>。输出写到 <code>boot/<i>machine-type</i></code> 目录。</p>
+
+<!-- ============================================================ -->
+<h2 id="porting"><span class="h-en">Porting to a New Platform</span><span class="h-zh">移植到新平台</span></h2>
+
+<p class="en">Porting to a new system requires both getting the C runtime compiled on the new platform and updating the Scheme compiler to generate machine code for the platform. There are several places where the C kernel and code generated by the compiler need to work in harmony in order to get the system to run. For instance, the C kernel needs to know the type tags, sizes, and field offsets into Scheme objects, so that the garbage collector in the C kernel can do its job. This is handled by having the Scheme compiler generate a couple of C headers: "scheme.h" and "equates.h", that the contain the information about the Scheme compiler the C kernel needs to do its job.</p>
+<p class="zh">移植到新系统，既要让 C 运行时能在新平台上编译，也要修改 Scheme 编译器，让它为该平台生成机器码。要让系统运转起来，C 内核和编译器生成的代码需要在好几处协调一致。例如，C 内核需要知道 Scheme 对象的类型标签、大小和字段偏移，C 内核中的垃圾回收器才能完成工作。解决办法是让 Scheme 编译器生成两个 C 头文件：<code>scheme.h</code> 和 <code>equates.h</code>，其中包含 C 内核工作所需的、关于 Scheme 编译器的信息。</p>
+
+<p class="en">You can port to a new operating system by imitating the files and configuration of a similar supported operating system, but building a new backend for a new processor requires much more understanding of the compiler and runtime system.</p>
+<p class="zh">移植到新操作系统，可以模仿某个相似的、已支持的操作系统的文件和配置；但为新处理器构建新后端，则需要对编译器和运行时系统有深入得多的理解。</p>
+
+<p class="en">Most of the work of porting to a new architecture is producing a new "<i>ISA</i>.ss" compiler backend, and there will be a "<i>arch</i>.def" file to go with it. For all ports, including a new operating system on an already-supported architecture, you'll need to update "configure", "cmacros.ss", and possibly "version.h". If the generic "unix.def" and/or "tunix.def" templates do not work for the OS--architecture combination, you'll need to create a new "<i>machine-type</i>.def" file or update the way that "s/machine.zuo" synthesizes a ".def" file from templates.</p>
+<p class="zh">移植到新架构的大部分工作是编写一个新的编译器后端 <code><i>ISA</i>.ss</code>，并配上一个 <code><i>arch</i>.def</code> 文件。对于所有移植（包括在已支持的架构上移植新操作系统），都需要更新 <code>configure</code>、<code>cmacros.ss</code>，可能还有 <code>version.h</code>。如果通用的 <code>unix.def</code> 和/或 <code>tunix.def</code> 模板不适用于该“操作系统—架构”组合，就需要新建一个 <code><i>machine-type</i>.def</code> 文件，或者修改 <code>s/machine.zuo</code> 从模板合成 <code>.def</code> 文件的方式。</p>
+
+<p class="en">Once you have all of the pieces working together, you cross-compile boot files, then copy them over to the the new machine to start compiling there.</p>
+<p class="zh">等所有部分都能协同工作后，先交叉编译出启动文件，再把它们复制到新机器上，在那里开始编译。</p>
+
+<!-- ============================================================ -->
+<h2 id="adding"><span class="h-en">Adding Functionality</span><span class="h-zh">添加新功能</span></h2>
+
+<p class="en">If new functionality can be implemented in terms of existing functionality, then you don't have to understand too much about the compiler internals. Just write Scheme code, and put it in a reasonable existing "s/<i>...</i>.ss" file.</p>
+<p class="zh">如果新功能可以用已有功能实现，那么你不必深入了解编译器内部。直接写 Scheme 代码，放进某个合适的现有 <code>s/<i>...</i>.ss</code> 文件即可。</p>
+
+<p class="en">The main catch is that all bindings have to be declared in "primdata.ss". The declarations are organized by exporting library and functions versus non-functions. Unless you're also changing a standard, your addition will go in one of the sets that is declared with <code>[libraries]</code>, meaning that the binding is in the <code>chezscheme</code> library.</p>
+<p class="zh">主要的麻烦在于，所有绑定都必须在 <code>primdata.ss</code> 中声明。这些声明按导出它们的库、以及是函数还是非函数来组织。除非你同时在修改某个标准，否则你新增的内容会放进某个用 <code>[libraries]</code> 声明的集合里，表示该绑定属于 <code>chezscheme</code> 库。</p>
+
+<p class="en">When a helper function needs to be in a different source file than the place where it's used, so it can't just be locally defined, prefix the helper function name with <code>$</code> and register it in the <code>[flags system proc]</code> group in "primdata.ss".</p>
+<p class="zh">如果某个辅助函数需要放在与使用处不同的源文件中，因而不能只在局部定义，那么给辅助函数名加上 <code>$</code> 前缀，并在 <code>primdata.ss</code> 的 <code>[flags system proc]</code> 组中登记它。</p>
+
+<p class="en">There's usually not much of a bootstrapping problem with new bindings, since you can add declarations in "primdata.ss" and implement them any time afterward. If you get into a bad state, however, you can always bootstrap from a relatively old Chez Scheme using <code>make re.boot</code>. In the rare case that your new functionality is needed to compile Chez Scheme itself, you'll have to implement a copy of the functionality (or enough of it) in "s/reboot.ss".</p>
+<p class="zh">新增绑定通常不会带来太多自举问题，因为你可以先在 <code>primdata.ss</code> 中添加声明，之后任何时候再去实现。不过，如果陷入了糟糕的状态，总可以用 <code>make re.boot</code> 从相对较旧的 Chez Scheme 重新自举。在少数情况下，如果编译 Chez Scheme 本身就要用到你的新功能，那么你需要在 <code>s/reboot.ss</code> 中实现该功能的一份副本（或者实现够用的部分）。</p>
+
+<p class="en">Take care to implement a new functionality as safe, which means checking arguments fully. Keep in mind that your implementation itself will be compiled as unsafe. While testing and debugging your additions, however, you'll probably want to use <code>zuo . o=0</code> in the "<i>machine-type</i>/s" workarea space, which compiles in safe mode.</p>
+<p class="zh">注意把新功能实现成安全的，也就是要完整地检查参数。要记住，你的实现本身会以不安全模式编译。不过，在测试和调试新增代码时，你可能会想在 <code><i>machine-type</i>/s</code> 工作区中使用 <code>zuo . o=0</code>，它以安全模式编译。</p>
+
+<!-- ============================================================ -->
+<h2 id="tests"><span class="h-en">Writing and Running Tests</span><span class="h-zh">编写与运行测试</span></h2>
+
+<p class="en">A group of tests is written in a ".ms" file in the "mats" directory. Within a <code>mat</code> form after the name for the group of tests, each test is written as a expression that produces <code>#t</code> for success. Use the <code>error?</code> form to wrap an expression that is supposed to raise an exception in safe mode, but note that the test doesn't describe the exception specifically, since the expected error message likely depends on the configuration (e.g. safe versus unsafe); more on that below.</p>
+<p class="zh">一组测试写在 <code>mats</code> 目录下的一个 <code>.ms</code> 文件中。在 <code>mat</code> 形式里、测试组名称之后，每个测试写成一个表达式，返回 <code>#t</code> 表示成功。对于在安全模式下应当抛出异常的表达式，用 <code>error?</code> 形式把它包起来；但要注意，测试本身并不具体描述是什么异常，因为预期的错误消息很可能取决于配置（比如安全与不安全模式），下文会进一步说明。</p>
+
+<h3 id="tests-one"><span class="h-en">Running One Set of Tests (no expected-error checking)</span><span class="h-zh">运行一组测试（不检查预期错误）</span></h3>
+
+<p class="en">Run tests in a ".ms" file by going to your build's "<i>machine-type</i>/mats" directory, then <code>zuo .</code> with a ".mo" target. For example, use <code>zuo . 7.mo</code> to build and run <code>7.ms</code>. Unless there are failures, delete <code>7.mo</code> to run <code>7.ms</code> again. Argument variables like <code>o</code> control the way tests are run; for example, use <code>zuo . 7.mo o=3</code> to test in unsafe mode. See the source file "mats/main.zuo" for information about the configuration options.</p>
+<p class="zh">要运行某个 <code>.ms</code> 文件中的测试，进入构建中的 <code><i>machine-type</i>/mats</code> 目录，然后以 <code>.mo</code> 为目标运行 <code>zuo .</code>。例如，用 <code>zuo . 7.mo</code> 构建并运行 <code>7.ms</code>。如果没有失败，要再次运行 <code>7.ms</code> 就得先删掉 <code>7.mo</code>。像 <code>o</code> 这样的参数变量控制测试的运行方式；例如用 <code>zuo . 7.mo o=3</code> 在不安全模式下测试。配置选项的说明见源文件 <code>mats/main.zuo</code>。</p>
+
+<p class="en">A test failure is recorded in a ".mo" file as a line that contains <code>Bug</code>, <code>Error</code>, or <code>invalid memory</code>. That's why the target for making a ".mo" file ends by grepping the file. Tests for exceptions produce the output <code>Expected error</code>, but there's not currently a way to check that the exception tests of an individual ".ms" file produce the expected error message.</p>
+<p class="zh">测试失败会在 <code>.mo</code> 文件中记录为一行包含 <code>Bug</code>、<code>Error</code> 或 <code>invalid memory</code> 的文本。这就是为什么生成 <code>.mo</code> 文件的目标最后要对该文件做一次 grep。异常测试会输出 <code>Expected error</code>，但目前还没有办法检查单个 <code>.ms</code> 文件中的异常测试是否产生了预期的错误消息。</p>
+
+<p class="en">You can make all ".mo" files with just <code>zuo</code> or <code>zuo . each</code> within your build's "<i>machine-type</i>/mats". You can provide configuration arguments, too, such as <code>zuo . o=3</code> to make all ".mo" files in unsafe mode. A ".mo" file is rebuilt if configuration arguments are different from the previous run.</p>
+<p class="zh">在构建中的 <code><i>machine-type</i>/mats</code> 目录下，只运行 <code>zuo</code> 或 <code>zuo . each</code> 就能生成所有 <code>.mo</code> 文件。也可以加上配置参数，例如 <code>zuo . o=3</code> 以不安全模式生成所有 <code>.mo</code> 文件。如果配置参数与上一次运行不同，<code>.mo</code> 文件会重新生成。</p>
+
+<h3 id="tests-config"><span class="h-en">Running Tests in One Configuration (with expected-error checking)</span><span class="h-zh">在一种配置下运行测试（检查预期错误）</span></h3>
+
+<p class="en">Use <code>zuo . all</code> to output ".mo" files to a subdirectory that is partially configuration-specific, such as "compile-0-f-f-f" for <code>compile</code> (as opposed to <code>interpret</code>) in safe mode (<code>0</code> instead of <code>3</code>), without <code>suppress-primitive-inlining</code> enabled (first <code>f</code>), without cp0 enabled (second <code>f</code>), and without <code>compile-interpret-simple</code> enabled (last <code>f</code>).</p>
+<p class="zh">用 <code>zuo . all</code> 把 <code>.mo</code> 文件输出到一个部分按配置命名的子目录，例如 <code>compile-0-f-f-f</code>，它表示：使用 <code>compile</code>（而非 <code>interpret</code>）、安全模式（<code>0</code> 而非 <code>3</code>）、未启用 <code>suppress-primitive-inlining</code>（第一个 <code>f</code>）、未启用 cp0（第二个 <code>f</code>）、未启用 <code>compile-interpret-simple</code>（最后一个 <code>f</code>）。</p>
+
+<p class="en">The combination of all ".mo" error messages (from both expected exceptions and test failures) is then compared against a list of expected errors messages for a configuration using <code>diff</code>. The <code>diff</code> result is written to "report-<i>config</i>", where <i>config</i> is the name of the configuration. So, an empty "report-<i>config</i>" means success.</p>
+<p class="zh">然后，把所有 <code>.mo</code> 中的错误消息（包括预期的异常和测试失败）合在一起，用 <code>diff</code> 与该配置的预期错误消息列表做比较。<code>diff</code> 结果写入 <code>report-<i>config</i></code>，其中 <i>config</i> 是配置名称。所以，<code>report-<i>config</i></code> 为空就表示成功。</p>
+
+<p class="en">The set of expected error messages for a given configuration is generated by starting with either "mats/root-experr-compile-0-f-f-f" or "mats/root-experr-compile-3-f-f-f" (depending on whether the configuration is in unsafe or safe mode) and then applying some number of patches from "mats/patch-<i>config</i>". That's why the <i>config</i> in "report-<i>config</i>" doesn't identify everything about the configuration; it only identifies the combinations that can have different error output.</p>
+<p class="zh">某个配置的预期错误消息集合是这样生成的：视该配置是安全模式还是不安全模式，选取 <code>mats/root-experr-compile-0-f-f-f</code> 或 <code>mats/root-experr-compile-3-f-f-f</code> 作为起点，再应用若干个来自 <code>mats/patch-<i>config</i></code> 的补丁。这就是为什么 <code>report-<i>config</i></code> 中的 <i>config</i> 并不能完整标识一个配置：它只区分那些可能产生不同错误输出的组合。</p>
+
+<p class="en">If you add a new test that's expected to have error output (usually to check that an exception is correctly raised), then "mats/root-experr-<i>config</i>" and/or "mats/patch-<i>config</i>" files need to change. Modifying those files by hand is not practical. Instead, the strategy is to make sure that the output diff in "record-<i>config</i>" is correct, and then use <code>zuo . experr</code> to generate new expected-error root and patch files.</p>
+<p class="zh">如果你新增了一个预期会有错误输出的测试（通常是为了检查某个异常被正确抛出），那么 <code>mats/root-experr-<i>config</i></code> 和/或 <code>mats/patch-<i>config</i></code> 文件需要相应修改。手工修改这些文件并不现实。正确的做法是：确认 <code>record-<i>config</i></code> 中输出的 diff 是正确的，然后用 <code>zuo . experr</code> 生成新的预期错误根文件和补丁文件。</p>
+<p class="tn">译注：这里的 <code>record-<i>config</i></code> 应为上文的 <code>report-<i>config</i></code>。</p>
+
+<p class="en">The <code>experr</code> target can only generated expected-error files based on tests configurations that you've run. Often, it's enough to just run <code>zuo . all</code> before <code>zuo . experr</code>, since expected errors tend to happen only in safe mode, and they tend not to change among other configuration options. To make sure that all combinations are covered, see the next section on running more tests.</p>
+<p class="zh"><code>experr</code> 目标只能根据你已经运行过的测试配置生成预期错误文件。通常，在 <code>zuo . experr</code> 之前先运行 <code>zuo . all</code> 就够了，因为预期错误往往只在安全模式下出现，而且在其他配置选项之间通常不会变化。要确保覆盖所有组合，参见下一节关于运行更多测试的说明。</p>
+
+<h3 id="tests-all"><span class="h-en">Running Tests for All Configurations</span><span class="h-zh">在所有配置下运行测试</span></h3>
+
+<p class="en">The "mats/main.zuo" script has several sets of configurations available for convenient testing, in order of increasing length:</p>
+<p class="zh"><code>mats/main.zuo</code> 脚本提供了几组配置，方便测试，按耗时从短到长排列：</p>
+<ul>
+  <li><code>zuo . test-one</code></li>
+  <li><code>zuo . test-some-fast</code></li>
+  <li><code>zuo . test-some</code></li>
+  <li><code>zuo . test</code></li>
+  <li><code>zuo . test-more</code></li>
+  <li><code>zuo . test-experr</code></li>
+</ul>
+
+<p class="en">As its name suggests, the <code>test</code> group is a good default set of configurations. The <code>test-some</code> target is mostly a subset of <code>test</code>, and <code>test-some-fast</code> further omits interpreter mode. The <code>test-more</code> target includes combinations with slower and more aggressive checking. The <code>test-experr</code> set includes one configuration for every combination of options that might have different expected errors.</p>
+<p class="zh">顾名思义，<code>test</code> 组是一套不错的默认配置。<code>test-some</code> 目标大体上是 <code>test</code> 的子集，<code>test-some-fast</code> 又进一步去掉了解释器模式。<code>test-more</code> 目标包含了更慢、检查更激进的组合。<code>test-experr</code> 集合为每一种可能产生不同预期错误的选项组合各包含一个配置。</p>
+
+<p class="en">To run <i>N</i> configurations in parallel, supply <code>-j</code> <i>N</i> to <code>zuo</code>, as in <code>zuo . -j 6 test</code>, or set the <code>ZUO_JOBS</code> environment variable. You can also use the <code>test-some</code>, <code>test</code>, and <code>test-more</code> targets directly in your build directory, since that's a shortcut for running them in the "<i>machine-type</i>/mats" directory.</p>
+<p class="zh">要并行运行 <i>N</i> 个配置，给 <code>zuo</code> 传 <code>-j <i>N</i></code>，例如 <code>zuo . -j 6 test</code>，或者设置 <code>ZUO_JOBS</code> 环境变量。也可以直接在构建目录中使用 <code>test-some</code>、<code>test</code> 和 <code>test-more</code> 目标，因为那只是在 <code><i>machine-type</i>/mats</code> 目录中运行它们的快捷方式。</p>
+
+<p class="en">To support parallel tests, targets like <code>test</code> write output in a collection of "output-<i>config</i>-<i>name</i>" directories within "<i>machine-type</i>/mats", so you can look for "report-<i>config</i>" files in those subdirectories. As its last step, a target like <code>test</code> prints a summary of reports. As long as that output shows only configurations (i.e., no errors), then all tests passed for all configurations.</p>
+<p class="zh">为了支持并行测试，<code>test</code> 之类的目标会把输出写到 <code><i>machine-type</i>/mats</code> 下的一组 <code>output-<i>config</i>-<i>name</i></code> 目录中，可以到这些子目录里查找 <code>report-<i>config</i></code> 文件。<code>test</code> 之类的目标在最后一步会打印一份报告摘要。只要摘要中只列出了配置名称（即没有错误），就说明所有配置下的所有测试都通过了。</p>
+
+<p class="en">If the summary shows only errors that reflect out-of-date expectations from exception messages, use <code>zuo . experr</code> to update "root-experr-..." and "patch-..." files. The updates files are written to the source directory, so use your revision control system to make sure the changes look right. If the only change to a patch file is to the line-number hints, then it's probably not worth keeping the update (as long as the line numbers are not too far off).</p>
+<p class="zh">如果摘要中显示的错误都只是因为异常消息的预期已经过时，就用 <code>zuo . experr</code> 更新 <code>root-experr-...</code> 和 <code>patch-...</code> 文件。更新后的文件会写到源码目录，所以要借助版本控制系统确认改动是否正确。如果某个补丁文件唯一的变化是行号提示，那么这次更新大概不值得保留（只要行号偏差不太大）。</p>
+
+<!-- ============================================================ -->
+<h2 id="objects"><span class="h-en">Scheme Objects</span><span class="h-zh">Scheme 对象</span></h2>
+
+<p class="en">A Scheme object is represented at run time by a pointer. The low bits of the pointer indicate the general type of the object, such as "pair" or "closure". The memory referenced by the pointer may have an additional tag word to further refine the pointer-tag type.</p>
+<p class="zh">Scheme 对象在运行时用一个指针表示。指针的低位表示对象的大致类型，例如“pair”或“closure”。指针所指向的内存中还可能有一个额外的标签字（tag word），用来进一步细化指针标签所表示的类型。</p>
+
+<p class="en">See also:</p>
+<p class="zh">参见：</p>
+<blockquote>
+  <p><i>Don't Stop the BiBOP: Flexible and Efficient Storage Management for Dynamically Typed Languages</i> by R. Kent Dybvig, David Eby, and Carl Bruggeman, Indiana University TR #400, 1994. <a href="http://www.cs.indiana.edu/ftp/techreports/TR400.pdf">PDF</a></p>
+  <p class="zh-ref">《别停下 BiBOP：面向动态类型语言的灵活高效存储管理》，印第安纳大学技术报告 #400，1994。</p>
+</blockquote>
+
+<p class="en">For example, if "cmacros.ss" says</p>
+<p class="zh">例如，如果 <code>cmacros.ss</code> 中写着</p>
+<pre><code>  (define-constant type-pair         #b001)</code></pre>
+
+<p class="en">then that means an address with only the lowest bit set among the low three bits refers to a pair. To get the address where the pair content is stored, round <i>up</i> to the nearest multiple 8 bytes. So, on a 64-bit machine, add 7 to get to the <code>car</code> and add 15 to get to the <code>cdr</code>. Since allocation on a 64-byte machine is 16-byte aligned, the hexadecimal form of every pair pointer will end in "9".</p>
+<p class="zh">那就表示：低三位中只有最低位为 1 的地址指向一个 pair。要得到存放 pair 内容的地址，就<i>向上</i>取整到最近的 8 字节倍数。所以在 64 位机器上，加 7 得到 <code>car</code>，加 15 得到 <code>cdr</code>。由于 64 位机器上的分配是 16 字节对齐的，每个 pair 指针的十六进制形式都以“9”结尾。</p>
+<p class="tn">译注：原文 “64-byte machine” 应为 64-bit。换个角度理解：带标签的指针 = 对象起始地址 − 8 + 类型标签。起始地址是 16 的倍数（末位为 0），pair 的标签是 1，所以指针末位是 0 − 8 + 1 → 9。</p>
+
+<p class="en">The <code>type-typed-object</code> type,</p>
+<p class="zh"><code>type-typed-object</code> 类型</p>
+<pre><code> (define-constant type-typed-object #b111)</code></pre>
+
+<p class="en">refers to an object whose first word indicates its type. In the case of a Scheme record, that first word will be a record-type descriptor --- that is, a pointer to a record type, which is itself represented as a record. The based record type, <code>#!base-rtd</code> has itself as its record type. Since the type bits are all ones, on a 64-bit machine, every object tagged with an additional type word will end in "F" in hexadecimal, and adding 1 to the pointer produces the address containing the record content (which starts with the record type, so add 9 instead to get to the first field in the record).</p>
+<p class="zh">指的是第一个字表示其类型的对象。对 Scheme 记录（record）而言，这第一个字就是记录类型描述符（record-type descriptor）——也就是指向某个记录类型的指针，而记录类型本身也用记录表示。基础记录类型 <code>#!base-rtd</code> 的记录类型就是它自己。由于类型位全为 1，在 64 位机器上，每个带额外类型字的对象指针，其十六进制形式都以“F”结尾；指针加 1 就得到存放记录内容的地址（内容从记录类型开始，所以要访问记录的第一个字段，就改为加 9）。</p>
+
+<p class="en">As another example, a vector is represented as <code>type-typed-object</code> pointer where the first word is a fixnum. That is, a fixnum used as a type word indicates a vector. The fixnum value is the vector's length in words/objects, but shifted up by 1 bit, and then the low bit is set to 1 for an immutable vector.</p>
+<p class="zh">再举一个例子：向量用 <code>type-typed-object</code> 指针表示，其第一个字是一个 fixnum。也就是说，用作类型字的 fixnum 就表示这是一个向量。该 fixnum 的值是向量以字（对象个数）为单位的长度，但左移了 1 位；对于不可变向量，再把最低位置为 1。</p>
+
+<p class="en">Most kinds of Scheme values are represented as records, so the layout is defined by <code>define-record-type</code> and similar. For the primitive object types that are not records (and even a few that are), the layouts are defined in "cmacros.ss". For example, an <code>exactnum</code> (i.e., a complex number with exact real and imaginary components) is defined as</p>
+<p class="zh">大多数种类的 Scheme 值都用记录表示，因此布局由 <code>define-record-type</code> 之类的形式定义。对于不是记录的原始对象类型（甚至还有少数是记录的），布局在 <code>cmacros.ss</code> 中定义。例如，<code>exactnum</code>（即实部和虚部都是精确数的复数）定义为</p>
+<pre><code> (define-primitive-structure-disps exactnum type-typed-object
+   ([iptr type]
+    [ptr real]
+    [ptr imag]))</code></pre>
+
+<p class="en">The <code>type-typed-object</code> in the first line indicates that an <code>exactnum</code> is represented by a pointer that is tagged with <code>type-typed-object</code>, and so we should expect the first field to be a type word. That's why the first field above is <code>type</code>, and it turns out that it will always contain the value <code>type-exactnum</code>. The <code>iptr</code> type for <code>type</code> means "a pointer-sized signed integer". The <code>ptr</code> type for <code>real</code> and <code>imag</code> means "pointer" or "Scheme object".</p>
+<p class="zh">第一行的 <code>type-typed-object</code> 表示 <code>exactnum</code> 用带 <code>type-typed-object</code> 标签的指针表示，因此第一个字段应当是类型字。这就是为什么上面第一个字段是 <code>type</code>，而它总是存放 <code>type-exactnum</code> 这个值。<code>type</code> 的类型 <code>iptr</code> 表示“指针大小的有符号整数”。<code>real</code> 和 <code>imag</code> 的类型 <code>ptr</code> 表示“指针”或“Scheme 对象”。</p>
+
+<p class="en">If you create a new type of object, then several pieces need to be updated: the garbage collector (in "mkgc.ss" and "gc.c"), the compiler to implement primitives that generate the kind of objects, the fasl writer (in "fasl.ss"), the fasl reader (in "fasl.c"), the fasl reader used by <code>strip-fasl-file</code> and <code>vfasl-convert-file</code> (in "strip.ss"), the vfasl writer (in "vfasl.ss"), and the inspector (in "inspect.ss").</p>
+<p class="zh">如果新建一种对象类型，需要更新好几处：垃圾回收器（<code>mkgc.ss</code> 和 <code>gc.c</code>）；编译器中生成这种对象的原语实现；fasl 写入器（<code>fasl.ss</code>）；fasl 读取器（<code>fasl.c</code>）；<code>strip-fasl-file</code> 和 <code>vfasl-convert-file</code> 使用的 fasl 读取器（<code>strip.ss</code>）；vfasl 写入器（<code>vfasl.ss</code>）；以及检查器（inspector，<code>inspect.ss</code>）。</p>
+
+<!-- ============================================================ -->
+<h2 id="calls"><span class="h-en">Functions and Calls</span><span class="h-zh">函数与调用</span></h2>
+
+<p class="en">Scheme code does not use the C stack, except to the degree that it interacts with C functions. Instead, the Scheme continuation is a separate, heap-allocated, linked list of stack segments. Locally, you can just view the continuation as a stack and assume that overflow and continuation operations are handled as needed at the boundaries.</p>
+<p class="zh">Scheme 代码不使用 C 栈，除非它要与 C 函数交互。Scheme 的续延（continuation）是一个独立的、分配在堆上的栈段（stack segment）链表。从局部来看，可以把续延就当作一个栈，并假定溢出和续延操作会在边界处按需处理。</p>
+
+<p class="en">See also:</p>
+<p class="zh">参见：</p>
+<blockquote>
+  <p><i>Representing Control in the Presence of First-Class Continuations</i> by Robert Hieb, R. Kent Dybvig, and Carl Bruggeman, Programming Language Design and Implementation, 1990. <a href="https://legacy.cs.indiana.edu/~dyb/pubs/stack.pdf">PDF</a></p>
+  <p class="zh-ref">《在一等续延存在时表示控制》，PLDI 1990。</p>
+</blockquote>
+<blockquote>
+  <p><i>Compiler and Runtime Support for Continuation Marks</i> by Matthew Flatt and R. Kent Dybvig, Programming Language Design and Implementation, 2020. <a href="https://www.cs.utah.edu/plt/publications/pldi20-fd.pdf">PDF</a></p>
+  <p class="zh-ref">《续延标记的编译器与运行时支持》，PLDI 2020。</p>
+</blockquote>
+
+<p class="en">To the degree that the runtime system needs global state, that state is in the thread context (so, it's thread-local), which we'll abbreviate as "TC". Some machine register is designated as the <code>%tc</code> register, and it's initialized on entry to Scheme code. For the definition of TC, see <code>(define-primitive-structure-disps tc ...)</code> in "cmacros.ss".</p>
+<p class="zh">运行时系统需要的全局状态都放在线程上下文（thread context）中（因此是线程局部的），下文简称“TC”。某个机器寄存器被指定为 <code>%tc</code> 寄存器，在进入 Scheme 代码时初始化。TC 的定义见 <code>cmacros.ss</code> 中的 <code>(define-primitive-structure-disps tc ...)</code>。</p>
+
+<p class="en">The first several fields of TC are virtual registers that may be assigned to machine registers, in which case the TC and registers are synced on entry and exit from Scheme code, including when calling kernel functionality from Scheme code. In particular, the SFP (Scheme frame pointer) virtual register must be assigned to a real register, because it's the Scheme stack pointer. The TC and SFP registers are the only two that absolutely must be registers, but AP (allocation pointer) and TRAP registers are also good candidates on architectures where plenty of registers are available.</p>
+<p class="zh">TC 的前几个字段是虚拟寄存器，它们可以分配到机器寄存器上；这种情况下，在进入和退出 Scheme 代码时（包括从 Scheme 代码调用内核功能时），TC 与寄存器之间会进行同步。特别地，SFP（Scheme frame pointer，Scheme 帧指针）虚拟寄存器必须分配到真实寄存器上，因为它就是 Scheme 的栈指针。TC 和 SFP 是仅有的两个绝对必须放在寄存器里的，不过在寄存器充裕的架构上，AP（allocation pointer，分配指针）和 TRAP 寄存器也是很好的候选。</p>
+
+<p class="en">The Scheme stack grows up in the heap, and SFP points to the beginning (i.e., the low address) of the current stack frame. The first word of a stack frame is the return address, so a frame looks like this:</p>
+<p class="zh">Scheme 栈在堆中向上（向高地址）增长，SFP 指向当前栈帧的起始处（即低地址）。栈帧的第一个字是返回地址，所以一个栈帧如下所示：</p>
+<pre><code>                ^
+                |          (higher addresses)
+              future
+              frames
+          |------------|
+          |   var N    |
+          |------------|
+          |     ...    | ....
+          |------------|
+          |   var 1    | SFP[1]
+          |------------|
+          |  ret addr  | SFP[0]
+ SFP -&gt;   |------------|
+             previous
+              frames
+                |          (lower addresses)
+                v</code></pre>
+
+<p class="en">On entry to a Scheme function, a check ensures that the difference between SFP and the end of the current stack segment is big enough to accommodate the (spilled) variables of the called function, plus enough slop to deal with some primitive operations.</p>
+<p class="zh">进入一个 Scheme 函数时，会做一次检查，确保 SFP 与当前栈段末尾之间的距离足够容纳被调函数的（溢出到栈上的）变量，外加足够的余量来应付某些原语操作。</p>
+
+<p class="en">A non-tail call moves SFP past all the live variables of the current function, installs the return address as a pointer within the current function, and then jumps to the called function. Function calls and returns do not use machine "call" and "return" instructions; everything is just a "jump". ("Call" and "return" instructions are used for C interactions.) It's the caller's responsibility to reset SFP back on return, since the caller knows how much it moved SFP before calling.</p>
+<p class="zh">非尾调用会把 SFP 移过当前函数的所有活跃变量，把返回地址设置为指向当前函数内部的一个指针，然后跳转到被调函数。函数调用和返回不使用机器的“call”和“return”指令，一切都只是“jump”（“call”和“return”指令用于与 C 交互）。返回后由调用者负责把 SFP 复原，因为调用者知道自己在调用前把 SFP 移动了多少。</p>
+
+<p class="en">The compiler can use a register for the return address instead of immediately installing it in SFP[0] on a call. That mode is triggered by giving one of the registers the name <code>%ret</code> (as described in "Machine Registers" below). Currently, however, the called Scheme function will immediately copy the register into SFP[0], and it will always return by jumping to SFP[0]. So, until the compiler improves to deal with leaf functions differently, using a return register can help only with hand-coded leaf functions that don't immediately move the return register into SFP[0].</p>
+<p class="zh">编译器可以在调用时用一个寄存器存放返回地址，而不是立即把它写入 SFP[0]。把某个寄存器命名为 <code>%ret</code> 就会启用这种模式（见下文<a href="#registers">“机器寄存器”</a>一节）。不过目前，被调的 Scheme 函数会立即把该寄存器复制到 SFP[0]，并且总是通过跳转到 SFP[0] 来返回。所以，在编译器改进到能对叶子函数做不同处理之前，使用返回寄存器只对那些不会立即把返回寄存器移到 SFP[0] 的手写叶子函数有帮助。</p>
+<p class="tn">译注：目前的后端都没有定义 <code>%ret</code>（<code>arm32.ss</code> 里只留了一行注释掉的 <code>[%ret]</code>）。以 RV64 为例，返回地址直接放在 <code>SFP[0]</code>，<code>ra</code>（<code>%ra</code>）只在调用 C 时使用，参见代码导读的<a href="ChezScheme代码导读.html#rv64-regs">寄存器映射</a>一节。</p>
+
+<p class="en">There are two ways that control transitions from C to Scheme: an initial call through <code>S_generic_invoke</code> (see "scheme.c") or via a foreign callable. Both of those go through <code>S_call_help</code> (see "schlib.c"). The <code>S_call_help</code> function calls <code>S_generic_invoke</code> directly. A foreign callable is represented by generated code that converts arguments and then calls <code>S_call_help</code> to run the Scheme procedure that is wrapped by the callable.</p>
+<p class="zh">控制从 C 转到 Scheme 有两种途径：通过 <code>S_generic_invoke</code>（见 <code>scheme.c</code>）进行的初始调用，或者通过外部可调用对象（foreign callable）。两者都经过 <code>S_call_help</code>（见 <code>schlib.c</code>）。<code>S_call_help</code> 函数会直接调用 <code>S_generic_invoke</code>。外部可调用对象由生成的代码表示，这段代码先转换参数，再调用 <code>S_call_help</code> 来运行被该 callable 包装的 Scheme 过程。</p>
+<p class="tn">译注：对照 <code>f0c0d38</code> 的源码，实际链条是 <code>S_call_help</code>（<code>schlib.c</code>）调用 <code>S_generic_invoke(tc, S_G.invoke_code_object)</code>（定义在 <code>scheme.c</code>），由后者跳进下一段所说的 <code>invoke</code> 代码；启动时 <code>scheme.c</code> 里的初始调用也是先进入 <code>S_call_help</code>。</p>
+
+<p class="en">The <code>S_call_help</code> function calls the hand-coded <code>invoke</code> code (see "cpnanopass.ss"). The <code>invoke</code> code sets things up for the Scheme world and jumps to the target Scheme function. When control returns from the called Scheme function back to <code>invoke</code>, <code>invoke</code> finishes not with a C return, but by calling <code>S_return</code> (see "schlib.c"), which gets back to <code>S_call_help</code> through a longjmp. The indirect return through longjmp helps the Scheme stack and C stack be independent, which is part of how Scheme continuations interact with foreign functions.</p>
+<p class="zh"><code>S_call_help</code> 调用手写的 <code>invoke</code> 代码（见 <code>cpnanopass.ss</code>）。<code>invoke</code> 代码为 Scheme 世界做好准备，然后跳转到目标 Scheme 函数。当控制从被调 Scheme 函数返回到 <code>invoke</code> 时，<code>invoke</code> 并不以 C 的 return 结束，而是调用 <code>S_return</code>（见 <code>schlib.c</code>），后者通过 longjmp 回到 <code>S_call_help</code>。借助 longjmp 的间接返回让 Scheme 栈与 C 栈相互独立，这也是 Scheme 续延能与外部函数协同工作的原因之一。</p>
+
+<p class="en">For a non-tail call in Scheme, the return address is not right after the jump instruction for the call. Instead, the return address is a little later, and there's some data just before that return address that describes the calling function's stack frame. The GC needs that information, for example, to know which part of the current Scheme stack is populated by live variables. The data is represented by either the <code>rp-header</code> or <code>rp-compact-header</code> (see "cmacros.ss") shape. So, when you disassemble code generated by the Chez Scheme compiler, you may see garbage instructions mingled with the well-formed instructions, but the garbage will always be jumped over.</p>
+<p class="zh">对于 Scheme 中的非尾调用，返回地址并不紧跟在用于调用的跳转指令之后，而是在稍后一点的位置；返回地址之前有一些数据，描述调用者函数的栈帧。GC 需要这些信息，例如用来知道当前 Scheme 栈的哪一部分存放着活跃变量。这些数据采用 <code>rp-header</code> 或 <code>rp-compact-header</code>（见 <code>cmacros.ss</code>）的结构。所以，反汇编 Chez Scheme 编译器生成的代码时，你可能会看到正常指令之间夹杂着一些“垃圾指令”，但这些垃圾总是会被跳过。</p>
+
+<!-- ============================================================ -->
+<h2 id="primitives"><span class="h-en">Primitives, Library Entries, and C Entries</span><span class="h-zh">原语、库入口与 C 入口</span></h2>
+
+<p class="en">Chez Scheme functions are mostly implemented in Chez Scheme, but some primitives are hand-coded within the compiler, and some primitives are implemented or supported by C code in the kernel.</p>
+<p class="zh">Chez Scheme 的函数大多用 Chez Scheme 实现，但有些原语在编译器中手写实现，还有些原语由内核中的 C 代码实现或提供支持。</p>
+
+<p class="en">For example, the definition of <code>set-car!</code> is in "prims.ss" is</p>
+<p class="zh">例如，<code>prims.ss</code> 中 <code>set-car!</code> 的定义是</p>
+<pre><code>(define set-car!
+  (lambda (p v)
+    (#2%set-car! p v)))</code></pre>
+
+<p class="en">This turns out not to be a circular definition, because the compiler recognizes an immediate application of the <code>set-car!</code> primitive and inlines its implementation. The <code>#2%</code> prefix instructs the compiler to inline the safe implementation of <code>set-car!</code>, which checks whether its first argument is a pair. Look for <code>define-inline 2 set-car!</code> in "cpprim.ss" for that part of the compiler. The content of "prims.ss" is compiled in unsafe mode, so that's why safe mode needs to be selected explicitly when needed.</p>
+<p class="zh">这其实不是循环定义，因为编译器能识别对 <code>set-car!</code> 原语的直接应用，并内联其实现。<code>#2%</code> 前缀指示编译器内联 <code>set-car!</code> 的安全实现，即检查第一个参数是否为 pair。编译器中这部分的代码见 <code>cpprim.ss</code> 里的 <code>define-inline 2 set-car!</code>。<code>prims.ss</code> 的内容以不安全模式编译，所以需要安全模式时必须显式选择。</p>
+
+<p class="en">What if the argument to <code>set-car!</code> is not a pair? The implementation of inline <code>set-car!</code> in "cpprim.ss" includes</p>
+<p class="zh">如果 <code>set-car!</code> 的参数不是 pair 怎么办？<code>cpprim.ss</code> 中内联 <code>set-car!</code> 的实现包含</p>
+<pre><code>(build-libcall #t src sexpr set-car! e-pair e-new)</code></pre>
+
+<p class="en">which calls a <code>set-car!</code> <i>library function</i>. That's defined in "library.ss" by</p>
+<p class="zh">它调用名为 <code>set-car!</code> 的<i>库函数</i>（library function）。该库函数在 <code>library.ss</code> 中定义为</p>
+<pre><code>(define-library-entry (set-car! x y) (pair-oops 'set-car! x))</code></pre>
+
+<p class="en">That is, the <code>set-car!</code> library function always reports an error, because that's the only reason the library function is called. Some other library functions implement the slow path for functions where the compiler inlines only a fast path.</p>
+<p class="zh">也就是说，<code>set-car!</code> 库函数总是报告错误，因为调用它的唯一原因就是出错。另一些库函数则为那些编译器只内联了快速路径的函数实现慢速路径。</p>
+
+<p class="en">Every library function has to be declared in "cmacros.ss" in the <code>declare-library-entries</code> form. That form declares a vector of <i>library entries</i>, which the linker uses to replace an address stub (as inserted into machine code via <code>build-libcall</code>) with the run-time address of the library function. The vector is filled in by loading "library.ss". Since some library functions can refer to others, the order is important; the linker encounters the forms of "library.ss" one at a time, and a library entry must be registered before it is referenced.</p>
+<p class="zh">每个库函数都必须在 <code>cmacros.ss</code> 的 <code>declare-library-entries</code> 形式中声明。该形式声明一个由<i>库入口</i>（library entry）组成的向量，链接器用它把（通过 <code>build-libcall</code> 插入机器码中的）地址桩替换为库函数的运行时地址。这个向量在加载 <code>library.ss</code> 时填充。由于有些库函数会引用其他库函数，顺序很重要：链接器逐个处理 <code>library.ss</code> 中的形式，库入口必须在被引用之前登记。</p>
+
+<p class="en">Some functions or other pointers, such as the thread-context mutex, are created by the kernel in C. Those pointers are stored in an array of <i>C entries</i> that is used by the linker. The kernel registers C entries with <code>S_install_c_entry</code> in "prim.c". Machine code that refer to a C entry is generated in the compiler with <code>(make-info-literal #f 'entry (lookup-c-entry ....) ....)</code>. All C entries are also declared in "cmacros.ss" with <code>declare-c-entries</code>.</p>
+<p class="zh">有些函数或其他指针（例如线程上下文互斥锁）由内核用 C 创建。这些指针存放在一个由 <i>C 入口</i>（C entry）组成的数组中，供链接器使用。内核在 <code>prim.c</code> 中用 <code>S_install_c_entry</code> 登记 C 入口。在编译器中，引用 C 入口的机器码用 <code>(make-info-literal #f 'entry (lookup-c-entry ....) ....)</code> 生成。所有 C 入口也都在 <code>cmacros.ss</code> 中用 <code>declare-c-entries</code> 声明。</p>
+
+<p class="en">Adding a new library entry or C entry shifts indices that are generated by the Scheme compiler. If you change the set of entries, it's usually easiest to re-bootstrap from sources using <code>make re.boot</code>. To avoid confusion, be sure to change the version number first (see "Changing the Version Number" below).</p>
+<p class="zh">新增库入口或 C 入口会使 Scheme 编译器生成的索引发生偏移。如果你改变了入口集合，通常最简单的做法是用 <code>make re.boot</code> 从源码重新自举。为避免混乱，务必先修改版本号（见下文<a href="#version">“修改版本号”</a>一节）。</p>
+
+<p class="en">Some primitives are implemented directly in the compiler but should not be inlined. Those functions are implemented with a <code>$hand-coded</code> form. For example, <code>list</code> is implemented in "prims.ss" as</p>
+<p class="zh">有些原语直接在编译器中实现，但不应被内联。这类函数用 <code>$hand-coded</code> 形式实现。例如，<code>list</code> 在 <code>prims.ss</code> 中实现为</p>
+<pre><code>(define list ($hand-coded 'list-procedure))</code></pre>
+
+<p class="en">Look for <code>list-procedure</code> in "cpnanopass.ss" to see the implementation.</p>
+<p class="zh">在 <code>cpnanopass.ss</code> 中搜索 <code>list-procedure</code> 即可看到实现。</p>
+
+<p class="en">Finally, some primitives in "prims.ss" are implemented in the kernel and simply accessed with <code>foreign-procedure</code>. Other parts of the implementation also use <code>foreign-procedure</code> instead of having a definition in "prims.ss".</p>
+<p class="zh">最后，<code>prims.ss</code> 中还有些原语在内核中实现，直接通过 <code>foreign-procedure</code> 访问。实现的其他部分也会使用 <code>foreign-procedure</code>，而不是在 <code>prims.ss</code> 中定义。</p>
+
+<p class="en">If you're looking for math primitives, see "mathprims.ss" instead of "prims.ss".</p>
+<p class="zh">如果要找数学原语，去看 <code>mathprims.ss</code>，而不是 <code>prims.ss</code>。</p>
+
+<!-- ============================================================ -->
+<h2 id="linking"><span class="h-en">Linking</span><span class="h-zh">链接</span></h2>
+
+<p class="en">Before generated code can be run, it must be linked with primitives, library entries, and C entries as they exist in memory within the current OS process. Even when code is compiled and then run in the same OS process, linking is a separate, post-install step (by <code>c-mkcode</code> in "compile.ss"). More typically, compiled code is written to a ".so" or ".boot" fasl file and loaded later. The fasl format is mostly a generic serialization and deserialization format for Scheme objects, but writing (via <code>c-build-fasl</code> in "compile.ss" plus "fasl.ss") and fasl reading (via "fasl.c") are asymmetric for code: fasl writing works only on unlinked code objects, while reading a fasl file produces linked code objects by linking as it loads. (Utilities in "strip.ss" can read and re-write file content without linking. Those tools use a reader and writer that are completely separate from "fasl.ss" and "fasl.c".) There's currently no support for writing linked code, as represented by a procedure value, to a fasl stream.</p>
+<p class="zh">生成的代码在运行前，必须与当前操作系统进程内存中实际存在的原语、库入口和 C 入口进行链接。即使代码在同一个进程里编译后立即运行，链接也是一个独立的、安装之后的步骤（由 <code>compile.ss</code> 中的 <code>c-mkcode</code> 完成）。更常见的情况是，编译后的代码被写入 <code>.so</code> 或 <code>.boot</code> fasl 文件，之后再加载。fasl 格式大体上是一种通用的 Scheme 对象序列化/反序列化格式，但对于代码来说，fasl 写入（通过 <code>compile.ss</code> 中的 <code>c-build-fasl</code> 加上 <code>fasl.ss</code>）和 fasl 读取（通过 <code>fasl.c</code>）是不对称的：fasl 写入只处理未链接的 code object，而读取 fasl 文件时会边加载边链接，得到已链接的 code object。（<code>strip.ss</code> 中的工具可以在不链接的情况下读取并重写文件内容。这些工具使用的读取器和写入器与 <code>fasl.ss</code> 和 <code>fasl.c</code> 完全独立。）目前不支持把已链接的代码（以过程值的形式存在）写入 fasl 流。</p>
+
+<p class="en">Chez Scheme has its own custom linker and does not use the OS linker. To support linking, each code object is paired with a relocation table. Each table entry specifies an offset in the code object, the value that should be linked at that offset, and the encoding that is used at the offset. The value to link can be a Scheme object, such as a bignum, symbol, or list, or an index of a library entry or C entry. The encoding is machine-specific, and might indicate a literal word in the code that is loaded by PC-relative addressing or a sequence of instructions that load a value through moves and shifts. Except for code that is moved to the "static" GC generation, the relocation table is preserved with a code object in memory, because it is needed by the garbage collector to relink when code and linked values are moved in memory.</p>
+<p class="zh">Chez Scheme 有自己定制的链接器，不使用操作系统的链接器。为支持链接，每个 code object 都配有一张重定位表（relocation table）。表中每一项指定 code object 中的一个偏移、应链接到该偏移处的值，以及该偏移处使用的编码方式。要链接的值可以是一个 Scheme 对象（例如 bignum、符号或列表），也可以是某个库入口或 C 入口的索引。编码方式与机器相关，可能表示代码中一个通过 PC 相对寻址加载的字面量字，也可能表示一串通过 move 和移位来加载值的指令序列。除了被移入“static” GC 代（generation）的代码之外，重定位表会在内存中随 code object 一起保留，因为当代码和被链接的值在内存中移动时，垃圾回收器需要用它重新链接。</p>
+
+<p class="en">When a function directly calls another function compiled at the same time, the a reference from one function is often directly to the code object of another function. Predefined functions are typically referenced by linking to a symbol, and generated code accesses the function by looking at the function or value slot of the symbol.</p>
+<p class="zh">当一个函数直接调用同时编译的另一个函数时，前者中的引用通常直接指向后者的 code object。预定义函数通常通过链接到一个符号来引用，生成的代码通过查看该符号的函数槽或值槽来访问该函数。</p>
+
+<!-- ============================================================ -->
+<h2 id="pipeline"><span class="h-en">Compilation Pipeline</span><span class="h-zh">编译流水线</span></h2>
+
+<p class="en">Compilation</p>
+<p class="zh">编译过程：</p>
+<ul>
+  <li>
+    <p class="en">starts with an S-expression (possibly with annotations for source locations),</p>
+    <p class="zh">从一个 S 表达式开始（可能带有源码位置注解），</p>
+  </li>
+  <li>
+    <p class="en">converts it to a syntax object (see "syntax.ss"),</p>
+    <p class="zh">把它转换为语法对象（见 <code>syntax.ss</code>），</p>
+  </li>
+  <li>
+    <p class="en">expands macros (see "syntax.ss") and produces an <code>Lsrc</code> representation in terms of core forms (see <code>Lsrc</code> in "base-lang.ss"),</p>
+    <p class="zh">展开宏（见 <code>syntax.ss</code>），产生由核心形式构成的 <code>Lsrc</code> 表示（见 <code>base-lang.ss</code> 中的 <code>Lsrc</code>），</p>
+  </li>
+  <li>
+    <p class="en">performs front-end optimizations on that representation (see "cp0.ss", "cptypes.ss", etc.),</p>
+    <p class="zh">在该表示上进行前端优化（见 <code>cp0.ss</code>、<code>cptypes.ss</code> 等），</p>
+  </li>
+  <li>
+    <p class="en">and then compiles to machine code (see "cpnanopass.ss" and "cpprim.ss"), which involves many individual passes that convert through many different intermediate forms (see "np-language.ss").</p>
+    <p class="zh">然后编译成机器码（见 <code>cpnanopass.ss</code> 和 <code>cpprim.ss</code>），这一步包含许多独立的 pass，依次经过许多不同的中间形式（见 <code>np-languages.ss</code>）。</p>
+  </li>
+</ul>
+<p class="tn">译注：原文写作 “np-language.ss”，仓库中实际文件名是 <code>s/np-languages.ss</code>，下文同。</p>
+
+<p class="en">It's worth noting that Chez Scheme produces machine code directly, instead of relying on a system-provided assembler. Chez Scheme also implements its own linker to connect compiled code to runtime kernel facilities and shared symbols.</p>
+<p class="zh">值得注意的是，Chez Scheme 直接生成机器码，而不依赖系统提供的汇编器。Chez Scheme 还实现了自己的链接器，把编译后的代码与运行时内核的功能以及共享符号连接起来。</p>
+
+<p class="en">See also:</p>
+<p class="zh">参见：</p>
+<blockquote>
+  <p><i>Nanopass compiler infrastructure</i> by Dipanwita Sarkar, Indiana University PhD dissertation, 2008.</p>
+  <p class="zh-ref">《Nanopass 编译器基础设施》，印第安纳大学博士论文，2008。</p>
+</blockquote>
+<blockquote>
+  <p><i>A Nanopass Framework for Commercial Compiler Development</i> by Andrew W. Keep, Indiana University PhD dissertation, 2013.</p>
+  <p class="zh-ref">《面向商业编译器开发的 Nanopass 框架》，印第安纳大学博士论文，2013。</p>
+</blockquote>
+
+<p class="en">Note that the core macro expander always converts its input to the <code>Lsrc</code> intermediate form. That intermediate form can be converted back to an S-expression (see "uncprep.ss", whose name you should parse as "undo-compilerpass-representation").</p>
+<p class="zh">注意，核心宏展开器总是把输入转换为 <code>Lsrc</code> 中间形式。该中间形式可以再转换回 S 表达式（见 <code>uncprep.ss</code>，这个名字应理解为 “undo-compilerpass-representation”，即撤销编译 pass 的表示）。</p>
+
+<p class="en">In the initial intermediate form, <code>Lsrc</code>, all primitive operations are represented as calls to functions. In later passes in "cpnanopass.ss", some primitive operations get inlined into a combination of core forms, some of which are <code>inline</code> forms. The <code>inline</code> forms eventually get delivered to a backend for instruction selection. For example, a use of safe <code>fx+</code> is inlined as argument checks that guard an <code>(inline + ...)</code>, and the <code>(inline + ...)</code> eventually becomes a machine-level addition instruction.</p>
+<p class="zh">在最初的中间形式 <code>Lsrc</code> 中，所有原语操作都表示为函数调用。在 <code>cpnanopass.ss</code> 后面的 pass 中，部分原语操作会被内联成核心形式的组合，其中一些是 <code>inline</code> 形式。<code>inline</code> 形式最终会交给后端做指令选择。例如，安全版 <code>fx+</code> 的一次使用会被内联为：先做参数检查，检查通过才执行 <code>(inline + ...)</code>；而 <code>(inline + ...)</code> 最终变成一条机器级的加法指令。</p>
+
+<!-- ============================================================ -->
+<h2 id="registers"><span class="h-en">Machine Registers</span><span class="h-zh">机器寄存器</span></h2>
+
+<p class="en">Each backend file, such as "x86_64.ss" or "arm64.ss", starts with a description of the machine's registers. It has three parts in <code>define-registers</code>:</p>
+<p class="zh">每个后端文件（如 <code>x86_64.ss</code> 或 <code>arm64.ss</code>）开头都是对该机器寄存器的描述。它在 <code>define-registers</code> 中分为三部分：</p>
+<pre><code>(define-registers
+  (reserved
+    &lt;reg&gt;
+    ...)
+  (allocable
+    &lt;reg&gt;
+    ...)
+  (machine-dependent
+    &lt;reg&gt;
+    ...))</code></pre>
+
+<p class="en">Each <code>&lt;reg&gt;</code> has the form</p>
+<p class="zh">每个 <code>&lt;reg&gt;</code> 的形式为</p>
+<pre><code>    [&lt;name&gt; ... &lt;preserved? / callee-saved?&gt; &lt;num&gt; &lt;type&gt;]</code></pre>
+
+<ul>
+  <li>
+    <p class="en">The <code>&lt;name&gt;</code>s in one <code>&lt;reg&gt;</code> will all refer to the same register, and the first <code>&lt;name&gt;</code> is used as the canonical name. By convention, each <code>&lt;name&gt;</code> starts with <code>%</code>. The compiler gives specific meaning to a few names listed below, and a backend can use any names otherwise.</p>
+    <p class="zh">同一个 <code>&lt;reg&gt;</code> 中的各个 <code>&lt;name&gt;</code> 都指同一个寄存器，第一个 <code>&lt;name&gt;</code> 作为规范名称。按惯例，每个 <code>&lt;name&gt;</code> 都以 <code>%</code> 开头。编译器赋予下文列出的少数名称特定含义，除此之外后端可以使用任意名称。</p>
+  </li>
+  <li>
+    <p class="en">The information on preserved (i.e, callee-saved) registers helps the compiler save registers as needed before some C interactions.</p>
+    <p class="zh">关于保留寄存器（即 callee-saved 寄存器）的信息，帮助编译器在某些与 C 交互的场合之前按需保存寄存器。</p>
+  </li>
+  <li>
+    <p class="en">The <code>&lt;num&gt;</code> value is for the private use of the backend. Typically, it corresponds to the register's representation within machine instructions.</p>
+    <p class="zh"><code>&lt;num&gt;</code> 值供后端私用，通常对应该寄存器在机器指令中的编码。</p>
+  </li>
+  <li>
+    <p class="en">The <code>&lt;type&gt;</code> is either <code>'uptr</code> or <code>'fp</code>, indicating whether the register holds a pointer/integer value (i.e., an unsigned integer that is the same size as a pointer) or a floating-point value. For <code>allocatable</code> registers, the different types of registers represent different allocation pools.</p>
+    <p class="zh"><code>&lt;type&gt;</code> 为 <code>'uptr</code> 或 <code>'fp</code>，表示寄存器存放的是指针/整数值（即与指针等宽的无符号整数）还是浮点值。对于 <code>allocatable</code> 寄存器，不同类型的寄存器代表不同的分配池。</p>
+  </li>
+</ul>
+
+<p class="en">The <code>reserved</code> section describes registers that the compiler needs and that will be used only for a designated purpose. The registers will never be allocated to Scheme variables in a compiled function. The <code>reserved</code> section must start with <code>%tc</code> and <code>%sfp</code>, and it must list only registers with a recognized name as the canonical name.</p>
+<p class="zh"><code>reserved</code> 部分描述编译器需要、且只用于指定用途的寄存器。这些寄存器永远不会在编译后的函数中分配给 Scheme 变量。<code>reserved</code> 部分必须以 <code>%tc</code> 和 <code>%sfp</code> 开头，并且只能列出规范名称是可识别名称的寄存器。</p>
+
+<p class="en">The <code>machine-dependent</code> section describes additional registers that also will not be allocated. They are also not saved automatically for C interactions.</p>
+<p class="zh"><code>machine-dependent</code> 部分描述另外一些同样不会被分配的寄存器。与 C 交互时，它们也不会被自动保存。</p>
+
+<p class="en">The <code>allocable</code> section describes registers that may be mapped to specific purposes by using a recognized canonical name, but generally these registers are allocated as needed to hold Scheme variables and temporaries (including registers with recognized names in situations where the recognized purpose is not needed). Registers in this category are automatically saved as needed for C interactions.</p>
+<p class="zh"><code>allocable</code> 部分描述的寄存器可以通过使用可识别的规范名称映射到特定用途，但一般而言，这些寄存器会按需分配来存放 Scheme 变量和临时值（包括那些带可识别名称的寄存器——在不需要其特定用途的场合）。与 C 交互时，这一类寄存器会按需自动保存。</p>
+
+<p class="en">The main recognized register names, roughly in order of usefulness as real machine registers:</p>
+<p class="zh">主要的可识别寄存器名称如下，大致按放进真实机器寄存器的价值从高到低排列：</p>
+<ul>
+  <li>
+    <p class="en"><code>%tc</code> - the first reserved register, must be mapped as reserved</p>
+    <p class="zh"><code>%tc</code>：第一个保留寄存器，必须映射为保留寄存器</p>
+  </li>
+  <li>
+    <p class="en"><code>%sfp</code> - the second reserved register, must be mapped as reserved</p>
+    <p class="zh"><code>%sfp</code>：第二个保留寄存器，必须映射为保留寄存器</p>
+  </li>
+  <li>
+    <p class="en"><code>%ap</code> - allocation pointer (for fast bump allocation)</p>
+    <p class="zh"><code>%ap</code>：分配指针（用于快速的指针碰撞式分配）</p>
+  </li>
+  <li>
+    <p class="en"><code>%trap</code> - counter for when to check signals, including GC signal</p>
+    <p class="zh"><code>%trap</code>：决定何时检查信号（包括 GC 信号）的计数器</p>
+  </li>
+  <li>
+    <p class="en"><code>%eap</code> - end of bump-allocation region</p>
+    <p class="zh"><code>%eap</code>：碰撞式分配区域的末尾</p>
+  </li>
+  <li>
+    <p class="en"><code>%esp</code> - end of current stack segment</p>
+    <p class="zh"><code>%esp</code>：当前栈段的末尾</p>
+  </li>
+  <li>
+    <p class="en"><code>%cp</code> - used for a procedure about to be called</p>
+    <p class="zh"><code>%cp</code>：存放即将被调用的过程</p>
+  </li>
+  <li>
+    <p class="en"><code>%ac0</code> - used for argument count and call results</p>
+    <p class="zh"><code>%ac0</code>：用于参数个数和调用结果</p>
+  </li>
+  <li>
+    <p class="en"><code>%ac1</code> - various scratch and communication purposes</p>
+    <p class="zh"><code>%ac1</code>：各种临时用途和通信用途</p>
+  </li>
+  <li>
+    <p class="en"><code>%xp</code> - ditto</p>
+    <p class="zh"><code>%xp</code>：同上</p>
+  </li>
+  <li>
+    <p class="en"><code>%yp</code> - ditto</p>
+    <p class="zh"><code>%yp</code>：同上</p>
+  </li>
+</ul>
+
+<p class="en">Each of the registers maps to a slot in the TC, so they are sometimes used to communicate between compiled code and the C-implemented kernel. For example, <code>S_call_help</code> expects the function to be called in AC1 with the argument count in AC0 (as usual). If a recognized name is not mapped to a register, it exists only as a TC slot.</p>
+<p class="zh">每个这样的寄存器都对应 TC 中的一个槽，因此有时用于编译后的代码与 C 实现的内核之间的通信。例如，<code>S_call_help</code> 期望要调用的函数放在 AC1 中，参数个数放在 AC0 中（与平常一样）。如果某个可识别名称没有映射到寄存器，它就只以 TC 槽的形式存在。</p>
+
+<p class="en">A few more names are recognized to direct the compiler in different ways:</p>
+<p class="zh">还有几个名称可被识别，用于以不同方式指导编译器：</p>
+<ul>
+  <li>
+    <p class="en"><code>%ret</code> - use a return register instead of just SFP[0]</p>
+    <p class="zh"><code>%ret</code>：使用返回寄存器，而不只是 SFP[0]</p>
+  </li>
+  <li>
+    <p class="en"><code>%reify1</code>, <code>%reify2</code> - a kind of manual allocation of registers for certain hand-coded routines, which otherwise could run out of registers to use</p>
+    <p class="zh"><code>%reify1</code>、<code>%reify2</code>：为某些手写例程手工分配寄存器的一种方式，否则这些例程可能会用光寄存器</p>
+  </li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="regalloc"><span class="h-en">Variables and Register Allocation</span><span class="h-zh">变量与寄存器分配</span></h2>
+
+<p class="en">Variables in Scheme code can be allocated either to a register or to a location in the stack frame, and the same goes for temporaries that are needed to evaluate subexpressions. Naturally, variables and temporaries with non-overlapping extents can be mapped to the same register or frame location. Currently, only variables with the same type, integer/pointer versus floating-point, can be allocated to the same frame location.</p>
+<p class="zh">Scheme 代码中的变量既可以分配到寄存器，也可以分配到栈帧中的某个位置；求值子表达式所需的临时值也一样。自然，生存期不重叠的变量和临时值可以映射到同一个寄存器或同一个栈帧位置。目前，只有类型相同（同为整数/指针，或同为浮点）的变量才能分配到同一个栈帧位置。</p>
+
+<p class="en">An early pass in the compiler converts mutable variables to pair-valued immutable variables, but assignment to variables is still allowed within the compiler's representation. (The early conversion of mutable variables ensures that mutation is properly shared for, say, variables in captured continuations.) That is, even though variables and temporaries are typically assigned only once, the compiler's intermediate representation is not a single-assignment form like SSA.</p>
+<p class="zh">编译器早期的一个 pass 会把可变变量转换为值为 pair 的不可变变量，但在编译器的内部表示中仍然允许对变量赋值。（尽早转换可变变量，是为了确保修改能被正确共享，比如被捕获的续延中的变量。）也就是说，尽管变量和临时值通常只被赋值一次，编译器的中间表示并不是 SSA 那样的单赋值形式。</p>
+
+<p class="en">Each variable or temporary will be allocated to one spot for it's whole lifetime. So, from the register-allocation perspective, it's better to use</p>
+<p class="zh">每个变量或临时值在整个生存期内都分配在同一个位置。所以从寄存器分配的角度看，这样写更好：</p>
+<pre><code>   (set! var1 ...)
+   ... var1 ...
+   ... code that doesn't use var1 ...
+   (set! var2 ...)
+   ... var2 ...</code></pre>
+
+<p class="en">than to reuse var1 like</p>
+<p class="zh">而不是像这样复用 var1：</p>
+<pre><code>   (set! var1 ...)
+   ... var1 ...
+   ... code that doesn't use var1 ...
+   (set! var1 ...)
+   ... var1 ...</code></pre>
+
+<p class="en">Intermediate code in later passes of the compiler can also refer to registers directly, and those uses are taken into account by the register allocator.</p>
+<p class="zh">编译器后期 pass 中的中间代码也可以直接引用寄存器，寄存器分配器会把这些使用考虑在内。</p>
+
+<p class="en">Overall, the allocator sees several kinds of "variables":</p>
+<p class="zh">总的来说，分配器看到的“变量”有以下几种：</p>
+<ul>
+  <li>
+    <p class="en">real registers;</p>
+    <p class="zh">真实寄存器；</p>
+  </li>
+  <li>
+    <p class="en">Scheme variables and temporaries as represented by <code>uvar</code>s, each of which is eventually allocated to a real register or to a frame location;</p>
+    <p class="zh">以 <code>uvar</code> 表示的 Scheme 变量和临时值，每个最终都会分配到一个真实寄存器或一个栈帧位置；</p>
+  </li>
+  <li>
+    <p class="en">unspillable variables, each of which must be allocated to a real register; these are introduced by a backend during the instruction-selection pass, where an instruction may require a register argument; and</p>
+    <p class="zh">不可溢出变量（unspillable），每个都必须分配到真实寄存器；它们由后端在指令选择 pass 中引入，因为某条指令可能要求参数在寄存器中；以及</p>
+  </li>
+  <li>
+    <p class="en">pre-colored unspillable variables, each of which must be allocated to a specific real register; these are introduced by a backend where an instruction may require an argument in a specific registers.</p>
+    <p class="zh">预着色的不可溢出变量（pre-colored unspillable），每个都必须分配到某个特定的真实寄存器；当某条指令要求参数位于特定寄存器时，后端会引入它们。</p>
+  </li>
+</ul>
+
+<p class="en">The difference between a pre-colored unspillable and just using the real register is that you declare intent to the register allocator, and it can sometimes tell you if things go wrong. For example,</p>
+<p class="zh">预着色的不可溢出变量与直接使用真实寄存器的区别在于：你向寄存器分配器表明了意图，出错时它有时能告诉你。例如，</p>
+<pre><code>        (set! %r1 v1)
+        (set! must-be-r1 v2)
+        ... use %r1 and must-be-r1 ...</code></pre>
+
+<p class="en">has clearly gone wrong. In contrast, the register allocator thinks that</p>
+<p class="zh">显然出了问题。相比之下，寄存器分配器会认为</p>
+<pre><code>        (set! %r1 v1)
+        (set! %r1 v2)
+        ... use %r1, sometimes expecting v1 and sometimes v2 ...</code></pre>
+
+<p class="en">looks fine, and it may optimize away the first assignment. [Note: Optimized-away assignments are one of the most confusing potential results of register-use mistakes.]</p>
+<p class="zh">看起来没问题，并且可能把第一次赋值优化掉。[注：赋值被优化掉，是寄存器使用错误可能导致的最令人困惑的后果之一。]</p>
+
+<p class="en">At the point where the register allocator runs, a Scheme program has been simplified to a sequence of assignment forms and expression forms, where the latter are either value-producing and sit on the right-hand side of an assignment or they have effects and sit by themselves. The register allocator sees the first assignment to a variable/register as the beginning of its live range and the last reference as the end of its live range. In some cases, an instruction is written with "dummy" arguments just to expose the fact that it needs those arguments to stay live; for example, a jump instruction that implements a function-call return conceptually needs to consume the result-value registers (because those values need to stay live through the jump), even though the machine-level jump instruction doesn't refer to the result values. The <code>kill</code> dummy instruction can be used with <code>set!</code> to indicate that a variable is trashed, but the <code>kill</code> is discarded after register allocation. It's also possible for an instruction to produce results in multiple registers. So, besides using dummy arguments and <code>kill</code>, an instruction form can have a <code>info-kill*-live*</code> record attached to it, which lists the <code>kill*</code> variables that the expression effectively assigns and the <code>live*</code> variables that the expression effectively references. (Note: a <code>set!</code> form cannot itself have a <code>info-kill*-live*</code> record attached to it, because the info slot for <code>set!</code> be an <code>info-live</code> record that records computed live-variable information.)</p>
+<p class="zh">寄存器分配器运行时，Scheme 程序已经被简化为一串赋值形式和表达式形式：后者要么产生值，位于赋值的右侧；要么具有副作用，单独出现。寄存器分配器把对一个变量/寄存器的第一次赋值视为其活跃区间的开始，把最后一次引用视为活跃区间的结束。在某些情况下，一条指令会带上“虚拟”（dummy）参数，只是为了表明它需要这些参数保持活跃；例如，实现函数调用返回的跳转指令在概念上需要消费结果值寄存器（因为这些值必须在跳转过程中保持活跃），尽管机器级的跳转指令并不引用这些结果值。<code>kill</code> 虚拟指令可以与 <code>set!</code> 一起使用，表示某个变量被破坏了，但 <code>kill</code> 在寄存器分配之后会被丢弃。一条指令也可能在多个寄存器中产生结果。所以，除了使用虚拟参数和 <code>kill</code> 之外，指令形式还可以附带一个 <code>info-kill*-live*</code> 记录，列出该表达式实际赋值的 <code>kill*</code> 变量和实际引用的 <code>live*</code> 变量。（注意：<code>set!</code> 形式本身不能附带 <code>info-kill*-live*</code> 记录，因为 <code>set!</code> 的 info 槽必须是一个 <code>info-live</code> 记录，用于记录计算出的活跃变量信息。）</p>
+
+<p class="en">As a first pass, the register allocator can look at an intermediate instruction sequence and determine that there are too many live variables, so some of them need to be spilled. The register allocator does that before consulting the backend. So, some of the variables in the intermediate form will stay as <code>uvar</code>s, and some will get converted to a frame reference of them form SFP[pos]. When the backend is then asked to select an instruction for an operation that consumes some variables and delivers a result to some destination variable, it may not be able to work with one or more of the arguments or destination in SFP[pos] form; in that case, it will create an unspillable and assign the SFP[pos] value to the unspillable, then use the unspillable in a generated instruction sequence. Of course, introducing unspillables may mean that some of the remaining <code>uvar</code>s no longer fit in registers after all; when that happens, the register allocator will discard the tentative instruction selection and try again after spilling for <code>uvar</code>s (which will then create even more unspillables locally, but those will have short lifetimes, so register allocation will eventually succeed). Long story short, the backend can assume that a <code>uvar</code> wil be replaced later by a register.</p>
+<p class="zh">第一步，寄存器分配器会查看一段中间指令序列，判断活跃变量是否太多、需要把其中一些溢出（spill）。寄存器分配器在咨询后端之前就完成这一步。因此，中间形式中有些变量会保持为 <code>uvar</code>，有些则会被转换为形如 SFP[pos] 的栈帧引用。随后，当要求后端为某个操作选择指令时（该操作消费一些变量，并把结果交给某个目标变量），后端可能无法直接处理 SFP[pos] 形式的一个或多个参数或目标；这时它会创建一个不可溢出变量，把 SFP[pos] 的值赋给它，再在生成的指令序列中使用这个不可溢出变量。当然，引入不可溢出变量可能意味着剩下的某些 <code>uvar</code> 终究放不进寄存器了；发生这种情况时，寄存器分配器会丢弃这次尝试性的指令选择，在溢出更多 <code>uvar</code> 之后重试（这会在局部产生更多不可溢出变量，但它们的生存期都很短，所以寄存器分配最终会成功）。长话短说，后端可以假定 <code>uvar</code> 之后会被替换为寄存器。</p>
+
+<p class="en">When reading the compiler's implementation, <code>make-tmp</code> in most passes creates a <code>uvar</code> (that may eventually be spilled to a stack-frame slot). A <code>make-tmp</code> in the instruction-selection pass, however, makes an unspillable. In earliest passes of the compiler, new temporaries must be bound with a <code>let</code> form (i.e., a <code>let</code> in the intermediate representation) before they can be used; in later passes, a <code>set!</code> initializes a temporary.</p>
+<p class="zh">阅读编译器实现时要注意：在大多数 pass 中，<code>make-tmp</code> 创建的是一个 <code>uvar</code>（最终可能被溢出到栈帧槽）；但在指令选择 pass 中，<code>make-tmp</code> 创建的是一个不可溢出变量。在编译器最早期的几个 pass 中，新的临时变量必须先用 <code>let</code> 形式（即中间表示中的 <code>let</code>）绑定才能使用；在后期 pass 中，则用 <code>set!</code> 来初始化临时变量。</p>
+
+<p class="en">In all but the very earliest passes, an <code>mref</code> form represents a memory reference. Typically, a memory reference consists of a variable and an offset. The general form is two variables and an offset, all of which are added to obtain an address, because many machines support indexed memory references of that form. The <code>%zero</code> pseudo-register is used as the second variable in an general <code>mref</code> when only one variable is needed. A variable or memory reference also has a type, 'uptr or 'fp, in the same way as a register. So, a variable of a given type may be allocated to a register of that type, or it may be spilled to a frame location and then referenced through an <code>%sfp</code>-based <code>mref</code> using that type. In early passes of the compiler, <code>mref</code>s can be nested and have computed pieces (such as calculating the offset), but a later pass will introduce temporaries to flatten <code>mref</code>s into just variable/register and immediate-integer components.</p>
+<p class="zh">除了最早期的几个 pass 之外，<code>mref</code> 形式表示一次内存引用。通常，内存引用由一个变量和一个偏移组成。其一般形式是两个变量加一个偏移，三者相加得到地址，因为许多机器支持这种形式的变址内存访问。当只需要一个变量时，一般 <code>mref</code> 中的第二个变量使用伪寄存器 <code>%zero</code>。与寄存器一样，变量或内存引用也有类型：'uptr 或 'fp。因此，给定类型的变量可以分配到该类型的寄存器，也可能被溢出到栈帧位置，再通过以 <code>%sfp</code> 为基址、使用该类型的 <code>mref</code> 来引用。在编译器早期 pass 中，<code>mref</code> 可以嵌套，也可以包含需要计算的部分（例如计算偏移），但后面的某个 pass 会引入临时变量，把 <code>mref</code> 展平为只由变量/寄存器和立即数整数组成的形式。</p>
+
+<p class="en">A backend may introduce an unspillable to hold an <code>mref</code> value for various reasons: because the relevant instruction supports only one register plus an offset instead of two registers, because the offset is too big, because the offset does not have a required alignment, and so on.</p>
+<p class="zh">后端可能出于各种原因引入不可溢出变量来存放 <code>mref</code> 的值：相关指令只支持“一个寄存器加偏移”而不支持两个寄存器、偏移太大、偏移不满足对齐要求，等等。</p>
+
+<!-- ============================================================ -->
+<h2 id="isel-interface"><span class="h-en">Instruction Selection: Compiler to Backend</span><span class="h-zh">指令选择：从编译器到后端</span></h2>
+
+<p class="en">For each primitive that the compiler will reference via <code>inline</code>, there must be a <code>declare-primitive</code> in "np-language.ss". Each primitive is either an <code>effect</code>, a <code>value</code> that must be used on the right-hand side of a <code>set!</code> or a <code>pred</code> that must be used immediately in the test position of an <code>if</code> --- where <code>set!</code> and <code>if</code> here refer to forms in the input intermediate language of the instruction-selection compiler pass (see <code>L15c</code> in "np-languages.ss"). Most primitives potentially correspond to a single machine instruction, but any of them can expand to any number of instructions.</p>
+<p class="zh">编译器会通过 <code>inline</code> 引用的每个原语，都必须在 <code>np-languages.ss</code> 中有一个 <code>declare-primitive</code>。每个原语属于以下三类之一：<code>effect</code>；<code>value</code>，必须用在 <code>set!</code> 的右侧；<code>pred</code>，必须直接用在 <code>if</code> 的测试位置——这里的 <code>set!</code> 和 <code>if</code> 指的是指令选择 pass 的输入中间语言中的形式（见 <code>np-languages.ss</code> 中的 <code>L15c</code>）。大多数原语都可能对应一条机器指令，但任何一个原语都可以展开为任意多条指令。</p>
+
+<p class="en">The <code>declare-primitive</code> form binds the name formed by adding a <code>%</code> prefix. So, for example,</p>
+<p class="zh"><code>declare-primitive</code> 形式绑定的名字是在原名前加 <code>%</code> 前缀。例如</p>
+<pre><code>  (declare-primitive logand value #t)</code></pre>
+
+<p class="en">binds <code>%logand</code>. The <code>(%inline name ,arg ...)</code> macro expands to <code>(inline ,null-info ,%name ,arg ...)</code> macro, so that's why you don't usually see the <code>%</code> written out.</p>
+<p class="zh">绑定的是 <code>%logand</code>。<code>(%inline name ,arg ...)</code> 宏展开为 <code>(inline ,null-info ,%name ,arg ...)</code>，所以通常看不到显式写出的 <code>%</code>。</p>
+
+<p class="en">The backend implementation of a primitive is a function that takes as many arguments as the <code>inline</code> form, plus an additional initial argument for the destination in the case of a <code>value</code> primitive on the right-hand side of a <code>set!</code>. The result of the primitive function is a list of instructions, where an instruction is either a <code>set!</code> or <code>asm</code> form in the output intermediate representation of the instruction-selection pass (see <code>L15d</code> in "np-languages.ss"). The <code>asm</code> form in the output language has a function that represents the instruction; that function again takes the arguments of the <code>asm</code> form, plus an extra leading argument for the destination if it's on the right-hand side of a <code>set!</code> (plus an argument before that for the machine-code sequence following the instruction, and it returns an extended machine-code sequence; that is, a machine-code sequence is built end-to-start).</p>
+<p class="zh">原语在后端的实现是一个函数，它接受的参数个数与 <code>inline</code> 形式相同；如果是位于 <code>set!</code> 右侧的 <code>value</code> 原语，还会多一个表示目标的前置参数。该原语函数的结果是一个指令列表，其中每条指令是指令选择 pass 的输出中间表示（见 <code>np-languages.ss</code> 中的 <code>L15d</code>）中的 <code>set!</code> 或 <code>asm</code> 形式。输出语言中的 <code>asm</code> 形式带有一个表示该指令的函数；这个函数同样接受 <code>asm</code> 形式的参数，如果位于 <code>set!</code> 右侧，还多一个表示目标的前置参数（在它之前还有一个参数，是该指令之后的机器码序列；函数返回扩展后的机器码序列——也就是说，机器码序列是从后往前构建的）。</p>
+
+<p class="en">An instruction procedure typically has a name prefixed with <code>asm-</code>. So, for example, the <code>%logand</code> primitive's implementation in the backend may produces a result that includes a reference to an <code>asm-logand</code> instruction procedure. Or maybe the machine instruction for logical "and" has a variant that sets condition codes and one that doesn't, and they're both useful, so <code>asm-logand</code> actually takes a curried boolean to pick; in that case, <code>%logand</code> returns an instruction with <code>(asm-logand #f)</code>, which produces a function that takes the destination and <code>asm</code> arguments. Whether an argument to <code>asm-logand</code> is suitable for currying or inclusion as an <code>asm</code> argument depends on whether it makes sense in the <code>asm</code> grammar and whether it needs to be exposed for register allocation.</p>
+<p class="zh">指令过程的名字通常带有 <code>asm-</code> 前缀。例如，后端中 <code>%logand</code> 原语的实现所产生的结果，可能包含对指令过程 <code>asm-logand</code> 的引用。又或者，逻辑“与”的机器指令有设置条件码和不设置条件码两个变体，而且都有用，于是 <code>asm-logand</code> 实际上接受一个柯里化的布尔参数来选择；这种情况下，<code>%logand</code> 返回的指令中使用 <code>(asm-logand #f)</code>，它产生一个接受目标和 <code>asm</code> 参数的函数。<code>asm-logand</code> 的某个参数应该柯里化还是作为 <code>asm</code> 参数，取决于它放在 <code>asm</code> 文法中是否说得通，以及它是否需要暴露给寄存器分配。</p>
+
+<p class="en">The compiler may refer to some instructions directly. Of particular importance are <code>asm-move</code> and <code>asm-fpmove</code>, which are eventually used for <code>set!</code> forms after the instruction-selection pass. That is, the output of instruction selection still uses <code>set!</code>, and then those are converted to memory and register-moving instructions later. The instruction-selection pass must ensure that any surviving <code>set!</code>s are simple enough, though, to map to instructions without further register allocation. In other words, the backend instruction selector should only return <code>set!</code>s as instructions when they are simple enough, and it should generate code to simplify the ones that don't start out simple enough. To give the backend control over <code>set!</code>s in the <i>input</i> of instruction selection, those are send to the backend as <code>%move</code> and <code>%fpmove</code> primitives (which may simply turn back into <code>set!s</code> using the output language, or they may get simplified). When the compiler generates additional <code>set!</code>s after instruction selection, it generates only constrained forms, where target or source <code>mref</code>s have a single register and a small, aligned offset.</p>
+<p class="zh">编译器可能会直接引用某些指令。其中尤为重要的是 <code>asm-move</code> 和 <code>asm-fpmove</code>，它们最终用于指令选择 pass 之后的 <code>set!</code> 形式。也就是说，指令选择的输出中仍然使用 <code>set!</code>，之后再把它们转换成内存和寄存器之间的传送指令。不过，指令选择 pass 必须确保留下来的 <code>set!</code> 足够简单，能够不再经过寄存器分配就映射为指令。换句话说，后端的指令选择器只应在 <code>set!</code> 足够简单时才把它作为指令返回，对于一开始不够简单的 <code>set!</code>，则应生成代码来简化它。为了让后端掌控指令选择<i>输入</i>中的 <code>set!</code>，这些 <code>set!</code> 会以 <code>%move</code> 和 <code>%fpmove</code> 原语的形式交给后端（它们可能直接用输出语言变回 <code>set!</code>，也可能被简化）。当编译器在指令选择之后再生成额外的 <code>set!</code> 时，只会生成受约束的形式：其中目标或源 <code>mref</code> 只含一个寄存器和一个较小的、对齐的偏移。</p>
+
+<p class="en">To organize all of this work, a backend implementation like "x86_64.ss" or "arm64.ss" must be organized into three parts, which are implemented by three S-expressions:</p>
+<p class="zh">为了组织这些工作，像 <code>x86_64.ss</code> 或 <code>arm64.ss</code> 这样的后端实现必须分成三部分，分别由三个 S 表达式实现：</p>
+<ul>
+  <li><p class="en"><code>define-registers</code></p></li>
+  <li>
+    <p class="en">a module that implements primitives (that convert to instructions), installing them with <code>primitive-handler-set!</code></p>
+    <p class="zh">一个实现原语（把原语转换为指令）的模块，用 <code>primitive-handler-set!</code> 安装它们</p>
+  </li>
+  <li>
+    <p class="en">a module that implements instructions (that convert to machine code), a.k.a. the "assembler", defining the instructions as functions</p>
+    <p class="zh">一个实现指令（把指令转换为机器码）的模块，也就是“汇编器”，把各条指令定义为函数</p>
+  </li>
+</ul>
+
+<p class="en">That last module must also implement a few things that apply earlier than assembling (or even instruction selection), notably including <code>asm-foreign-call</code> and <code>asm-foreign-callable</code>. For more on those two, see "Foreign Function ABI" below.</p>
+<p class="zh">最后这个模块还必须实现几样在汇编之前（甚至在指令选择之前）就用到的东西，主要是 <code>asm-foreign-call</code> 和 <code>asm-foreign-callable</code>。关于这两者，详见下文<a href="#ffi">“外部函数 ABI”</a>一节。</p>
+
+<p class="en">To summarize the interface between the compiler and backend is:</p>
+<p class="zh">总结起来，编译器与后端之间的接口是：</p>
+<ul>
+  <li><code>primitive : L15c.Triv ... -&gt; (listof L15d.Effect)</code></li>
+  <li><code>instruction : (listof code) L16.Triv ... -&gt; (listof code)</code></li>
+</ul>
+
+<p class="en">A <code>code</code> is mostly bytes to be emitted, but it also contains relocation entries and human-readable forms that are printed when assembly printing is enabled. The <code>aop-cons*</code> helper macro (in "cpnanopass.ss") is like <code>cons*</code>, but it skips its first argument if human-readable forms aren't being kept.</p>
+<p class="zh"><code>code</code> 主要是待输出的字节，但也包含重定位项，以及启用汇编打印时会打印出来的人类可读形式。<code>aop-cons*</code> 辅助宏（在 <code>cpnanopass.ss</code> 中）类似 <code>cons*</code>，但如果不保留人类可读形式，它会跳过第一个参数。</p>
+
+<!-- ============================================================ -->
+<h2 id="isel-backend"><span class="h-en">Instruction Selection: Backend Structure</span><span class="h-zh">指令选择：后端结构</span></h2>
+
+<p class="en">To further organize the work of instruction selection and assembly, all of the current backends use a particular internal structure:</p>
+<p class="zh">为了进一步组织指令选择和汇编的工作，目前所有后端都采用一种特定的内部结构：</p>
+<ul>
+  <li>
+    <p class="en">primitives are defined through a <code>define-instruction</code> form that helps with pattern matching and automatic conversion/simplification of arguments; and</p>
+    <p class="zh">原语通过 <code>define-instruction</code> 形式定义，它帮助完成模式匹配以及参数的自动转换/简化；以及</p>
+  </li>
+  <li>
+    <p class="en">instructions are defined as functions that use an <code>emit</code> form, which in turn dispatches to function that represent actual machine-level operations, where the functions for machine-level operations typically have names ending in <code>-op</code>.</p>
+    <p class="zh">指令定义为使用 <code>emit</code> 形式的函数，<code>emit</code> 再分派给表示实际机器级操作的函数，这些机器级操作函数的名字通常以 <code>-op</code> 结尾。</p>
+  </li>
+</ul>
+
+<p class="en">Consider the "arm64.ss" definition of <code>%logand</code>, which should accept a destination (here called "z") and two arguments:</p>
+<p class="zh">来看 <code>arm64.ss</code> 中 <code>%logand</code> 的定义，它应当接受一个目标（这里叫 “z”）和两个参数：</p>
+<pre><code>  (define-instruction value (logand)
+    [(op (z ur) (x ur) (y funkymask))
+     `(set! ,(make-live-info) ,z (asm ,info ,(asm-logand #f) ,x ,y))]
+    [(op (z ur) (x funkymask) (y ur))
+     `(set! ,(make-live-info) ,z (asm ,info ,(asm-logand #f) ,y ,x))]
+    [(op (z ur) (x ur) (y ur))
+     `(set! ,(make-live-info) ,z (asm ,info ,(asm-logand #f) ,x ,y))])</code></pre>
+
+<p class="en">The A64 instruction set supports a logical "and" on either two registers or a register and an immediate, but the immediate value has to be representable with a funky encoding. The pattern forms above require that the destination is always a register/variable, and either of the arguments can be a literal that fits into the funky encoding or a register/variable. The <code>define-instruction</code> macro is parameterized over patterns like <code>funkymask</code> via <code>coercible?</code> and <code>coerce-opnd</code> macros, so a backend like "arm64.ss" can support specialized patterns like <code>funkymask</code>.</p>
+<p class="zh">A64 指令集支持对两个寄存器、或者一个寄存器和一个立即数做逻辑“与”，但立即数必须能用一种古怪的编码表示。上面的模式要求目标总是寄存器/变量，而两个参数中任意一个可以是符合这种古怪编码的字面量，也可以是寄存器/变量。<code>define-instruction</code> 宏通过 <code>coercible?</code> 和 <code>coerce-opnd</code> 宏对 <code>funkymask</code> 这类模式进行参数化，因此像 <code>arm64.ss</code> 这样的后端可以支持 <code>funkymask</code> 这样的专用模式。</p>
+<p class="tn">译注：所谓“古怪的编码”是 A64 逻辑指令的 bitmask immediate：立即数必须是某个 2/4/8/16/32/64 位元素中一段连续 1 经循环移位后重复铺满得到的值。RV64 的 <code>andi</code> 没有这种限制，只要求 12 位有符号立即数。</p>
+
+<p class="en">If a call to this <code>%logand</code> function is triggered by a form</p>
+<p class="zh">如果对这个 <code>%logand</code> 函数的调用是由如下形式触发的</p>
+<pre><code>  `(set! ,info (mref ,var1 ,%zero 8) ,var2 ,7)</code></pre>
+
+<p class="en">then the code generated by <code>define-instruction</code> will notice that the first argument is not a register/variable, while 7 does encode as a mask, so it will arrange to produce the same value as</p>
+<p class="zh">那么 <code>define-instruction</code> 生成的代码会注意到第一个参数（即目标）不是寄存器/变量，而 7 可以编码为掩码，于是它会安排产生与下面相同的结果：</p>
+<pre><code>   (let ([u (make-tmp 'u)])
+      (list
+        (%logand u var2 7)
+        `(set! ,(make-live-info) (mref ,var1 ,%zero 8) ,u)))</code></pre>
+
+<p class="en">Then, the first case of <code>%logand</code> will match, and the result will be the same as</p>
+<p class="zh">接着 <code>%logand</code> 的第一个分支会匹配，结果与下面相同：</p>
+<pre><code>   (let ([u (make-tmp 'u)])
+      (list
+        `(set! ,(make-live-info) ,u (asm,(asm-logand #f) ,var2 ,7)
+        `(set! ,(make-live-info) (mref ,var1 ,%zero 8) ,u))))</code></pre>
+
+<p class="en">If the offset 8 were instead a very large number, then auto-conversion would have to generate an <code>add</code> into a second temporary variable. Otherwise, <code>asm-move</code> would not be able to deal with the generated <code>set!</code> to move <code>u</code> into the destination. The implementation of <code>define-instruction</code> uses a <code>mem-&gt;mem</code> helper function to simplify <code>mref</code>s. There's an additional <code>fpmem</code> pattern and <code>fpmem-&gt;fpmem</code> helper, because the constraints on memory references for floating-point operations can be different than than the constraints on memory references to load an integer/pointer (e.g., on "arm32.ss").</p>
+<p class="zh">如果偏移 8 换成一个非常大的数，自动转换就得生成一条 <code>add</code>，把地址算进第二个临时变量。否则，<code>asm-move</code> 将无法处理生成的那个把 <code>u</code> 移到目标的 <code>set!</code>。<code>define-instruction</code> 的实现使用辅助函数 <code>mem-&gt;mem</code> 来简化 <code>mref</code>。此外还有 <code>fpmem</code> 模式和 <code>fpmem-&gt;fpmem</code> 辅助函数，因为浮点操作对内存引用的约束可能与加载整数/指针时的约束不同（例如在 <code>arm32.ss</code> 上）。</p>
+
+<p class="en">Note that <code>%logand</code> generates a use of the same <code>(asm-logand #f)</code> instruction for the register--register and the register--immediate cases. A more explicit distinction could be made in the output of instruction selection, but delaying the choice is analogous to how assembly languages often use the same mnemonic for related instructions. The <code>asm-move</code> and <code>asm-fpmove</code> must accommodate register--memory, memory--register, and register--register cases, because <code>set!</code> forms after instruction selection can have those variants.</p>
+<p class="zh">注意，对于寄存器—寄存器和寄存器—立即数两种情况，<code>%logand</code> 生成的都是同一条 <code>(asm-logand #f)</code> 指令。本可以在指令选择的输出中更明确地区分二者，但推迟这个选择，就好比汇编语言常常给相关的指令使用同一个助记符。<code>asm-move</code> 和 <code>asm-fpmove</code> 必须能处理寄存器—内存、内存—寄存器和寄存器—寄存器三种情况，因为指令选择之后的 <code>set!</code> 形式可能是这几种变体中的任意一种。</p>
+
+<p class="en">The <code>asm-logand</code> instruction for "arm64.ss" is implemented as</p>
+<p class="zh"><code>arm64.ss</code> 中的 <code>asm-logand</code> 指令实现为</p>
+<pre><code>   (lambda (set-cc?)
+     (lambda (code* dest src0 src1)
+       (Trivit (dest src0 src1)
+          (record-case src1
+            [(imm) (n) (emit andi set-cc? dest src0 n code*)]
+            [else (emit and set-cc? and src0 src1 code*)]))))</code></pre>
+<p class="tn">译注：<code>else</code> 分支中第二个 <code>and</code> 应为 <code>dest</code>，是原文的笔误。如今 <code>arm64.ss</code> 已把这段代码抽成通用宏 <code>asm-binop</code>，用 <code>(define asm-logand (asm-binop andi and))</code> 定义，宏体与上面相同，<code>else</code> 分支写的是 <code>dest</code>。</p>
+
+<p class="en">The <code>set-cc?</code> argument corresponds to the <code>#f</code> in <code>(asm-logand #f)</code>. The inner lambda represents the instruction --- that is, it's the function in an <code>asm</code> form. The function takes <code>code*</code> first, which is a list of machine codes for all instructions after the <code>asm-logand</code>. The <code>dest</code> argument corresponds to the result register, and <code>src0</code> and <code>src1</code> are the two arguments.</p>
+<p class="zh"><code>set-cc?</code> 参数对应 <code>(asm-logand #f)</code> 中的 <code>#f</code>。内层 lambda 表示这条指令——也就是 <code>asm</code> 形式中的那个函数。该函数的第一个参数是 <code>code*</code>，即 <code>asm-logand</code> 之后所有指令的机器码列表。<code>dest</code> 参数对应结果寄存器，<code>src0</code> 和 <code>src1</code> 是两个参数。</p>
+
+<p class="en">The <code>Trivit</code> form is a bridge between intermediate languages. It takes variables that are bound already and it rebinds them for the body of the <code>Trivit</code> form. Each rebinding translate the argument from an <code>L16</code> <code>Triv</code> record to a list that starts 'reg, 'disp, 'index, 'literal, or 'literal@. (Beware of missing this step, and beware of backends that sometimes intentionally skip this step because the original is known to be, say, a register.)</p>
+<p class="zh"><code>Trivit</code> 形式是中间语言之间的桥梁。它接受已经绑定的变量，并在 <code>Trivit</code> 形式的主体中重新绑定它们。每次重新绑定都把参数从 <code>L16</code> 的 <code>Triv</code> 记录转换为一个以 'reg、'disp、'index、'literal 或 'literal@ 开头的列表。（小心漏掉这一步；也要小心有些后端会故意跳过这一步，因为已知原值是比如寄存器之类的东西。）</p>
+
+<p class="en">The <code>emit</code> form is defined in the "arm64.ss" backend and others, and it's just a kind of function call that cooperates with <code>define-op</code> declarations. For example, <code>(define-op andi logical-op arg1 ...)</code> binds <code>andi-op</code>, and <code>(emit andi arg2 ...)</code> turns into <code>(logical-op 'and arg1 ... arg2 ...)</code>; that is, <code>andi-op</code> first receives the symbol 'andi, then arguments listed at <code>define-op</code>, then arguments listed at <code>emit</code>. The last argument is conventionally <code>code*</code>, which is the code list to be extended with new code at its beginning (because the machine-code list is built end to start). The bounce from <code>andi-op</code> to <code>logical-op</code> is because many instructions follow a similar encoding, such as different bitwise-logical operations like <code>and</code> and <code>or</code>. Meanwhile, <code>logical-op</code> uses an <code>emit-code</code> form, which is also in "arm64.ss" and other backends, that calls <code>aop-cons</code> with a suitable human-readable addition.</p>
+<p class="zh"><code>emit</code> 形式在 <code>arm64.ss</code> 等后端中定义，它只是一种与 <code>define-op</code> 声明配合的函数调用。例如，<code>(define-op andi logical-op arg1 ...)</code> 绑定 <code>andi-op</code>，而 <code>(emit andi arg2 ...)</code> 变成 <code>(logical-op 'and arg1 ... arg2 ...)</code>；也就是说，<code>andi-op</code> 首先收到符号 'andi，然后是 <code>define-op</code> 中列出的参数，再然后是 <code>emit</code> 中列出的参数。按惯例，最后一个参数是 <code>code*</code>，即要在其开头添加新代码的代码列表（因为机器码列表是从后往前构建的）。之所以从 <code>andi-op</code> 转到 <code>logical-op</code>，是因为许多指令的编码方式相似，比如 <code>and</code>、<code>or</code> 等不同的按位逻辑操作。与此同时，<code>logical-op</code> 使用 <code>emit-code</code> 形式（同样在 <code>arm64.ss</code> 等后端中定义），它调用 <code>aop-cons</code> 并附上合适的人类可读形式。</p>
+
+<p class="en">All of that could be done with just plain functions, but the macros help with boilerplate and arrange some helpful compile-time checking.</p>
+<p class="zh">这些本可以只用普通函数完成，但这些宏有助于减少样板代码，并安排了一些有用的编译期检查。</p>
+
+<!-- ============================================================ -->
+<h2 id="link-directives"><span class="h-en">Directives for Linking</span><span class="h-zh">链接指示</span></h2>
+
+<p class="en">Besides actual machine code in the output of the assembly step, machine-specific linking directives can appear. In the case of "arm32.ss", the linking options are <code>arm32-abs</code> (load an absolute address), <code>arm32-call</code> (call an absolute address while setting the link register), and a<code>arm32-jump</code> (jump to an absolute address). These are turned into relocation entries associated with compiled code by steps in "compile.ss". Relocation entries are used when loading and GCing with update routines implemented in "fasl.c" as described above in "Linking".</p>
+<p class="zh">在汇编步骤的输出中，除了真正的机器码，还可能出现与机器相关的链接指示（linking directive）。以 <code>arm32.ss</code> 为例，链接选项有 <code>arm32-abs</code>（加载一个绝对地址）、<code>arm32-call</code>（调用一个绝对地址，同时设置链接寄存器）和 <code>arm32-jump</code>（跳转到一个绝对地址）。<code>compile.ss</code> 中的步骤会把它们转换为与编译代码关联的重定位项。如上文<a href="#linking">“链接”</a>一节所述，加载和 GC 时会通过 <code>fasl.c</code> 中实现的更新例程使用这些重定位项。</p>
+
+<p class="en">Typically, a linking directive is written just after some code that is generated as installing a dummy value, and then the update routine in "fasl.c" writes the non-dummy value when it becomes available later. Each linking directive must be handled in "compile.ss", and it must know the position and size of the code (relative to the direction) to be updated. Overall, there's a close conspiracy among the backend, the handling in "compile.ss", and the update routine in "fasl.c".</p>
+<p class="zh">通常，链接指示紧跟在一段先装入占位值的代码之后，等真正的值可用时，<code>fasl.c</code> 中的更新例程再把它写进去。每种链接指示都必须在 <code>compile.ss</code> 中处理，并且必须知道待更新代码（相对于该指示）的位置和大小。总之，后端、<code>compile.ss</code> 中的处理以及 <code>fasl.c</code> 中的更新例程三者之间紧密配合。</p>
+<p class="tn">译注：原文 “relative to the direction” 应为 “relative to the directive”。RV64 后端对应的链接指示是 <code>riscv64-abs</code>、<code>riscv64-call</code>、<code>riscv64-jump</code>，参见代码导读的<a href="ChezScheme代码导读.html#rv64-reloc">常量、跳转与重定位</a>一节。</p>
+
+<!-- ============================================================ -->
+<h2 id="ffi"><span class="h-en">Foreign Function ABI</span><span class="h-zh">外部函数 ABI</span></h2>
+
+<p class="en">Support for foreign procedures and callables in Chez Scheme boils down to foreign calls and callable stubs for the backend. A backend's <code>asm-foreign-call</code> and <code>asm-foreign-callable</code> function receives an <code>info-foreign</code> record, which describes the argument and result types in relatively primitive forms:</p>
+<p class="zh">Chez Scheme 对外部过程（foreign procedure）和外部可调用对象（foreign callable）的支持，归根结底落在后端提供的外部调用代码和 callable 桩上。后端的 <code>asm-foreign-call</code> 和 <code>asm-foreign-callable</code> 函数接收一个 <code>info-foreign</code> 记录，它以相对原始的形式描述参数类型和结果类型：</p>
+<ul>
+  <li>
+    <p class="en">double</p>
+    <p class="zh">double（双精度浮点）</p>
+  </li>
+  <li>
+    <p class="en">float</p>
+    <p class="zh">float（单精度浮点）</p>
+  </li>
+  <li>
+    <p class="en">[signed] integer of {8,16,32,64} bits</p>
+    <p class="zh">{8,16,32,64} 位的（有符号）整数</p>
+  </li>
+  <li>
+    <p class="en">generic pointer or scheme-object (to treat as a generic pointer)</p>
+    <p class="zh">通用指针，或 Scheme 对象（当作通用指针处理）</p>
+  </li>
+  <li>
+    <p class="en">a "&amp;" form, which is a pointer on the Scheme side and by-value on the C side, and can be a struct/union; layout info is reported by <code>$ftd-...</code> helpers</p>
+    <p class="zh">“&amp;”形式：在 Scheme 一侧是指针，在 C 一侧按值传递，可以是 struct/union；其布局信息由 <code>$ftd-...</code> 辅助函数提供</p>
+  </li>
+</ul>
+
+<p class="en">If the result type is a "&amp;" type, then the function expects an extra first argument on the Scheme side. That extra argument is reflected by an extra pointer type at the start of the argument list, but the "&amp;" type is also left for the result type as an indication about that first argument. In other words, the result type is effectively duplicated in the result (matching the C view) and an argument (matching the Scheme view) --- so, overall, the given type matches neither the C nor Scheme view, but either view can be reconstructed.</p>
+<p class="zh">如果结果类型是“&amp;”类型，那么该函数在 Scheme 一侧需要一个额外的第一个参数。这个额外参数体现为参数列表开头多出的一个指针类型，但结果类型仍保留为“&amp;”类型，用来提示第一个参数的用途。换句话说，结果类型实际上出现了两次：一次在结果中（对应 C 的视角），一次在参数中（对应 Scheme 的视角）——所以整体来看，给出的类型既不符合 C 的视角，也不符合 Scheme 的视角，但两种视角都可以从中重建出来。</p>
+
+<p class="en">The compiler creates wrappers to take care of further conversion to/from these primitive shapes. You can safely ignore the foreign-callable support, at first, when porting to a new platform, but foreign-callable support is needed for generated code to access runtime kernel functionality.</p>
+<p class="zh">编译器会生成包装代码，负责与这些原始形态之间的进一步转换。移植到新平台时，一开始可以放心地忽略 foreign-callable 支持，但生成的代码要访问运行时内核功能，就需要 foreign-callable 支持。</p>
+
+<p class="en">The <code>asm-foreign-call</code> function returns 5 values:</p>
+<p class="zh"><code>asm-foreign-call</code> 函数返回 5 个值：</p>
+<ul>
+  <li>
+    <code class="sig">allocate : -&gt; L13.Effect</code>
+    <p class="en">Any needed setup, such as allocating C stack space for arguments.</p>
+    <p class="zh">所需的准备工作，例如为参数分配 C 栈空间。</p>
+  </li>
+  <li>
+    <code class="sig">c-args : (listof (uvar/reg -&gt; L13.Effect))</code>
+    <p class="en">Generate code to convert each argument. The generated code will be in reverse order, with the first argument last, because that tends to improve register allocation.</p>
+    <p class="zh">生成转换每个参数的代码。生成的代码按逆序排列，第一个参数在最后，因为这样往往能改善寄存器分配。</p>
+    <p class="en">If the result type is "&amp;", then <code>c-arg</code>s must include a function to accept the pointer that receives the function result (i.e., the length of <code>c-args</code> should match the length of the argument-type list in the given <code>info-foreign</code>). The pointer may need to be stashed somewhere by the generated code for use after the function returns.</p>
+    <p class="zh">如果结果类型是“&amp;”，那么 <code>c-args</code> 中必须包含一个函数，用来接受那个接收函数结果的指针（也就是说，<code>c-args</code> 的长度应与给定 <code>info-foreign</code> 中参数类型列表的长度一致）。生成的代码可能需要把这个指针暂存在某处，以便函数返回后使用。</p>
+    <p class="en">The use of the src variable for an argument depends on its type:</p>
+    <p class="zh">参数的源变量如何使用，取决于参数类型：</p>
+    <ul class="sub">
+      <li>
+        <p class="en">double or float: an 'fp-typed variable</p>
+        <p class="zh">double 或 float：一个 'fp 类型的变量</p>
+      </li>
+      <li>
+        <p class="en">integer or pointer: a 'uptr-typed variable that has the integer</p>
+        <p class="zh">整数或指针：一个存放该整数的 'uptr 类型变量</p>
+      </li>
+      <li>
+        <p class="en">"&amp;": a 'uptr-typed variable that has a pointer to the argument</p>
+        <p class="zh">“&amp;”：一个存放指向该参数的指针的 'uptr 类型变量</p>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <code class="sig">c-call : uvar/reg boolean -&gt; L13.Effect</code>
+    <p class="en">Generate code to call the C function whose address is in the given register. The boolean if #t if the call can assume that the C function is not a varargs function on platforms where varargs support is the default.</p>
+    <p class="zh">生成调用 C 函数的代码，函数地址在给定的寄存器中。在默认按变参（varargs）方式调用的平台上，该布尔值为 #t 表示这次调用可以假定该 C 函数不是变参函数。</p>
+  </li>
+  <li>
+    <code class="sig">c-result : uvar/reg -&gt; L13.Effect</code>
+    <p class="en">Similar to the conversions in <code>c-args</code>, but for the result, so the given argument is a destination variable. This function will not be used if the foreign call's result type is void. If the result if a floating-point value, the provided destination variable has type 'fp.</p>
+    <p class="zh">与 <code>c-args</code> 中的转换类似，但针对结果，因此给定的参数是目标变量。如果外部调用的结果类型是 void，就不会用到这个函数。如果结果是浮点值，提供的目标变量类型为 'fp。</p>
+  </li>
+  <li>
+    <code class="sig">deallocate : -&gt; L13.Effect</code>
+    <p class="en">Any needed teardown, such as deallocating C stack space.</p>
+    <p class="zh">所需的收尾工作，例如释放 C 栈空间。</p>
+  </li>
+</ul>
+
+<p class="en">The <code>asm-foreign-callable</code> function returns 4 values:</p>
+<p class="zh"><code>asm-foreign-callable</code> 函数返回 4 个值：</p>
+<ul>
+  <li>
+    <code class="sig">c-init : -&gt; L13.Effect</code>
+    <p class="en">Anything that needs to be done just before transitioning into Scheme, such as saving preserved registers that call be used within the callable stub.</p>
+    <p class="zh">在转入 Scheme 之前需要做的任何事情，例如保存那些可能在 callable 桩中被使用的保留寄存器。</p>
+  </li>
+  <li>
+    <code class="sig">c-args : (listof (uvar/reg -&gt; L13.Effect))</code>
+    <p class="en">Similar to the <code>asm-foreign-call</code> result case, but each function should fill a destination variable form platform-specific argument registers and stack locations.</p>
+    <p class="zh">与 <code>asm-foreign-call</code> 的结果情形类似，但每个函数应当从平台相关的参数寄存器和栈位置中取值，填入目标变量。</p>
+    <p class="en">If the result type is "&amp;", then <code>c-arg</code>s must include a function to produce a pointer that receives the function result. Space for this pointer may needed to be allocated (probably on the C stack), possibly in a way that can be found on return.</p>
+    <p class="zh">如果结果类型是“&amp;”，那么 <code>c-args</code> 中必须包含一个函数，用来产生接收函数结果的指针。这个指针所指的空间可能需要分配（多半在 C 栈上），而且分配方式最好能让返回时找得到它。</p>
+    <p class="en">The use of the destination variable is different than for the <code>asm-foreign-call</code> in the case of floating-point arguments:</p>
+    <p class="zh">对于浮点参数，目标变量的用法与 <code>asm-foreign-call</code> 不同：</p>
+    <ul class="sub">
+      <li>
+        <p class="en">double or float: pointer to a flonum to be filled with the value</p>
+        <p class="zh">double 或 float：指向一个待填入该值的 flonum 的指针</p>
+      </li>
+      <li>
+        <p class="en">integer or pointer: a 'uptr-typed variable to receive the value</p>
+        <p class="zh">整数或指针：一个接收该值的 'uptr 类型变量</p>
+      </li>
+      <li>
+        <p class="en">"&amp;": a 'uptr-typed variable to receive the pointer</p>
+        <p class="zh">“&amp;”：一个接收该指针的 'uptr 类型变量</p>
+      </li>
+    </ul>
+  </li>
+  <li>
+    <code class="sig">c-result : (uvar/reg -&gt; L13.Effect) or (-&gt; L13.Effect)</code>
+    <p class="en">Similar to the <code>asm-foreign-call</code> argument cases, but for a floating-point result, the given result register holds pointer to a flonum. Also, if the function result is a "&amp;" or void type, then <code>c-result</code> takes no argument (because the destination pointer was already produced or there's no result).</p>
+    <p class="zh">与 <code>asm-foreign-call</code> 的参数情形类似，但对于浮点结果，给定的结果寄存器存放的是指向一个 flonum 的指针。另外，如果函数结果是“&amp;”或 void 类型，<code>c-result</code> 不接受参数（因为目标指针已经产生过了，或者根本没有结果）。</p>
+  </li>
+  <li>
+    <code class="sig">c-return : (-&gt; L13.Effect)</code>
+    <p class="en">Generate the code for a C return, including any teardown needed to balance <code>c-init</code>.</p>
+    <p class="zh">生成 C 返回的代码，包括为了与 <code>c-init</code> 对应而需要的收尾工作。</p>
+  </li>
+</ul>
+<p class="tn">译注：RV64 后端这两个函数的具体实现，以及实测生成的调用桩，参见代码导读的<a href="ChezScheme代码导读.html#abi">调用约定</a>一节。</p>
+
+<!-- ============================================================ -->
+<h2 id="cross"><span class="h-en">Cross Compilation and Compile-Time Constants</span><span class="h-zh">交叉编译与编译期常量</span></h2>
+
+<p class="en">When cross compiling, there are two notions of quantities/properties like the size of pointers or endianness: the host notion and the target platform's notion. A function like <code>(native-endianness)</code> always reports the host's notion. A constant like <code>(constant native-endianness)</code> refers to the target machine notion.</p>
+<p class="zh">交叉编译时，像指针大小或字节序这样的量/属性有两种含义：宿主机上的值和目标平台上的值。像 <code>(native-endianness)</code> 这样的函数总是报告宿主机的值，而像 <code>(constant native-endianness)</code> 这样的常量指的是目标机器的值。</p>
+
+<p class="en">Cross compilation works by starting with a Chez Scheme that runs on the host machine and then re-compiling a subset of the Chez Scheme implementation to run on the host machine but with <code>constant</code> values suitable for the target machine. The recompiled parts are assembled into an <code>xpatch</code> file that can be loaded to replace functions like <code>compile-file</code> and <code>vfasl-convert-file</code> with ones that use the target-machine constants. Loading an <code>xpatch</code> file tends to make compilation or fasl operations for the host machine inaccessible, so a given Chez Scheme process is only good for targeting one particular platform.</p>
+<p class="zh">交叉编译的做法是：从一个在宿主机上运行的 Chez Scheme 出发，重新编译 Chez Scheme 实现的一个子集，使其仍在宿主机上运行，但使用适合目标机器的 <code>constant</code> 值。重新编译的部分被组装成一个 <code>xpatch</code> 文件，加载它就能把 <code>compile-file</code> 和 <code>vfasl-convert-file</code> 等函数替换为使用目标机器常量的版本。加载 <code>xpatch</code> 文件后，往往就无法再为宿主机做编译或 fasl 操作了，所以一个 Chez Scheme 进程只能用于面向某一个特定平台。</p>
+
+<p class="en">When working on the compiler or fasl-related tools, take care to use the right notion of a quantity or property. If you need the host value, then there must be some function that provides the value. If you need the target machine's value, then it must be accessed using <code>constant</code>.</p>
+<p class="zh">在修改编译器或 fasl 相关工具时，要注意使用正确的那种含义。如果需要宿主机的值，就必须有某个函数提供这个值；如果需要目标机器的值，就必须用 <code>constant</code> 来访问。</p>
+
+<!-- ============================================================ -->
+<h2 id="pb"><span class="h-en">Portable Bytecode</span><span class="h-zh">可移植字节码</span></h2>
+
+<p class="en">The "portable bytecode" virtual machine uses a 32-bit instruction set that is interpreted by a loop defined in "c/pb.c", where many of the instruction implementations are in "c/pb.h". The instruction set is custom, but inspired by Arm64. Of course, since the instructions are interpreted, it does not run nearly as fast a native code that Chez Scheme normally generates, but it runs fast enough to be useful for bootstrapping a Chez Scheme build from one portable set of boot files. The pb machine type is also potentially useful in a setting that disallows code generation or where there's not yet a machine-code backend for Chez Scheme.</p>
+<p class="zh">“可移植字节码”（portable bytecode）虚拟机使用一套 32 位指令集，由 <code>c/pb.c</code> 中定义的一个循环解释执行，许多指令的实现在 <code>c/pb.h</code> 中。这套指令集是自定义的，但借鉴了 Arm64。当然，由于指令是解释执行的，它的速度远不及 Chez Scheme 通常生成的本机代码，但已经足够快，可以从一套可移植的启动文件出发自举 Chez Scheme 的构建。在不允许生成代码、或者 Chez Scheme 还没有对应机器码后端的环境中，pb 机器类型也可能派上用场。</p>
+
+<p class="en">A <code>machine-type</code> name for a pb build follows a variant of the normal conventions:</p>
+<p class="zh">pb 构建的 <code>machine-type</code> 名称遵循常规命名约定的一个变体：</p>
+<ul>
+  <li>
+    <p class="en"><i>whether the system threaded</i>: <code>t</code> indicates that it is threaded;</p>
+    <p class="zh"><i>系统是否支持线程</i>：<code>t</code> 表示支持线程；</p>
+  </li>
+  <li><p class="en"><code>pb</code>;</p></li>
+  <li>
+    <p class="en"><i>word side</i>: <code>64</code>, <code>32</code>, or blank for basic; and</p>
+    <p class="zh"><i>字长</i>：<code>64</code>、<code>32</code>，或者留空表示基本（basic）版；以及</p>
+  </li>
+  <li>
+    <p class="en"><i>endianness</i>: <code>l</code> for little-endian, <code>b</code> for big-endian, or blank for basic.</p>
+    <p class="zh"><i>字节序</i>：<code>l</code> 表示小端，<code>b</code> 表示大端，或者留空表示基本版。</p>
+  </li>
+</ul>
+<p class="tn">译注：原文 “word side” 应为 “word size”。例如 <code>pb</code> 是基本版，<code>tpb64l</code> 是支持线程的 64 位小端版。</p>
+
+<p class="en">Compiled files (including boot files) for a basic pb build work on all platforms, while compiled files for a non-basic pb build have a specific word size and endianness for improved performance. Run "configure" with <code>--pb</code> for a basic build, or run "configure" with <code>--pbarch</code> or <code>-m=&lt;pb-machine-type&gt;</code> for a non-basic build.</p>
+<p class="zh">基本 pb 构建的编译文件（包括启动文件）在所有平台上都能用，而非基本 pb 构建的编译文件有特定的字长和字节序，以获得更好的性能。运行 <code>configure</code> 时加 <code>--pb</code> 进行基本构建，加 <code>--pbarch</code> 或 <code>-m=&lt;pb-machine-type&gt;</code> 进行非基本构建。</p>
+
+<p class="en">A basic build can work on all platforms because it assumes a 64-bit representation of Scheme values. On a 32-bit platform, the kernel is compiled to use a 64-bit integer type for <code>ptr</code>, even though the high half of a <code>ptr</code> value will always be zeros. The <code>TO_VOIDP</code> and <code>TO_PTR</code> macros used in the kernel tell a C compiler that conversions between 64-bit <code>ptr</code>s and (potentially) 32-bit pointers are intentional. A basic build also avoids a compile-time assumption of endianness, turning any such Scheme-level decisions into a run-time branch. Bytecode instructions are stored as little endian in compiled code for a basic build; on a big-endian machine, the kernel rewrites instruction bytes to big-endian form while loading a fasl file, so the interpreter can decode instructions in native order.</p>
+<p class="zh">基本构建之所以能在所有平台上运行，是因为它假定 Scheme 值采用 64 位表示。在 32 位平台上，内核编译时让 <code>ptr</code> 使用 64 位整数类型，尽管 <code>ptr</code> 值的高半部分总是零。内核中使用的 <code>TO_VOIDP</code> 和 <code>TO_PTR</code> 宏告诉 C 编译器，64 位 <code>ptr</code> 与（可能是）32 位指针之间的转换是有意为之的。基本构建还避免在编译期假定字节序，把所有这类 Scheme 层面的决策都变成运行时分支。在基本构建的编译代码中，字节码指令以小端形式存储；在大端机器上，内核加载 fasl 文件时会把指令字节改写为大端形式，以便解释器按本机字节序解码指令。</p>
+
+<p class="en">A basic build supports only a limited, hardwired set of foreign interfaces that are sufficient to access kernel functions. A non-basic build can support the full foreign interface if the Scheme build is configured to use libffi. The pb32 variants assume 8-byte alignment in structs for doubles and 64-bit integer values, which can limit interoperability with foreign libraries on platforms with a different alignment convention (such as non-Windows x86, where doubles and 64-bit integers need only 4-byte alignment).</p>
+<p class="zh">基本构建只支持一组有限的、写死的外部接口，足以访问内核函数。如果 Scheme 构建配置为使用 libffi，非基本构建可以支持完整的外部接口。pb32 变体假定结构体中的 double 和 64 位整数按 8 字节对齐，这可能会限制它在对齐约定不同的平台上与外部库的互操作性（例如非 Windows 的 x86，那里 double 和 64 位整数只需要 4 字节对齐）。</p>
+
+<p class="en">For a non-basic build, fragments of static Scheme code can be turned into C code to compile and plug back into the kernel. These fragments are called <i>pbchunks</i>.</p>
+<p class="zh">对于非基本构建，可以把静态 Scheme 代码的片段转换为 C 代码，编译后再接回内核。这些片段称为 <i>pbchunk</i>。</p>
+
+<h3 id="pbchunk-build"><span class="h-en">pbchunk Builds</span><span class="h-zh">pbchunk 构建</span></h3>
+
+<p class="en">The <code>pbchunk-convert-file</code> function takes compiled Scheme code (as a boot or fasl file), generates C code for the chunks, and generates revised compiled code that contains references to the chunks via <code>pb-chunk</code> instructions. Calling the registration function in the generated C code registers chunks with the kernel as targets for <code>pb-chunk</code> instructions. Each chunk has a static index, so the revised compiled Scheme code must be used with exactly the C chunks that are generated at the same time; when multiple sets of chunks are used together, each needs to be created with non-overlapping index ranges.</p>
+<p class="zh"><code>pbchunk-convert-file</code> 函数接受编译后的 Scheme 代码（启动文件或 fasl 文件），为其中的 chunk 生成 C 代码，并生成修订后的编译代码，其中通过 <code>pb-chunk</code> 指令引用这些 chunk。调用所生成 C 代码中的注册函数，就会把这些 chunk 注册到内核中，作为 <code>pb-chunk</code> 指令的目标。每个 chunk 都有一个静态索引，所以修订后的编译 Scheme 代码必须与同时生成的那批 C chunk 严格配套使用；多组 chunk 一起使用时，每组都需要用互不重叠的索引范围来创建。</p>
+
+<p class="en">Using</p>
+<p class="zh">使用</p>
+<pre><code>zuo . bootpbchunk &lt;machine-type&gt;-&lt;tag&gt;</code></pre>
+
+<p class="en">creates a "boot/<i>machine-type</i>-<i>tag</i>" directory that contains adjusted versions of the boot files in "boot/<i>machine-type</i>" plus C code to implement chunks extracted from the boot files. For example,</p>
+<p class="zh">会创建一个 <code>boot/<i>machine-type</i>-<i>tag</i></code> 目录，其中包含 <code>boot/<i>machine-type</i></code> 中启动文件的调整版本，以及实现从这些启动文件中提取出的 chunk 的 C 代码。例如，</p>
+<pre><code>zuo . bootpbchunk tpb64l-pbchunk</code></pre>
+
+<p class="en">creates pbchunked boot files for the 64-bit, little-endian pb variant.</p>
+<p class="zh">会为 64 位、小端的 pb 变体创建经过 pbchunk 处理的启动文件。</p>
+
+<p class="en">If the current machine-type does not match <i>machine-type</i>, the <code>bootpbchunk</code> target expects to be able to use a cross compiler, so create one if needed using</p>
+<p class="zh">如果当前机器类型与 <i>machine-type</i> 不一致，<code>bootpbchunk</code> 目标需要用到交叉编译器，因此必要时先用下面的命令创建一个：</p>
+<pre><code>zuo . bootquick &lt;machine-type&gt;</code></pre>
+
+<p class="en">The <code>bootpbchunk</code> target recognizes additional arguments to specify additional boot files. Start with <code>--petite</code> to extract pbchunks only from "petite.boot" (and not the compiler in "scheme.boot"), or start with <code>--only</code> to extract pbchunks only from additional supplied boot files. For example,</p>
+<p class="zh"><code>bootpbchunk</code> 目标还能识别额外的参数，用来指定更多启动文件。以 <code>--petite</code> 开头表示只从 <code>petite.boot</code> 中提取 pbchunk（而不从 <code>scheme.boot</code> 里的编译器中提取），以 <code>--only</code> 开头表示只从额外提供的启动文件中提取 pbchunk。例如，</p>
+<pre><code>zuo . bootpbchunk tpb64l-demo --only demo.boot</code></pre>
+
+<p class="en">extracts chunks only from "demo.boot" and includes the updated "demo.boot" alongside the "petite.boot" and "scheme.boot" boot files in "boot/tpb64l-demo".</p>
+<p class="zh">只从 <code>demo.boot</code> 中提取 chunk，并把更新后的 <code>demo.boot</code> 与 <code>petite.boot</code>、<code>scheme.boot</code> 一起放进 <code>boot/tpb64l-demo</code>。</p>
+
+<p class="en">To build with the assembled pbchunk configuration, use</p>
+<p class="zh">要用组装好的 pbchunk 配置进行构建，使用</p>
+<pre><code>./configure --boot=&lt;machine-type&gt;-&lt;tag&gt; --pbarch</code></pre>
+
+<p class="en">which configures a build using prepared "boot/<i>machine-type</i>-<i>tag</i>" files. A build configured this way supports only <code>zuo</code> for the kernel build and <code>zuo . run</code> to run (the latter assuming that the target build matches the host platform). A plain <code>zuo</code> will not attempt to rebuild Scheme sources that are part of Chez Scheme.</p>
+<p class="zh">它会用事先准备好的 <code>boot/<i>machine-type</i>-<i>tag</i></code> 文件来配置构建。这样配置的构建只支持用 <code>zuo</code> 构建内核、用 <code>zuo . run</code> 运行（后者假定目标构建与宿主平台一致）。单独运行 <code>zuo</code> 不会尝试重新构建属于 Chez Scheme 的 Scheme 源码。</p>
+
+<p class="en">In the special case of using "boot/<i>machine-type</i>-<i>tag</i>" to target WebAssembly via Emscripten, a boot file added via <code>ARGS</code> will be included as a preload automatically and should not be listed again later with <code>--emboot</code>.</p>
+<p class="zh">在用 <code>boot/<i>machine-type</i>-<i>tag</i></code> 通过 Emscripten 面向 WebAssembly 的特殊情况下，通过 <code>ARGS</code> 添加的启动文件会自动作为预加载（preload）文件包含进来，之后不应再用 <code>--emboot</code> 重复列出。</p>
+
+<h3 id="pbchunk-protocol"><span class="h-en">Internal pbchunk Protocol</span><span class="h-zh">pbchunk 内部协议</span></h3>
+
+<p class="en">A <code>pb-chunk</code> instruction's payload is two integers: a 16-bit <i>index</i> and an 8-bit <i>subindex</i>. The <i>index</i> selects a registered C chunk function. The <i>subindex</i> is passed as the third argument to that function. Meanwhile, the first two arguments to the chunk C function are the machine state <i>ms</i> that lives in a thread context and the address <i>ip</i> of the <code>pb-chunk</code> instruction. The pb virtual registers are accessed via <i>ms</i>. The <i>ip</i> argument is useful for constructing relative addresses, such as the address of code that contains a relocatable reference. A C chunk function returns the address of pb code to jump to. A chunk function might return an address of Scheme function code to call that function, or it might return the address of code to go back to running in interpreted mode for the same code object where it started; that is, general jumps and bailing out of chunk mode are implemented in the same way.</p>
+<p class="zh"><code>pb-chunk</code> 指令的载荷是两个整数：16 位的 <i>index</i> 和 8 位的 <i>subindex</i>。<i>index</i> 选择一个已注册的 C chunk 函数，<i>subindex</i> 作为第三个参数传给该函数。chunk C 函数的前两个参数分别是存放在线程上下文中的机器状态 <i>ms</i>，以及该 <code>pb-chunk</code> 指令的地址 <i>ip</i>。pb 的虚拟寄存器通过 <i>ms</i> 访问。<i>ip</i> 参数可用于构造相对地址，例如包含可重定位引用的那段代码的地址。C chunk 函数返回接下来要跳转到的 pb 代码地址：它可以返回某个 Scheme 函数代码的地址来调用该函数，也可以返回出发时所在的同一个 code object 中的某个地址，回到解释模式继续运行；也就是说，一般的跳转和退出 chunk 模式是用同一种方式实现的。</p>
+
+<!-- ============================================================ -->
+<h2 id="version"><span class="h-en">Changing the Version Number</span><span class="h-zh">修改版本号</span></h2>
+
+<p class="en">To change the version number, edit the <code>version</code> definition in "cmacros.ss", and re-bootstrap from scratch using <code>make re.boot</code>.</p>
+<p class="zh">要修改版本号，编辑 <code>cmacros.ss</code> 中的 <code>version</code> 定义，然后用 <code>make re.boot</code> 从零重新自举。</p>
+
+<p class="en">To update the "boot/pb" files that are normally used to build Chez Scheme without an existing Chez Scheme, use <code>./configure --pb</code> before running <code>make re.boot</code>.</p>
+<p class="zh">要更新 <code>boot/pb</code> 文件（通常用于在没有现成 Chez Scheme 的情况下构建 Chez Scheme），在运行 <code>make re.boot</code> 之前先执行 <code>./configure --pb</code>。</p>
+
+</main>
+
+<script>
+  const buttons = document.querySelectorAll('#mode button');
+  function setMode(mode) {
+    document.body.classList.remove('only-en', 'only-zh');
+    if (mode !== 'both') document.body.classList.add(mode);
+    buttons.forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    try { localStorage.setItem('chez-impl-mode', mode); } catch (e) {}
+  }
+  buttons.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  try { const saved = localStorage.getItem('chez-impl-mode'); if (saved) setMode(saved); } catch (e) {}
+</script>
+</body>
+</html>
