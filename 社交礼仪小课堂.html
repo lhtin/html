@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>做个有礼貌的好孩子 · 社交礼仪小课堂</title>
+<style>
+  :root{
+    --bg:#fdf6e9; --panel:#fffdf7; --ink:#4a3a28; --soft:#8a755c;
+    --accent:#e8862e; --accent-soft:#fbe8d0; --green:#6f9d5c; --green-soft:#e6f0df;
+    --red:#d95c4a; --red-soft:#fbe3de; --gold:#c99a3f;
+    --shadow:0 10px 30px rgba(120,90,50,.14);
+    --radius:28px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .deck{position:relative;width:100%;height:100vh;height:100dvh}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:72px 5vw 76px;align-items:center;justify-content:center;gap:2.2vh;
+  }
+  .slide.active{display:flex;animation:fadeIn .45s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:700;font-size:clamp(14px,1.6vw,20px);padding:.4em 1.2em;border-radius:999px;letter-spacing:.15em;
+  }
+  h1{font-size:clamp(34px,5.2vw,72px);line-height:1.25;text-align:center;font-weight:800}
+  h2{font-size:clamp(26px,3.4vw,48px);line-height:1.3;text-align:center;font-weight:800}
+  .sub{font-size:clamp(17px,1.9vw,26px);color:var(--soft);text-align:center}
+  .big-line{font-size:clamp(22px,2.6vw,38px);font-weight:700;text-align:center;line-height:1.6}
+  .big-line em,.big-line b{font-style:normal;color:var(--accent)}
+  .cover-emoji{font-size:clamp(70px,11vw,150px);line-height:1.1;letter-spacing:.1em}
+
+  .split{display:flex;width:100%;max-width:1200px;gap:3vw;align-items:center;min-height:0}
+  .split.flip{flex-direction:row-reverse}
+  .face{
+    flex:.7;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:3vh 2vw;
+  }
+  .face .emo{font-size:clamp(90px,13vw,180px);line-height:1.1}
+  .face p{font-size:clamp(18px,2vw,28px);font-weight:700;text-align:center;line-height:1.5}
+  .face.good{background:var(--green-soft)}
+  .face.bad{background:var(--red-soft)}
+  .txt{flex:1.3;min-width:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center}
+
+  .card{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:2.6vh 2vw;width:100%;
+  }
+  .point{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(19px,2.1vw,30px);line-height:1.65;font-weight:600}
+  .point + .point{margin-top:1.4vh}
+  .point .ico{flex:none;font-size:1.25em;line-height:1.4}
+  .point b{color:var(--accent)}
+  .bad-list .point b{color:var(--red)}
+  .good-list .point b{color:var(--green)}
+  .note-tag{
+    align-self:flex-start;background:var(--green-soft);color:#3f6a2f;border-radius:16px;
+    padding:.5em 1.1em;font-size:clamp(15px,1.5vw,21px);font-weight:700;
+  }
+  .wide{width:100%;max-width:1100px}
+  .wide .note-tag{align-self:center}
+
+  .riddle{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:3.6vh 4vw;max-width:1000px;width:100%;text-align:center;
+  }
+
+  /* 开场：两只小动物借铅笔 */
+  .story{display:flex;gap:2vw;width:100%;max-width:1100px}
+  .story .card{flex:1;text-align:center;padding:3vh 2vw}
+  .story .who{font-size:clamp(70px,9vw,120px);line-height:1.1}
+  .story h3{font-size:clamp(20px,2.2vw,30px);margin:.3em 0 .6em}
+  .bubble{
+    display:inline-block;border-radius:22px;padding:.7em 1.1em;
+    font-size:clamp(19px,2.2vw,30px);font-weight:700;line-height:1.5;
+  }
+  .story .rude .bubble{background:var(--red-soft);color:var(--red)}
+  .story .kind .bubble{background:var(--green-soft);color:#3f6a2f}
+  .story .act{margin-top:.8em;font-size:clamp(16px,1.7vw,23px);color:var(--soft);font-weight:600}
+
+  .fact-row{display:flex;gap:1.4vw;width:100%;max-width:1100px}
+  .fact-row .card{flex:1;text-align:center;padding:2.4vh 1.4vw}
+  .fact-row .emo{font-size:clamp(46px,5.5vw,76px);line-height:1.2}
+  .fact-row p{font-size:clamp(18px,2vw,27px);font-weight:700;line-height:1.6;margin-top:.3em}
+  .fact-row p b{color:var(--accent)}
+
+  /* 魔法词：点一下出现用法 */
+  .magic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:100%;max-width:1100px}
+  .magic{
+    background:var(--panel);border-radius:24px;box-shadow:var(--shadow);text-align:center;
+    padding:2.2vh 1.2vw;cursor:pointer;user-select:none;transition:transform .15s,background .2s;
+  }
+  .magic:hover{transform:scale(1.02)}
+  .magic .emo{font-size:clamp(36px,4.2vw,58px);line-height:1.2}
+  .magic .word{font-size:clamp(30px,4vw,54px);font-weight:800;color:var(--accent);line-height:1.3}
+  .magic .hint{
+    font-size:clamp(15px,1.6vw,22px);font-weight:700;color:var(--soft);line-height:1.5;margin-top:.4em;
+    min-height:3em;display:flex;align-items:center;justify-content:center;
+  }
+  .magic .hint .use{display:none;color:#3f6a2f}
+  .magic.open{background:var(--green-soft)}
+  .magic.open .hint .tap{display:none}
+  .magic.open .hint .use{display:inline}
+
+  /* 回声山谷 */
+  .echo{display:flex;gap:1.6vw;width:100%;max-width:1100px}
+  .echo .card{flex:1;text-align:center;padding:2.4vh 1.4vw}
+  .echo .mtn{font-size:clamp(44px,5vw,70px);line-height:1.2}
+  .echo .say{font-size:clamp(19px,2.1vw,29px);font-weight:700;line-height:1.7}
+  .echo .good-echo{background:var(--green-soft)}
+  .echo .bad-echo{background:var(--red-soft)}
+
+  /* quiz */
+  .quiz{width:100%;max-width:1200px;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw;align-items:start}
+  .q{
+    background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:2vh 1.6vw;cursor:pointer;user-select:none;transition:transform .15s;
+  }
+  .q:hover{transform:scale(1.015)}
+  .q .question{font-size:clamp(18px,2vw,27px);font-weight:700;display:flex;gap:.6em;align-items:baseline}
+  .q .question .no{color:var(--accent)}
+  .q .answer{
+    max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s ease;
+    font-size:clamp(17px,1.8vw,24px);font-weight:700;
+  }
+  .q .answer.yes{color:var(--green)}
+  .q .answer.no{color:var(--red)}
+  .q.open .answer{max-height:120px;margin-top:.4em}
+
+  /* controls */
+  .hud{
+    position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;z-index:50;pointer-events:none;
+  }
+  .hud > *{pointer-events:auto}
+  .pageno{font-size:16px;color:var(--soft);background:rgba(255,253,247,.9);border-radius:999px;padding:6px 16px;font-weight:700}
+  .btns{display:flex;gap:10px}
+  .btn{
+    border:none;background:rgba(255,253,247,.95);color:var(--ink);font:inherit;font-size:18px;font-weight:700;
+    border-radius:999px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn:hover{background:var(--accent-soft);color:var(--accent)}
+  .btn.arrow{font-size:22px;padding:8px 24px}
+  .dots{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:50}
+  .dots i{position:relative;width:10px;height:10px;border-radius:50%;background:#e2d4bd;transition:all .25s;cursor:pointer}
+  .dots i::after{content:"";position:absolute;inset:-10px -5px}
+  .dots i.on{background:var(--accent);width:26px;border-radius:999px}
+
+  /* 每页右上角的【备注】：给分享者看的提示 */
+  .note-btn{
+    position:absolute;top:14px;right:18px;z-index:45;
+    border:2px solid var(--gold);background:#fff8e6;color:#a2741f;font:inherit;font-size:17px;font-weight:700;
+    border-radius:999px;padding:8px 18px;min-height:46px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .slide.notes-open .note-btn{background:var(--gold);color:#fff}
+  .slide .notes{
+    display:none;position:absolute;top:70px;right:18px;z-index:44;
+    width:min(480px,88vw);max-height:calc(100% - 160px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:#fff8e6;border:2px dashed var(--gold);border-radius:18px;box-shadow:0 16px 40px rgba(120,90,50,.25);
+    padding:16px 20px;font-size:18px;line-height:1.75;color:#7a5c1e;text-align:left;
+  }
+  .slide.notes-open .notes{display:block;animation:fadeIn .2s ease}
+  .notes b{color:#a2741f}
+
+  .task-card{
+    background:var(--accent-soft);border-radius:24px;padding:2.2vh 2.4vw;max-width:1000px;width:100%;
+    font-size:clamp(19px,2.1vw,29px);line-height:1.8;font-weight:600;
+  }
+  .task-card b{color:var(--accent)}
+  .three-words{display:flex;gap:1.4vw;max-width:1100px;width:100%}
+  .three-words .card{flex:1;text-align:center;padding:2.2vh 1vw}
+  .three-words .card .emo{font-size:clamp(34px,4vw,56px)}
+  .three-words .card p{font-size:clamp(17px,1.8vw,24px);font-weight:700;margin-top:.4em;line-height:1.5}
+
+  @media (max-width:760px){
+    .split,.split.flip{flex-direction:column}
+    .face .emo{font-size:72px}
+    .story,.fact-row,.echo,.three-words{flex-direction:column}
+    .magic-grid{grid-template-columns:repeat(2,1fr)}
+    .quiz{grid-template-columns:1fr}
+    .slide{padding:70px 5vw 76px;overflow-y:auto;justify-content:flex-start}
+  }
+
+  @media print{
+    html,body{height:auto;overflow:visible}
+    .deck{height:auto}
+    .slide{display:flex!important;position:relative;inset:auto;min-height:100vh;break-after:page;animation:none}
+    .hud,.dots,.note-btn{display:none!important}
+    .slide .notes{display:block;position:static;width:auto;max-height:none;box-shadow:none}
+    .q .answer{max-height:none;margin-top:.4em}
+    .magic .hint .tap{display:none}
+    .magic .hint .use{display:inline}
+  }
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="deck" id="deck">
+
+  <!-- 0 封面 -->
+  <section class="slide">
+    <div class="cover-emoji">👋🤝😊</div>
+    <h1>做个有礼貌的好孩子</h1>
+    <p class="big-line" style="color:var(--accent)">社交礼仪小课堂</p>
+    <p class="sub">🏫 家庭小课堂 · 大约 10 分钟 · 适合一年级小朋友</p>
+    <div class="notes">💡 <b>给分享者：</b><br>
+      <b>课前准备：</b>一支铅笔或一个小玩具（第 2 页演"借东西"用）；最好请一位家人当"搭档"，一起演小熊和小兔。<br>
+      <b>节奏：</b>全程约 10 分钟。7 岁孩子注意力有限，<b>少讲道理、多让孩子说和演</b>：每页先提问，再揭晓。孩子答对了马上表扬。<br>
+      <b>注意：</b>举例时用小熊、小兔这样的角色，<b>不要点名批评</b>孩子本人或他的同学，让孩子没有压力地参与。</div>
+  </section>
+
+  <!-- 1 开场：借铅笔 -->
+  <section class="slide">
+    <span class="kicker">开 场 · 想 一 想</span>
+    <h2>它们都想借铅笔 ✏️</h2>
+    <div class="story">
+      <div class="card rude">
+        <div class="who">🐻</div>
+        <h3>小熊</h3>
+        <div class="bubble">"喂！铅笔给我！"</div>
+        <p class="act">一把抢过去，用完往桌上一扔</p>
+      </div>
+      <div class="card kind">
+        <div class="who">🐰</div>
+        <h3>小兔</h3>
+        <div class="bubble">"请问可以借我用一下吗？"</div>
+        <p class="act">用完还回来，还说了一声"谢谢！"</p>
+      </div>
+    </div>
+    <p class="big-line">如果铅笔是你的，你更愿意借给<em>谁</em>？为什么？🤔</p>
+    <div class="notes">💡 <b>给分享者：</b>和搭档分别演小熊和小兔，用真的铅笔演一遍，小熊要演得凶一点、夸张一点。然后问孩子"你愿意借给谁？为什么？"让孩子自己说出"小兔有礼貌"。最后点题："小兔做的，就是今天要学的<b>社交礼仪</b>。"（约 1 分钟）</div>
+  </section>
+
+  <!-- 2 什么是社交礼仪 -->
+  <section class="slide">
+    <span class="kicker">第 一 部 分 · 是 什 么</span>
+    <h2>什么是“社交礼仪”？</h2>
+    <div class="riddle">
+      <p class="big-line">👫 <b>社交</b>：和别人在一起、打交道</p>
+      <p class="big-line">🙇 <b>礼仪</b>：有礼貌的好做法</p>
+      <p class="big-line" style="margin-top:1vh">合起来 👉 和别人在一起时，<em>让大家都舒服</em>的好习惯</p>
+    </div>
+    <div class="fact-row">
+      <div class="card"><div class="emo">🚦</div><p>马路上有<b>红绿灯</b><br>大家都遵守，就不会撞车</p></div>
+      <div class="card"><div class="emo">🤝</div><p>和人相处有<b>礼仪</b><br>大家都遵守，就不会吵架</p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>"社交礼仪"这个词对一年级孩子有点难，重点讲最后一句："让大家都舒服的好习惯"。红绿灯的比方孩子很熟悉，可以问："如果马路上没有红绿灯，会怎么样？"（约 1 分钟）</div>
+  </section>
+
+  <!-- 3 有礼仪会怎么样 -->
+  <section class="slide">
+    <span class="kicker">第 二 部 分 · 为 什 么</span>
+    <h2>有礼貌，会怎么样？</h2>
+    <div class="split">
+      <div class="face good"><div class="emo">😊</div><p>大家都喜欢<br>和你在一起</p></div>
+      <div class="txt">
+        <div class="card good-list">
+          <div class="point"><span class="ico">🤝</span><span>能交到<b>更多好朋友</b></span></div>
+          <div class="point"><span class="ico">🙋</span><span>遇到困难，别人<b>更愿意帮你</b></span></div>
+          <div class="point"><span class="ico">🌈</span><span>大家<b>少吵架</b>，玩得开开心心</span></div>
+          <div class="point"><span class="ico">🌟</span><span>你自己心里也<b>暖暖的</b>，更自信</span></div>
+        </div>
+        <span class="note-tag">🙌 说一说：有人对你说"谢谢"的时候，你心里是什么感觉？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>可以回到开场："小兔有礼貌，所以大家都愿意借东西给它。"再让孩子说一说被人感谢、被人礼貌对待时的感觉。（约 1 分钟）</div>
+  </section>
+
+  <!-- 4 没有礼仪会怎么样 -->
+  <section class="slide">
+    <span class="kicker">第 二 部 分 · 为 什 么</span>
+    <h2>没礼貌，会怎么样？</h2>
+    <div class="split flip">
+      <div class="face bad"><div class="emo">😢</div><p>别人难过<br>自己也孤单</p></div>
+      <div class="txt">
+        <div class="card bad-list">
+          <div class="point"><span class="ico">😠</span><span>别人会<b>生气、伤心</b></span></div>
+          <div class="point"><span class="ico">🚶</span><span>小朋友<b>不想和你玩</b>了</span></div>
+          <div class="point"><span class="ico">💥</span><span>很容易<b>吵架</b>，甚至打起来</span></div>
+          <div class="point"><span class="ico">🙅</span><span>需要帮忙时，<b>没人愿意帮你</b></span></div>
+        </div>
+        <span class="note-tag">🤔 想一想：有人对你没礼貌的时候，你心里舒服吗？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>回到小熊："小熊抢铅笔，下次它再借，大家还愿意借给它吗？"让孩子换位想一想别人没礼貌时自己的感受。语气轻松些，不要变成说教。（约 1 分钟）</div>
+  </section>
+
+  <!-- 5 魔法词 -->
+  <section class="slide">
+    <span class="kicker">第 三 部 分 · 有 哪 些 礼 仪 ①</span>
+    <h2>6 个礼貌魔法词 🪄</h2>
+    <div class="magic-grid">
+      <div class="magic" onclick="this.classList.toggle('open')"><div class="emo">🙋</div><div class="word">你好</div><div class="hint"><span class="tap">👆 什么时候说？</span><span class="use">见到老师、同学、邻居时</span></div></div>
+      <div class="magic" onclick="this.classList.toggle('open')"><div class="emo">🙏</div><div class="word">请</div><div class="hint"><span class="tap">👆 什么时候说？</span><span class="use">想请别人帮忙时："请帮我……"</span></div></div>
+      <div class="magic" onclick="this.classList.toggle('open')"><div class="emo">💐</div><div class="word">谢谢</div><div class="hint"><span class="tap">👆 什么时候说？</span><span class="use">别人帮了我、送我东西时</span></div></div>
+      <div class="magic" onclick="this.classList.toggle('open')"><div class="emo">🙇</div><div class="word">对不起</div><div class="hint"><span class="tap">👆 什么时候说？</span><span class="use">做错了事、不小心碰到别人时</span></div></div>
+      <div class="magic" onclick="this.classList.toggle('open')"><div class="emo">😊</div><div class="word">没关系</div><div class="hint"><span class="tap">👆 什么时候说？</span><span class="use">别人对我说"对不起"时</span></div></div>
+      <div class="magic" onclick="this.classList.toggle('open')"><div class="emo">👋</div><div class="word">再见</div><div class="hint"><span class="tap">👆 什么时候说？</span><span class="use">分开、离开的时候</span></div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先带孩子大声念一遍 6 个词。然后一张一张点：点之前先问"什么时候说这个词？"，孩子答完再点开核对。可以玩个小游戏：你说情景（"妈妈给你倒了一杯水"），孩子抢答魔法词（"谢谢妈妈！"）。（约 1.5 分钟）</div>
+  </section>
+
+  <!-- 6 打招呼 -->
+  <section class="slide">
+    <span class="kicker">有 哪 些 礼 仪 ②</span>
+    <h2>见面打招呼，分开说再见</h2>
+    <div class="split">
+      <div class="face"><div class="emo">🙋‍♀️</div><p>"王老师好！"</p></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">👀</span><span><b>眼睛</b>看着对方</span></div>
+          <div class="point"><span class="ico">😊</span><span>脸上带着<b>微笑</b></span></div>
+          <div class="point"><span class="ico">🗣️</span><span>声音<b>响亮</b>："老师好！""阿姨好！"</span></div>
+          <div class="point"><span class="ico">👋</span><span>离开时<b>挥挥手</b>："再见！"</span></div>
+        </div>
+        <span class="note-tag">🙌 一起练：转过身，看着旁边的人说一声"你好！"</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>让孩子和每位家人都练一次"看眼睛 + 微笑 + 问好"。害羞的孩子可以先从点头微笑开始，不要勉强。<br><b>孩子可能问：</b>"陌生人也要打招呼吗？"——可以有礼貌，但不跟陌生人走、不要陌生人的东西，有事先找爸爸妈妈。（约 1 分钟）</div>
+  </section>
+
+  <!-- 7 排队、轮流、分享 -->
+  <section class="slide">
+    <span class="kicker">有 哪 些 礼 仪 ③</span>
+    <h2>排队、轮流、会分享</h2>
+    <div class="split flip">
+      <div class="face"><div class="emo">🧒🧒🧒</div><p>一个接一个</p></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🚶</span><span><b>排队</b>，不插队</span></div>
+          <div class="point"><span class="ico">🔄</span><span>好玩的玩具<b>轮流玩</b>：你玩一会儿，我玩一会儿</span></div>
+          <div class="point"><span class="ico">✋</span><span>借东西<b>先问</b>，用完<b>还回去</b>，说"谢谢"</span></div>
+          <div class="point"><span class="ico">🍪</span><span>有好吃的，愿意<b>分一点</b>给朋友</span></div>
+        </div>
+        <span class="note-tag">🤔 想一想：滑滑梯前已经有人在排队，你该怎么做？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>拿出铅笔或小玩具，让孩子演一次"有礼貌地借东西"：先问"可以借我吗？"→ 用完还回去 →"谢谢！"。再换孩子当"主人"，体验被礼貌对待的感觉。（约 1 分钟）</div>
+  </section>
+
+  <!-- 8 认真听 -->
+  <section class="slide">
+    <span class="kicker">有 哪 些 礼 仪 ④</span>
+    <h2>别人说话，我认真听</h2>
+    <div class="split">
+      <div class="face"><div class="emo">👂</div><p>听完再说</p></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🤐</span><span>别人说话时，<b>不插嘴</b>，等他说完</span></div>
+          <div class="point"><span class="ico">✋</span><span>上课想发言，<b>先举手</b></span></div>
+          <div class="point"><span class="ico">🤫</span><span>在图书馆、医院、电影院，<b>小声说话</b></span></div>
+          <div class="point"><span class="ico">🚫</span><span><b>不说难听的话</b>，不给别人起外号</span></div>
+        </div>
+        <span class="note-tag">🙋 如果大人正在聊天，你有急事怎么办？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>底下这个问题的答案：轻轻拍一下大人，说"打扰一下"，等大人看你再说。可以和搭档演一次"妈妈在打电话，孩子大喊妈妈妈妈"和"轻轻拍一下"的对比。（约 1 分钟）</div>
+  </section>
+
+  <!-- 9 什么是尊重 -->
+  <section class="slide">
+    <span class="kicker">第 四 部 分 · 尊 重</span>
+    <h2>什么是“尊重”？</h2>
+    <div class="riddle">
+      <p class="big-line">尊重，就是把<em>别人的感受</em>，<br>当成和<em>自己的</em>一样重要 ❤️</p>
+    </div>
+    <div class="three-words">
+      <div class="card"><div class="emo">💗</div><p>别人的<br>心情</p></div>
+      <div class="card"><div class="emo">🎒</div><p>别人的<br>东西</p></div>
+      <div class="card"><div class="emo">🧍</div><p>别人的<br>身体</p></div>
+      <div class="card"><div class="emo">💭</div><p>别人的<br>想法</p></div>
+    </div>
+    <p class="big-line">它们和你的一样，<b>都很重要</b>！</p>
+    <div class="notes">💡 <b>给分享者：</b>前面学的礼貌，是"做法"；尊重，是"心里怎么想"——心里在乎别人，才会自然地有礼貌。四张卡片带孩子一起念："别人的心情很重要，别人的东西很重要……"（约 1 分钟）</div>
+  </section>
+
+  <!-- 10 怎么尊重别人 -->
+  <section class="slide">
+    <span class="kicker">第 四 部 分 · 尊 重</span>
+    <h2>怎样尊重别人？</h2>
+    <div class="wide">
+      <div class="card">
+        <div class="point"><span class="ico">👂</span><span>别人说话，<b>认真听完</b></span></div>
+        <div class="point"><span class="ico">😶</span><span><b>不嘲笑</b>别人：说错话、摔倒了、长得不一样，都不笑话</span></div>
+        <div class="point"><span class="ico">🚪</span><span>别人的东西<b>先问再拿</b>，进别人房间<b>先敲门</b></span></div>
+        <div class="point"><span class="ico">✋</span><span>别人说"<b>不要</b>"，就马上<b>停下来</b>（比如不想被挠痒痒）</span></div>
+        <div class="point"><span class="ico">🌍</span><span>每个人都<b>不一样</b>：喜欢的颜色、爱吃的菜、说话的口音，都很好</span></div>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>"别人说不要就停下"很重要，同时告诉孩子：<b>反过来也一样</b>，别人对你做你不喜欢的事，你也可以大声说"不要"。"每个人都不一样"可以举家里的例子：爸爸爱吃辣、妈妈不爱吃辣，都没关系。（约 1.5 分钟）</div>
+  </section>
+
+  <!-- 11 为什么要尊重 -->
+  <section class="slide">
+    <span class="kicker">第 四 部 分 · 尊 重</span>
+    <h2>为什么要尊重别人？</h2>
+    <div class="echo">
+      <div class="card good-echo">
+        <div class="mtn">🏔️😊</div>
+        <p class="say">对着山谷喊："你好！"<br>山谷回答："<b style="color:var(--green)">你好！</b>"</p>
+      </div>
+      <div class="card bad-echo">
+        <div class="mtn">🏔️😣</div>
+        <p class="say">对着山谷喊："讨厌鬼！"<br>山谷回答："<b style="color:var(--red)">讨厌鬼！</b>"</p>
+      </div>
+    </div>
+    <div class="wide">
+      <div class="card">
+        <div class="point"><span class="ico">💔</span><span>每个人都有<b>感受</b>，被嘲笑、被欺负，心里会疼</span></div>
+        <div class="point"><span class="ico">🔁</span><span>你<b>尊重</b>别人，别人也会<b>尊重</b>你</span></div>
+      </div>
+    </div>
+    <p class="big-line">自己不喜欢的事，<em>也不要对别人做</em></p>
+    <div class="notes">💡 <b>给分享者：</b>回声山谷是这一段的重点：可以和搭档演"回声"，孩子喊一句，搭档学一句。最后一句就是"己所不欲，勿施于人"，不用讲原文，用孩子能懂的话说就行。（约 1 分钟）</div>
+  </section>
+
+  <!-- 12 小游戏：对不对 -->
+  <section class="slide">
+    <span class="kicker">小 游 戏（先 猜 👍👎，再 点 卡 片 看 答 案）</span>
+    <h2>这样做，对不对？</h2>
+    <div class="quiz">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>同学摔倒了，大家哈哈大笑。</div><div class="answer no">👎 不对！应该问"你没事吧？"，扶他起来。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>不小心踩到别人的脚，马上说"对不起"。</div><div class="answer yes">👍 对！做错了事，勇敢说"对不起"。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>想玩同学的积木，直接拿过来。</div><div class="answer no">👎 不对！先问"可以借我玩一下吗？"，同意了再玩。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>外婆给我夹菜，我说"谢谢外婆"。</div><div class="answer yes">👍 对！别人对我好，要说"谢谢"。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">5️⃣</span>好朋友说"别挠我了"，我还继续挠。</div><div class="answer no">👎 不对！别人说"不要"，就要马上停下来。</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">6️⃣</span>新同学一个人站着，我过去说"一起玩吧！"</div><div class="answer yes">👍 对！主动邀请，让新同学不孤单。</div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>念完一题，请大家一起用大拇指投票：觉得对就竖 👍，不对就 👎，再点开卡片揭晓。答"不对"的题，追问一句"那应该怎么做？"，让孩子自己说出正确做法。（约 2 分钟）</div>
+  </section>
+
+  <!-- 13 约定 -->
+  <section class="slide">
+    <span class="kicker">下 课 前 的 约 定</span>
+    <h2>我要做礼貌小达人 🌟</h2>
+    <div class="task-card">
+      🌞 每天早上，见到老师和同学主动说<b>"早上好"</b><br>
+      💐 每天至少说<b> 3 次"谢谢"</b><br>
+      🏠 放学回家讲一讲：今天我对谁<b>有礼貌</b>了？
+    </div>
+    <div class="three-words">
+      <div class="card"><div class="emo">🪄</div><p>魔法词<br>常常说</p></div>
+      <div class="card"><div class="emo">🔄</div><p>排队轮流<br>会分享</p></div>
+      <div class="card"><div class="emo">👂</div><p>认真听<br>不插嘴</p></div>
+      <div class="card"><div class="emo">❤️</div><p>尊重别人<br>的感受</p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>带孩子把下面四张卡片齐声念一遍。接下来几天，看到孩子主动问好、说谢谢，及时具体地表扬（"你刚才对阿姨说谢谢，真有礼貌！"），比讲道理更管用。大人也要做到，孩子会照着学。（约 1 分钟）</div>
+  </section>
+
+  <!-- 14 结尾 -->
+  <section class="slide">
+    <div class="cover-emoji">🙇🌟🤝</div>
+    <h1>谢谢观看！</h1>
+    <p class="big-line">大家有什么<em>问题</em>吗？🙋</p>
+  </section>
+
+</div>
+
+<div class="hud">
+  <span class="pageno" id="pageno">1 / 15</span>
+  <div class="btns">
+    <button class="btn" id="fsBtn" onclick="toggleFS()">⛶ 全屏</button>
+    <button class="btn arrow" onclick="go(-1)">←</button>
+    <button class="btn arrow" onclick="go(1)">→</button>
+  </div>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((s,i)=>{
+    const d=document.createElement('i');d.onclick=()=>show(i);dots.appendChild(d);
+    if(s.querySelector('.notes')){
+      const b=document.createElement('button');
+      b.className='note-btn';b.type='button';b.textContent='📝 备注';
+      b.onclick=e=>{e.stopPropagation();s.classList.toggle('notes-open')};
+      s.appendChild(b);
+    }
+  });
+  function closeNotes(){slides.forEach(s=>s.classList.remove('notes-open'))}
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    closeNotes();
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+    document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;
+  }
+  function go(d){show(cur+d)}
+  const root=document.documentElement;
+  const canFS=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  if(!canFS)document.getElementById('fsBtn').style.display='none';
+  function toggleFS(){
+    if(!canFS)return;
+    if(!(document.fullscreenElement||document.webkitFullscreenElement))(root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    else (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }
+  document.addEventListener('click',e=>{if(!e.target.closest('.notes,.note-btn'))closeNotes()});
+  addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+    else if(e.key==='n'||e.key==='N')slides[cur].querySelector('.note-btn')?.click();
+    else if(e.key==='Escape')closeNotes();
+  });
+  let sx=0,sy=0,swipe=false;
+  addEventListener('touchstart',e=>{
+    swipe=!e.target.closest('.notes,input,.no-swipe');
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+  },{passive:true});
+  addEventListener('touchend',e=>{
+    if(!swipe)return;
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);
+  },{passive:true});
+  show(0);
+</script>
+</body>
+</html>

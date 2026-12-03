@@ -9,6 +9,7 @@
 - [全家人的吃饭小课堂 · 膳食营养](https://lhtin.github.io/html/%E8%86%B3%E9%A3%9F%E8%90%A5%E5%85%BB%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [自行车骑行小课堂](https://lhtin.github.io/html/%E8%87%AA%E8%A1%8C%E8%BD%A6%E9%AA%91%E8%A1%8C%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [家庭跑步小课堂](https://lhtin.github.io/html/%E8%B7%91%E6%AD%A5%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
+- [做个有礼貌的好孩子 · 社交礼仪小课堂](https://lhtin.github.io/html/%E7%A4%BE%E4%BA%A4%E7%A4%BC%E4%BB%AA%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 
 ## 实用工具
 
