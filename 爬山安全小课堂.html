@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>户外爬山安全小课堂 · 家庭分享</title>
+<style>
+  :root{
+    --bg:#FFFDF7; --panel:#FFFFFF; --ink:#2C2620; --soft:#5C534A; --line:#E8DFD0;
+    --accent:#E0703C; --accent-soft:#FDEEE4; --green:#3E8E63; --green-soft:#E7F3EB;
+    --red:#C4453B; --red-soft:#FBE9E7; --blue:#3B78B5; --blue-soft:#E8F0F8;
+    --yellow:#F2C14E; --gold:#c99a3f;
+    --shadow:0 10px 30px rgba(120,90,50,.14);
+    --radius:28px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .deck{position:relative;width:100%;height:100vh;height:100dvh}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:72px 5vw 76px;align-items:center;justify-content:center;gap:2.2vh;
+  }
+  .slide.active{display:flex;animation:fadeIn .45s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:700;font-size:clamp(14px,1.6vw,20px);padding:.4em 1.2em;border-radius:999px;letter-spacing:.15em;
+  }
+  .kicker.good{background:var(--green-soft);color:var(--green)}
+  .kicker.bad{background:var(--red-soft);color:var(--red)}
+  .kicker.rule{background:var(--blue-soft);color:var(--blue)}
+  .kicker.open{background:#EFE8DE;color:#7A6A58}
+  h1{font-size:clamp(34px,5.2vw,72px);line-height:1.25;text-align:center;font-weight:800}
+  h2{font-size:clamp(26px,3.4vw,48px);line-height:1.3;text-align:center;font-weight:800}
+  h2 em{font-style:normal;color:var(--accent)}
+  .sub{font-size:clamp(17px,1.9vw,26px);color:var(--soft);text-align:center}
+  .big-line{font-size:clamp(22px,2.6vw,38px);font-weight:700;text-align:center;line-height:1.6}
+  .big-line em{font-style:normal;color:var(--accent)}
+  .big-line.red em{color:var(--red)}
+  .big-emoji{font-size:clamp(80px,13vw,170px);line-height:1}
+
+  .hero-mt{width:clamp(220px,30vw,400px);height:auto}
+  .chips{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center}
+  .chip{
+    background:var(--panel);border:2px solid var(--line);border-radius:999px;
+    padding:.35em 1.2em;font-size:clamp(16px,1.8vw,24px);font-weight:700;color:var(--soft);
+  }
+
+  .split{display:flex;width:100%;max-width:1200px;gap:3vw;align-items:center;flex:1;min-height:0}
+  .pic{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:100%}
+  .pic .emoji-pic{
+    width:min(100%,42vh);aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--panel);border-radius:50%;box-shadow:var(--shadow);font-size:clamp(90px,14vw,190px);line-height:1;
+  }
+  .pic .emoji-pic small{font-size:clamp(18px,2vw,28px);font-weight:800;color:var(--soft);margin-top:.5em}
+  .txt{flex:1.3;min-width:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center}
+
+  .card{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:2.6vh 2vw;width:100%;
+  }
+  .point{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(19px,2.1vw,30px);line-height:1.6;font-weight:600}
+  .point + .point{margin-top:1.3vh}
+  .point .ico{flex:none;font-size:1.25em;line-height:1.35}
+  .point b{color:var(--accent)}
+  .point.sm{font-size:clamp(17px,1.8vw,26px)}
+  .note-tag{
+    align-self:flex-start;background:var(--green-soft);color:#2f6b4a;border-radius:16px;
+    padding:.5em 1.1em;font-size:clamp(15px,1.5vw,21px);font-weight:700;
+  }
+  .note-tag.center{align-self:center}
+  .note-tag.warn{background:var(--red-soft);color:var(--red)}
+  .note-tag.blue{background:var(--blue-soft);color:var(--blue)}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:100%;max-width:1200px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;width:100%;max-width:1200px}
+  .grid3 .card,.grid4 .card{text-align:center;padding:3vh 1.4vw}
+  .emoji{font-size:clamp(38px,4.5vw,64px);line-height:1.2}
+  .grid3 h3,.grid4 h3{font-size:clamp(19px,2.1vw,30px);margin:.45em 0 .35em}
+  .grid3 p,.grid4 p{font-size:clamp(15px,1.6vw,22px);color:var(--soft);line-height:1.6}
+  .grid3 p b,.grid4 p b{color:var(--accent)}
+  .card.red{border:3px solid var(--red);background:#FFFAF9}
+  .card.red h3{color:var(--red)}
+  .card.green{border:3px solid var(--green);background:#F8FCF9}
+  .card.green h3{color:var(--green)}
+  .card.blue{border:3px solid var(--blue)}
+  .card.blue h3{color:var(--blue)}
+
+  /* 走丢四字诀 */
+  .step .w{font-size:clamp(26px,3.2vw,46px);font-weight:800;color:var(--accent);margin:.2em 0;letter-spacing:.1em}
+  .step .no{
+    display:inline-block;font-size:clamp(14px,1.4vw,19px);font-weight:800;color:#fff;background:var(--accent);
+    border-radius:999px;padding:.15em .8em;
+  }
+
+  /* quiz */
+  .quiz{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:1.4vh}
+  .quiz.two{max-width:1200px;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw;align-items:start}
+  .q{
+    background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:1.6vh 1.6vw;cursor:pointer;user-select:none;transition:transform .15s;
+  }
+  .q:hover{transform:scale(1.015)}
+  .q .question{font-size:clamp(18px,2vw,27px);font-weight:700;display:flex;gap:.6em;align-items:baseline}
+  .q .question .no{color:var(--accent)}
+  .q .answer{
+    max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s ease;
+    font-size:clamp(17px,1.8vw,24px);color:var(--green);font-weight:700;
+  }
+  .q .answer.x{color:var(--red)}
+  .q.open .answer{max-height:120px;margin-top:.5em}
+
+  /* 背包游戏 */
+  .pack{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vh 1.2vw;width:100%;max-width:1150px}
+  .pack .it{
+    background:var(--panel);border:3px solid transparent;border-radius:22px;box-shadow:var(--shadow);
+    padding:1.8vh .8vw;text-align:center;cursor:pointer;user-select:none;transition:transform .15s,background .3s,border-color .3s;
+  }
+  .pack .it:hover{transform:scale(1.03)}
+  .pack .e{font-size:clamp(36px,4.4vw,60px);line-height:1.2}
+  .pack .n{font-size:clamp(17px,1.9vw,26px);font-weight:800;margin-top:.2em}
+  .pack .a{max-height:0;overflow:hidden;font-size:clamp(14px,1.45vw,20px);font-weight:700;line-height:1.45;transition:max-height .4s ease,margin .4s ease}
+  .pack .it.open .a{max-height:90px;margin-top:.4em}
+  .pack .it.yes.open{border-color:var(--green);background:#F8FCF9}
+  .pack .it.yes .a{color:var(--green)}
+  .pack .it.no.open{border-color:var(--red);background:#FFFAF9}
+  .pack .it.no .a{color:var(--red)}
+
+  /* 对错卡 */
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:1.8vw;width:100%;max-width:1150px}
+  .yn > div{border-radius:var(--radius);padding:2.4vh 2vw;box-shadow:var(--shadow)}
+  .yn .y{background:var(--green-soft);border:3px solid var(--green)}
+  .yn .n{background:var(--red-soft);border:3px solid var(--red)}
+  .yn h4{font-size:clamp(22px,2.4vw,34px);margin-bottom:.3em}
+  .yn .y h4{color:var(--green)}
+  .yn .n h4{color:var(--red)}
+  .yn ul{list-style:none}
+  .yn li{font-size:clamp(17px,1.9vw,27px);font-weight:600;line-height:1.5;padding:.3em 0}
+
+  .task-card{
+    background:var(--accent-soft);border-radius:24px;padding:2.2vh 2.4vw;max-width:950px;width:100%;
+    font-size:clamp(19px,2.1vw,29px);line-height:1.8;font-weight:600;text-align:center;
+  }
+  .task-card b{color:var(--accent)}
+
+  /* 约定 */
+  .promise{
+    background:#FFF9EC;border:4px solid var(--yellow);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:3vh 3vw;width:100%;max-width:1000px;
+  }
+  .promise ol{padding-left:1.6em}
+  .promise li{font-size:clamp(22px,2.7vw,38px);font-weight:800;line-height:1.5;margin:.35em 0}
+  .promise li::marker{color:var(--accent)}
+
+  /* controls */
+  .hud{
+    position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;z-index:50;pointer-events:none;
+  }
+  .hud > *{pointer-events:auto}
+  .pageno{font-size:16px;color:var(--soft);background:rgba(255,253,247,.9);border-radius:999px;padding:6px 16px;font-weight:700}
+  .btns{display:flex;gap:10px}
+  .btn{
+    border:none;background:rgba(255,253,247,.95);color:var(--ink);font:inherit;font-size:18px;font-weight:700;
+    border-radius:999px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn:hover{background:var(--accent-soft);color:var(--accent)}
+  .btn.arrow{font-size:22px;padding:8px 24px}
+  .dots{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:50}
+  .dots i{position:relative;width:10px;height:10px;border-radius:50%;background:#e2d4bd;transition:all .25s;cursor:pointer}
+  .dots i::after{content:"";position:absolute;inset:-10px -5px}
+  .dots i.on{background:var(--accent);width:26px;border-radius:999px}
+
+  /* 每页右上角的【备注】：给分享者看的提示 */
+  .note-btn{
+    position:absolute;top:14px;right:18px;z-index:45;
+    border:2px solid var(--gold);background:#fff8e6;color:#a2741f;font:inherit;font-size:17px;font-weight:700;
+    border-radius:999px;padding:8px 18px;min-height:46px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .slide.notes-open .note-btn{background:var(--gold);color:#fff}
+  .slide .notes{
+    display:none;position:absolute;top:70px;right:18px;z-index:44;
+    width:min(480px,88vw);max-height:calc(100% - 160px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:#fff8e6;border:2px dashed var(--gold);border-radius:18px;box-shadow:0 16px 40px rgba(120,90,50,.25);
+    padding:16px 20px;font-size:18px;line-height:1.75;color:#7a5c1e;text-align:left;
+  }
+  .slide.notes-open .notes{display:block;animation:fadeIn .2s ease}
+  .notes b{color:#a2741f}
+
+  @media (max-width:760px){
+    .split{flex-direction:column}
+    .pic .emoji-pic{width:min(100%,28vh)}
+    .yn,.quiz.two{grid-template-columns:1fr;gap:1.2vh}
+    .grid3{grid-template-columns:1fr;gap:1.2vh}
+    .grid4,.pack{grid-template-columns:1fr 1fr;gap:1.2vh}
+    .slide{padding:70px 5vw 76px;overflow-y:auto;justify-content:flex-start}
+  }
+
+  @media print{
+    html,body{height:auto;overflow:visible}
+    .deck{height:auto}
+    .slide{display:flex!important;position:relative;inset:auto;min-height:100vh;break-after:page;animation:none}
+    .hud,.dots,.note-btn{display:none!important}
+    .slide .notes{display:block;position:static;width:auto;max-height:none;box-shadow:none}
+    .q .answer{max-height:none;margin-top:.5em}
+    .pack .a{max-height:none;margin-top:.4em}
+  }
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="deck" id="deck">
+
+  <!-- 0 封面 -->
+  <section class="slide">
+    <svg class="hero-mt" viewBox="0 0 120 70" fill="none" stroke="#E0703C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="100" cy="16" r="7" fill="#F2C14E" stroke="#F2C14E"/>
+      <path d="M6 64 L46 16 L68 42 L82 28 L114 64 Z" fill="#FDEEE4"/>
+      <path d="M37 27 L46 16 L55 27 L50 24 L46 29 L42 24 Z" fill="#fff"/>
+      <path d="M46 16 L46 4"/>
+      <path d="M46 4 L56 7 L46 10" fill="#E0703C"/>
+      <path d="M18 64 Q34 52 46 56 T76 50 T104 64" stroke-dasharray="3 4" stroke="#3E8E63"/>
+    </svg>
+    <h1>户外爬山安全小课堂</h1>
+    <p class="sub">🏠 家庭小课堂 · 大约 12 分钟 · 适合一年级小朋友和全家</p>
+    <div class="chips">
+      <span class="chip">🎒 出发前</span>
+      <span class="chip">🥾 路上</span>
+      <span class="chip">🌳 走丢了</span>
+      <span class="chip">⚡ 遇到危险</span>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>
+      <b>时间</b>：约 12 分钟。开场 1′ → 出发前 3′（含背包游戏）→ 路上 3′ → 走丢了 2′ → 遇到危险 1′ → 小测验和演练 2′ → 约定 1′。<br>
+      <b>道具</b>：一个口哨；一个小背包，里面放几样真东西（水壶、帽子、创可贴、一包小零食），再放一个大玩具；白板；几颗糖或星星贴纸当奖励。<br>
+      <b>别超时</b>：时间紧就把"天气变了"那页一句话带过，核心（<b>夹心饼干 + 不乱吃不乱摸 + 走丢四字诀</b>）一定要留。<br>
+      <b>出门前的家长功课</b>（课上可以顺带说给长辈听）：出发当天给孩子拍一张全身照（记下穿什么衣服），走散时给工作人员看；孩子口袋里放一张写着家长电话的卡片。
+    </div>
+  </section>
+
+  <!-- 1 开场：山上和小区不一样 -->
+  <section class="slide">
+    <span class="kicker open">开 场 · 想 一 想（点 一 下 出 答 案）</span>
+    <h2>山上和咱们小区，有什么不一样？⛰️</h2>
+    <div class="quiz">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>山上的路，和小区的路一样平吗？</div><div class="answer">👉 不一样！有石头、树根、台阶，下过雨还特别滑 🪨</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>在山上口渴了，能马上买到水吗？</div><div class="answer">👉 很多地方没有小卖部，水要自己背上去 💧</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>在山上走丢了，大人好找吗？</div><div class="answer">👉 很难找！树多、路多，有的地方手机还没信号 📵</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>在山上摔伤了，医院近吗？</div><div class="answer">👉 离得很远，救护车也开不上来 🚑</div></div>
+    </div>
+    <p class="big-line">所以爬山前，先学会<em>保护自己</em> 🛡️</p>
+    <div class="notes">💡 <b>给分享者：</b>开头先问："谁爬过山？山上好玩吗？"让小朋友说说看到过什么（松鼠、瀑布、山顶的风……），先把兴趣勾起来。<br>然后一题一题问，等他答了再点开。四题的意思只有一个：<b>山上不像家门口，出了事帮手少、离得远</b>，所以要自己多小心。语气轻松，别吓人。（约 1 分钟）</div>
+  </section>
+
+  <!-- 2 今天讲四件事 -->
+  <section class="slide">
+    <span class="kicker open">开 场</span>
+    <h2>今天咱们讲四件事</h2>
+    <div class="grid4">
+      <div class="card blue"><div class="emoji">🎒</div><h3>出发前</h3><p>看天气 · 穿对衣服<br>装好小背包</p></div>
+      <div class="card green"><div class="emoji">🥾</div><h3>路上</h3><p>跟紧大人 · 走稳当<br>不乱吃不乱摸</p></div>
+      <div class="card"><div class="emoji">🌳</div><h3>走丢了</h3><p>停 · 抱 · 吹 · 喊</p></div>
+      <div class="card red"><div class="emoji">⚡</div><h3>遇到危险</h3><p>打雷 · 大雨 · 大雾</p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>🖍️ <b>白板：</b>画一座大山（一个大三角），山脚写"出发前"，半山腰写"路上"，旁边画一棵小树写"走丢了"，山顶画一朵带闪电的云写"危险"。后面讲到哪一段，就在山上对应的位置打个勾。</div>
+  </section>
+
+  <!-- 3 出发前① 看天气、说去向 -->
+  <section class="slide">
+    <span class="kicker rule">第 一 部 分 · 出 发 前</span>
+    <h2>① 出门前，先做三件事</h2>
+    <div class="grid3">
+      <div class="card blue"><div class="emoji">🌤️</div><h3>看天气</h3><p>下雨、打雷、刮大风、<br>特别热的天<br><b>改天再去</b></p></div>
+      <div class="card blue"><div class="emoji">📢</div><h3>告诉家里人</h3><p>去哪座山、<br>和谁去、<br><b>几点回来</b></p></div>
+      <div class="card blue"><div class="emoji">⏰</div><h3>早去早回</h3><p>早上出发，<br><b>天黑前一定下山</b></p></div>
+    </div>
+    <span class="note-tag center">🙋 今天的天气，适合去爬山吗？</span>
+    <div class="notes">💡 <b>给分享者：</b>可以当场打开手机天气给小朋友看："你看，明天有雨，那咱们就不去了，换个晴天。"<br>"告诉家里人"是说给全家听的：哪怕是外婆在家、我们出去爬山，也要说清楚去哪、几点回，<b>到点没回来，家里人才知道要找</b>。<br>山里天黑得比城里早，树一挡，下午四五点就暗了。（出发前这一部分一共约 3 分钟）</div>
+  </section>
+
+  <!-- 4 出发前② 穿对衣服 -->
+  <section class="slide">
+    <span class="kicker rule">出 发 前</span>
+    <h2>② 穿对衣服和鞋子</h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic">👟<small>防滑运动鞋</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">👟</span><span>穿<b>防滑的运动鞋</b>，不穿凉鞋、拖鞋、新皮鞋</span></div>
+          <div class="point"><span class="ico">👖</span><span>穿<b>长裤</b>，防树枝刮、防蚊子虫子咬</span></div>
+          <div class="point"><span class="ico">🧡</span><span>衣服要<b>颜色鲜艳</b>：红、橙、黄，远远就能看见</span></div>
+          <div class="point"><span class="ico">🧥</span><span>山上风大更冷，<b>多带一件外套</b></span></div>
+        </div>
+        <span class="note-tag">🙋 你最亮的那件衣服是什么颜色？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>穿鲜艳衣服的理由要讲清楚："山上到处是绿树和石头，你穿绿衣服、灰衣服，躲在树后面大人就看不见；穿红的黄的，远远一眼就找到你。"<br>鞋子最重要：凉鞋会进石子、拖鞋一滑就掉，下山时脚趾还会顶得疼。<br>🖍️ <b>白板：</b>画一只鞋，鞋底画几道锯齿，写"防滑"。</div>
+  </section>
+
+  <!-- 5 出发前③ 背包游戏 -->
+  <section class="slide">
+    <span class="kicker">出 发 前 · 小 游 戏（点 一 下 看 答 案）</span>
+    <h2>③ 我的小背包，装还是不装？🎒</h2>
+    <div class="pack">
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">💧</div><div class="n">水壶</div><div class="a">✅ 一定要带</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🍫</div><div class="n">小零食</div><div class="a">✅ 饿了补力气</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🧢</div><div class="n">帽子</div><div class="a">✅ 防太阳晒</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🧥</div><div class="n">外套 · 雨衣</div><div class="a">✅ 防冷又防雨</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">📣</div><div class="n">口哨</div><div class="a">✅ 走丢了用</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🩹</div><div class="n">创可贴</div><div class="a">✅ 擦破皮用</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🪪</div><div class="n">电话小卡片</div><div class="a">✅ 写着家长电话</div></div>
+      <div class="it no" onclick="this.classList.toggle('open')"><div class="e">🧸</div><div class="n">大玩具熊</div><div class="a">❌ 太大，占地方</div></div>
+      <div class="it no" onclick="this.classList.toggle('open')"><div class="e">🍉</div><div class="n">大西瓜</div><div class="a">❌ 太重，背不动</div></div>
+      <div class="it no" onclick="this.classList.toggle('open')"><div class="e">🎮</div><div class="n">游戏机</div><div class="a">❌ 边走边玩会摔</div></div>
+    </div>
+    <p class="big-line">小背包要<em>轻</em>，装的都是<em>有用的</em></p>
+    <div class="notes">💡 <b>给分享者：</b>一张一张指着问"这个装不装？"，让小朋友喊"装！"或"不装！"，再点开卡片核对。答对发一颗星星贴纸。<br>🙌 <b>互动：</b>拿出事先准备的小背包，让小朋友<b>自己往里装</b>，看他会不会把玩具也塞进去，再一起挑出来。<br>口哨先别吹，留到"走丢了"那页再用。</div>
+  </section>
+
+  <!-- 6 路上① 夹心饼干 -->
+  <section class="slide">
+    <span class="kicker good">第 二 部 分 · 路 上</span>
+    <h2>① 跟紧大人，做个<em>"夹心饼干"</em> 🍪</h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic" style="font-size:clamp(44px,5.4vw,76px)">🧑🧒👩<small>大人 · 我 · 大人</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🍪</span><span>走在<b>两个大人中间</b>：一个在前面带路，一个在后面跟着</span></div>
+          <div class="point"><span class="ico">👀</span><span>一抬头，就能<b>看见大人</b></span></div>
+          <div class="point"><span class="ico">🚫</span><span>不跑到最前面，<b>不掉在最后面</b></span></div>
+          <div class="point"><span class="ico">🗣️</span><span>想停下、想上厕所，<b>先说一声</b></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>"夹心饼干"是这一段的口诀，让小朋友跟着说两遍："我是夹心，大人是饼干。"<br>🙌 <b>互动：</b>让爸爸和妈妈（或外婆）在客厅前后站好，小朋友站中间，三个人一起走一小圈。<br>强调"先说一声"：很多走散，都是孩子蹲下看虫子、大人没注意就往前走了。（路上这一部分一共约 3 分钟）<br>🖍️ <b>白板：</b>画三个小人排成一队，中间那个画小一点，外面画一个饼干的框。</div>
+  </section>
+
+  <!-- 7 路上② 走稳当 -->
+  <section class="slide">
+    <span class="kicker good">路 上</span>
+    <h2>② 走路不看景，看景不走路 👣</h2>
+    <div class="yn">
+      <div class="y">
+        <h4>✅ 要这样</h4>
+        <ul>
+          <li>🛤️ 走<b>大路</b>、走台阶</li>
+          <li>⛰️ 靠着<b>山的那一边</b>走</li>
+          <li>🐢 下山<b>小步慢慢走</b>，扶着栏杆</li>
+          <li>📸 想看风景，<b>先停下来</b>再看</li>
+        </ul>
+      </div>
+      <div class="n">
+        <h4>❌ 不能这样</h4>
+        <ul>
+          <li>🏃 在山路上<b>跑、跳、追着玩</b></li>
+          <li>🚧 翻栏杆，<b>去悬崖边</b>看</li>
+          <li>🌿 钻<b>没有路</b>的"小近道"</li>
+          <li>🪨 往山下<b>扔石头</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先教口诀："走路不看景，看景不走路。"边走边东张西望，脚下一个石头就绊倒了。<br>"上山容易下山难"：下山时人会不由自主越走越快，一定要<b>小步走</b>，膝盖微微弯着。<br>扔石头：下面可能有人，一块小石头从高处滚下去，砸到人很危险。<br>🖍️ <b>白板：</b>画一条山路，一边是山（画斜线），一边是悬崖（画波浪表示深），小人画在靠山的那一边。</div>
+  </section>
+
+  <!-- 8 路上③ 不乱吃不乱摸 -->
+  <section class="slide">
+    <span class="kicker good">路 上</span>
+    <h2>③ 不认识的东西：<em>不吃 · 不摸 · 不惹</em></h2>
+    <div class="grid4">
+      <div class="card"><div class="emoji">🍄</div><h3>蘑菇 · 野果</h3><p>再好看也<b>不吃</b><br>有的有毒</p></div>
+      <div class="card"><div class="emoji">🌿</div><h3>不认识的草</h3><p><b>不乱摸</b><br>有的会扎手、<br>让皮肤又痒又疼</p></div>
+      <div class="card"><div class="emoji">🐍</div><h3>看到蛇</h3><p><b>不追、不打</b><br>站住，慢慢往后退<br>告诉大人</p></div>
+      <div class="card"><div class="emoji">🐝</div><h3>看到蜂窝</h3><p><b>绕远走</b><br>不扔石头、<br>蜂飞过来别拍它</p></div>
+    </div>
+    <span class="note-tag center">🐒 遇到猴子、松鼠：远远看，不喂食，不去摸</span>
+    <div class="notes">💡 <b>给分享者：</b>蘑菇这条最要紧：<b>颜色鲜艳的、灰灰白白的，都可能有毒</b>，连大人都分不清，所以一律不吃。<br>蛇：蛇一般不会主动追人，你不惹它，它也怕你。走路时脚步重一点，蛇听到动静会自己躲开。<br>蜂：如果被一群蜂追，用衣服<b>护住头和脸，赶紧离开</b>，不要原地乱拍；被蜇了马上告诉大人。<br>🙌 <b>互动：</b>大人说"红红的野果子"，小朋友喊"不吃！"；大人说"毛毛虫"，小朋友喊"不摸！"；大人说"马蜂窝"，小朋友喊"不惹！"</div>
+  </section>
+
+  <!-- 9 路上④ 身体的信号 -->
+  <section class="slide">
+    <span class="kicker good">路 上</span>
+    <h2>④ 身体说"停"，我们就停 💧</h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic">😮‍💨<small>累了就歇一歇</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">💧</span><span><b>小口多次</b>喝水，别等渴得不行才喝</span></div>
+          <div class="point"><span class="ico">🍫</span><span>肚子饿了、腿软了，<b>吃点小零食</b></span></div>
+          <div class="point"><span class="ico">🙋</span><span>累了就说<b>"我想歇一下"</b>，不丢人</span></div>
+          <div class="point"><span class="ico">🤕</span><span>摔破皮、脚磨疼、头晕，<b>马上告诉大人</b></span></div>
+        </div>
+        <span class="note-tag">👵 外婆爬山：慢慢走，带根登山杖，膝盖疼就往回走</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>对小朋友："爬山不是比赛，不比谁先到山顶。累了说出来，大家一起歇一会儿。"<br>转向外婆："妈，爬山最伤膝盖的是下山，您带根登山杖，台阶慢慢下；觉得膝盖不舒服，咱们就不往上爬了，半山腰也一样好看。"<br>⏱️ 爬山节奏可以参考：走 20～30 分钟歇一歇，喝几口水。</div>
+  </section>
+
+  <!-- 10 走丢了① 四字诀 -->
+  <section class="slide">
+    <span class="kicker">第 三 部 分 · 全 场 重 点</span>
+    <h2>和大人走散了，记住四个字</h2>
+    <div class="grid4 step">
+      <div class="card"><span class="no">第 1 步</span><div class="emoji">🛑</div><div class="w">停</div><p>马上<b>停下来</b><br>别乱跑，越跑越远</p></div>
+      <div class="card"><span class="no">第 2 步</span><div class="emoji">🌳</div><div class="w">抱</div><p><b>抱住一棵树</b><br>就待在这里，不走开</p></div>
+      <div class="card"><span class="no">第 3 步</span><div class="emoji">📣</div><div class="w">吹</div><p>吹口哨：<b>嘟嘟嘟</b><br>停一停，再吹三声</p></div>
+      <div class="card"><span class="no">第 4 步</span><div class="emoji">🗣️</div><div class="w">喊</div><p>大声喊<br><b>爸爸妈妈的名字</b></p></div>
+    </div>
+    <p class="big-line">你<em>站着不动</em>，大人才能<em>最快</em>找到你！</p>
+    <div class="notes">💡 <b>给分享者：</b>这一页是全场最重要的一页，讲慢一点。（走丢这一部分约 2 分钟）<br>为什么要"抱住一棵树"：抱着树，人就不会乱走；心里也会踏实一点，不那么害怕。国外有个很有名的儿童安全课就叫<b>"抱住一棵树"</b>（Hug-a-Tree），讲的就是这个道理：大人会沿着来的路往回找，<b>孩子一乱跑，两边就错开了</b>。<br>口哨：<b>三声一组</b>是通用的求救信号，口哨声比喊声传得远，喊累了也能吹。<br>🙌 <b>互动：</b>现在就把口哨拿出来，让小朋友吹一次"嘟、嘟、嘟"。</div>
+  </section>
+
+  <!-- 11 走丢了② 找谁帮忙 -->
+  <section class="slide">
+    <span class="kicker">走 丢 了</span>
+    <h2>等不到大人，可以找谁帮忙？</h2>
+    <div class="grid3">
+      <div class="card green"><div class="emoji">🦺</div><h3>穿制服的人</h3><p>景区工作人员、<br>保安、警察叔叔</p></div>
+      <div class="card green"><div class="emoji">👩‍👧</div><h3>带着小朋友的阿姨</h3><p>告诉她：<br><b>"我和爸爸妈妈走散了"</b></p></div>
+      <div class="card green"><div class="emoji">⌚</div><h3>电话手表</h3><p>打给爸爸妈妈<br>打不通就打 <b>110</b></p></div>
+    </div>
+    <div class="card" style="max-width:1000px;padding:2vh 2vw">
+      <div class="point sm"><span class="ico">🪪</span><span>把口袋里的<b>电话小卡片</b>给他看，或者自己背出来</span></div>
+      <div class="point sm"><span class="ico">🚫</span><span>别人说"我带你去找"，<b>也不跟着走</b>，请他在这里帮你打电话</span></div>
+    </div>
+    <span class="note-tag center">🙋 现在背一背：爸爸妈妈的电话是多少？</span>
+    <div class="notes">💡 <b>给分享者：</b>让小朋友当场背一遍家长的手机号，背不出来就写在小卡片上，出门放在他外套口袋里。<br>"不跟着走"要讲得平和，不用说坏人："大人都是沿着原路回来找你的，你一走开，我们就找不到了。"<br>如果家里给孩子戴了电话手表，课后教他怎么一键拨号。</div>
+  </section>
+
+  <!-- 12 遇到危险：天气变了 -->
+  <section class="slide">
+    <span class="kicker bad">第 四 部 分 · 遇 到 危 险</span>
+    <h2>山上的天气，说变就变 ⛈️</h2>
+    <div class="grid3">
+      <div class="card red"><div class="emoji">⚡</div><h3>打雷了</h3><p><b>不躲大树下</b><br>不站山顶、大石头上<br>往低处走，蹲下来</p></div>
+      <div class="card red"><div class="emoji">🌧️</div><h3>下大雨</h3><p>路很滑，慢慢走<br><b>离小溪远一点</b><br>溪水会突然变大</p></div>
+      <div class="card red"><div class="emoji">🌫️</div><h3>起大雾</h3><p>看不清路<br><b>站住别乱走</b><br>拉住大人的手</p></div>
+    </div>
+    <p class="big-line red">天气一变，<em>不往上爬了，跟大人下山</em></p>
+    <div class="notes">💡 <b>给分享者：</b>打雷那条最反常识，要讲透："下雨了，小朋友第一个想法是躲到大树下面，可是打雷的时候，<b>闪电最喜欢找高高的东西</b>，大树、山顶、举起来的伞和登山杖都很危险。"蹲下时双脚并拢，身体缩小。<br>小溪：山里下大雨，上游的水会一下子冲下来（山洪），溪边玩水的人来不及跑。下过雨不去溪边玩。<br>🖍️ <b>白板：</b>画一棵大树，旁边画个闪电，在树下画一个小人然后打叉；在旁边低一点的地方画一个蹲着的小人，打勾。（约 1 分钟）</div>
+  </section>
+
+  <!-- 13 小测验 -->
+  <section class="slide">
+    <span class="kicker">小 测 验 · 这 样 做 ， 对 不 对 ？（点 一 下 出 答 案）</span>
+    <div class="quiz two">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>爬山穿上新买的小皮鞋。</div><div class="answer x">❌ 不对！要穿防滑的运动鞋 👟</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>看到红红的野果子，摘一个尝尝。</div><div class="answer x">❌ 不对！野果可能有毒，不吃 🍄</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>走在两个大人中间，当"夹心饼干"。</div><div class="answer">✅ 对！一抬头就能看见大人 🍪</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>下山的时候跑下去，比比谁最快。</div><div class="answer x">❌ 不对！下山小步慢慢走 🐢</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">5️⃣</span>和大人走散了，赶紧到处跑着找。</div><div class="answer x">❌ 不对！停、抱、吹、喊，等大人来 🌳</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">6️⃣</span>打雷了，快躲到大树下面。</div><div class="answer x">❌ 不对！往低处走，蹲下来 ⚡</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">7️⃣</span>走累了，告诉外婆"我想歇一下"。</div><div class="answer">✅ 对！累了就说，不丢人 💧</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">8️⃣</span>看到马蜂窝，捡石头扔它。</div><div class="answer x">❌ 不对！绕远走，不惹它 🐝</div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>大人念题，小朋友用手比"✅"或"❌"（双手举过头顶画圈 = 对，双手交叉 = 错），再点开核对。答对发糖或星星贴纸。第 7 题可以请外婆来念。（小测验和演练一共约 2 分钟）</div>
+  </section>
+
+  <!-- 14 演练：客厅走丢了 -->
+  <section class="slide">
+    <span class="kicker">互 动 · 演 练（1 分 钟）</span>
+    <h2>假装在山上走丢了 🌳</h2>
+    <div class="task-card">
+      🙋 小朋友站在客厅，大人们<b>躲进别的房间</b><br>小朋友做一遍：<b>停 → 抱 → 吹 → 喊</b>
+    </div>
+    <div class="grid4 step">
+      <div class="card"><div class="emoji">🛑</div><div class="w">停</div><p>站住不动</p></div>
+      <div class="card"><div class="emoji">🌳</div><div class="w">抱</div><p>抱住一把椅子<br>（假装是大树）</p></div>
+      <div class="card"><div class="emoji">📣</div><div class="w">吹</div><p>嘟、嘟、嘟</p></div>
+      <div class="card"><div class="emoji">🗣️</div><div class="w">喊</div><p>"爸爸！妈妈！"</p></div>
+    </div>
+    <p class="big-line">大人听到哨声，<em>马上回来</em>找到他 🎉</p>
+    <div class="notes">💡 <b>给分享者：</b>演练要像游戏一样轻松：大人躲起来前说"现在你在山上和我们走散了哦"。听到哨声和喊声，大人马上出来，<b>抱一下孩子，夸他做得对</b>——让他记住"站着不动、吹哨，大人就会回来"。<br>可以换外婆当"找人的大人"再来一遍。</div>
+  </section>
+
+  <!-- 15 约定 -->
+  <section class="slide">
+    <span class="kicker">结 尾 · 我 的 爬 山 约 定</span>
+    <h2>下次爬山，我会做到 🤝</h2>
+    <div class="promise">
+      <ol>
+        <li>出发前看天气，穿防滑鞋，背好小背包。</li>
+        <li>做"夹心饼干"，不乱吃、不乱摸、不乱跑。</li>
+        <li>走散了：停、抱、吹、喊，等大人来。</li>
+      </ol>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>全家一起把三条念一遍。（约 1 分钟）<br>🗣️ <b>收尾台词：</b>"爬山是件开心的事，山顶的风景特别好看。只要做到这三条，咱们周末就挑个晴天，一起去爬山！"（击掌）</div>
+  </section>
+
+  <!-- 16 结尾 -->
+  <section class="slide">
+    <svg class="hero-mt" viewBox="0 0 120 70" fill="none" stroke="#E0703C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="100" cy="16" r="7" fill="#F2C14E" stroke="#F2C14E"/>
+      <path d="M6 64 L46 16 L68 42 L82 28 L114 64 Z" fill="#FDEEE4"/>
+      <path d="M37 27 L46 16 L55 27 L50 24 L46 29 L42 24 Z" fill="#fff"/>
+      <path d="M46 16 L46 4"/>
+      <path d="M46 4 L56 7 L46 10" fill="#E0703C"/>
+      <path d="M18 64 Q34 52 46 56 T76 50 T104 64" stroke-dasharray="3 4" stroke="#3E8E63"/>
+    </svg>
+    <h1>谢谢观看！</h1>
+    <p class="big-line">大家有什么<em>问题</em>吗？🙋</p>
+  </section>
+
+</div>
+
+<div class="hud">
+  <span class="pageno" id="pageno">1 / 17</span>
+  <div class="btns">
+    <button class="btn" id="fsBtn" onclick="toggleFS()">⛶ 全屏</button>
+    <button class="btn arrow" onclick="go(-1)">←</button>
+    <button class="btn arrow" onclick="go(1)">→</button>
+  </div>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((s,i)=>{
+    const d=document.createElement('i');d.onclick=()=>show(i);dots.appendChild(d);
+    if(s.querySelector('.notes')){
+      const b=document.createElement('button');
+      b.className='note-btn';b.type='button';b.textContent='📝 备注';
+      b.onclick=e=>{e.stopPropagation();s.classList.toggle('notes-open')};
+      s.appendChild(b);
+    }
+  });
+  function closeNotes(){slides.forEach(s=>s.classList.remove('notes-open'))}
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    closeNotes();
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+    document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;
+  }
+  function go(d){show(cur+d)}
+  const root=document.documentElement;
+  const canFS=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  if(!canFS)document.getElementById('fsBtn').style.display='none';
+  function toggleFS(){
+    if(!canFS)return;
+    if(!(document.fullscreenElement||document.webkitFullscreenElement))(root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    else (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }
+  document.addEventListener('click',e=>{if(!e.target.closest('.notes,.note-btn'))closeNotes()});
+  addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+    else if(e.key==='n'||e.key==='N')slides[cur].querySelector('.note-btn')?.click();
+    else if(e.key==='Escape')closeNotes();
+  });
+  let sx=0,sy=0,swipe=false;
+  addEventListener('touchstart',e=>{
+    swipe=!e.target.closest('.notes,input,.no-swipe');
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+  },{passive:true});
+  addEventListener('touchend',e=>{
+    if(!swipe)return;
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);
+  },{passive:true});
+  show(0);
+</script>
+</body>
+</html>
