@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>划桨板安全小课堂 · 家庭分享</title>
+<style>
+  :root{
+    --bg:#FFFDF7; --panel:#FFFFFF; --ink:#2C2620; --soft:#5C534A; --line:#E8DFD0;
+    --accent:#E0703C; --accent-soft:#FDEEE4; --green:#3E8E63; --green-soft:#E7F3EB;
+    --red:#C4453B; --red-soft:#FBE9E7; --blue:#3B78B5; --blue-soft:#E8F0F8;
+    --yellow:#F2C14E; --gold:#c99a3f;
+    --shadow:0 10px 30px rgba(120,90,50,.14);
+    --radius:28px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .deck{position:relative;width:100%;height:100vh;height:100dvh}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:72px 5vw 76px;align-items:center;justify-content:center;gap:2.2vh;
+  }
+  .slide.active{display:flex;animation:fadeIn .45s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:700;font-size:clamp(14px,1.6vw,20px);padding:.4em 1.2em;border-radius:999px;letter-spacing:.15em;
+  }
+  .kicker.good{background:var(--green-soft);color:var(--green)}
+  .kicker.bad{background:var(--red-soft);color:var(--red)}
+  .kicker.rule{background:var(--blue-soft);color:var(--blue)}
+  .kicker.open{background:#EFE8DE;color:#7A6A58}
+  h1{font-size:clamp(34px,5.2vw,72px);line-height:1.25;text-align:center;font-weight:800}
+  h2{font-size:clamp(26px,3.4vw,48px);line-height:1.3;text-align:center;font-weight:800}
+  h2 em{font-style:normal;color:var(--accent)}
+  .sub{font-size:clamp(17px,1.9vw,26px);color:var(--soft);text-align:center}
+  .big-line{font-size:clamp(22px,2.6vw,38px);font-weight:700;text-align:center;line-height:1.6}
+  .big-line em{font-style:normal;color:var(--accent)}
+  .big-line.red em{color:var(--red)}
+
+  .hero-sup{width:clamp(260px,36vw,480px);height:auto}
+  .chips{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center}
+  .chip{
+    background:var(--panel);border:2px solid var(--line);border-radius:999px;
+    padding:.35em 1.2em;font-size:clamp(16px,1.8vw,24px);font-weight:700;color:var(--soft);
+  }
+
+  .split{display:flex;width:100%;max-width:1200px;gap:3vw;align-items:center;flex:1;min-height:0}
+  .pic{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:100%}
+  .pic .emoji-pic{
+    width:min(100%,42vh);aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--panel);border-radius:50%;box-shadow:var(--shadow);font-size:clamp(90px,14vw,190px);line-height:1;
+  }
+  .pic .emoji-pic small{font-size:clamp(18px,2vw,28px);font-weight:800;color:var(--soft);margin-top:.5em}
+  .figure{width:100%;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:2vh 1.5vw}
+  .figure svg{display:block;width:100%;height:auto}
+  .txt{flex:1.3;min-width:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center}
+
+  .card{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:2.6vh 2vw;width:100%;
+  }
+  .point{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(19px,2.1vw,30px);line-height:1.6;font-weight:600}
+  .point + .point{margin-top:1.3vh}
+  .point .ico{flex:none;font-size:1.25em;line-height:1.35}
+  .point b{color:var(--accent)}
+  .point.sm{font-size:clamp(17px,1.8vw,26px)}
+  .note-tag{
+    align-self:flex-start;background:var(--green-soft);color:#2f6b4a;border-radius:16px;
+    padding:.5em 1.1em;font-size:clamp(15px,1.5vw,21px);font-weight:700;
+  }
+  .note-tag.center{align-self:center}
+  .note-tag.warn{background:var(--red-soft);color:var(--red)}
+  .note-tag.blue{background:var(--blue-soft);color:var(--blue)}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:100%;max-width:1200px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;width:100%;max-width:1200px}
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw;width:100%;max-width:1200px}
+  .grid3 .card,.grid4 .card,.grid5 .card{text-align:center;padding:3vh 1.4vw}
+  .grid5 .card{padding:2vh .8vw}
+  .emoji{font-size:clamp(38px,4.5vw,64px);line-height:1.2}
+  .grid3 h3,.grid4 h3,.grid5 h3{font-size:clamp(19px,2.1vw,30px);margin:.45em 0 .35em}
+  .grid3 p,.grid4 p,.grid5 p{font-size:clamp(15px,1.6vw,22px);color:var(--soft);line-height:1.6}
+  .grid3 p b,.grid4 p b,.grid5 p b{color:var(--accent)}
+  .card.red{border:3px solid var(--red);background:#FFFAF9}
+  .card.red h3{color:var(--red)}
+  .card.green{border:3px solid var(--green);background:#F8FCF9}
+  .card.green h3{color:var(--green)}
+  .card.blue{border:3px solid var(--blue)}
+  .card.blue h3{color:var(--blue)}
+
+  /* 步骤卡 */
+  .step .w{font-size:clamp(24px,3vw,42px);font-weight:800;color:var(--accent);margin:.2em 0;letter-spacing:.08em}
+  .step .no{
+    display:inline-block;font-size:clamp(14px,1.4vw,19px);font-weight:800;color:#fff;background:var(--accent);
+    border-radius:999px;padding:.15em .8em;
+  }
+
+  /* quiz */
+  .quiz{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:1.4vh}
+  .quiz.two{max-width:1200px;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw;align-items:start}
+  .q{
+    background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:1.6vh 1.6vw;cursor:pointer;user-select:none;transition:transform .15s;
+  }
+  .q:hover{transform:scale(1.015)}
+  .q .question{font-size:clamp(18px,2vw,27px);font-weight:700;display:flex;gap:.6em;align-items:baseline}
+  .q .question .no{color:var(--accent)}
+  .q .answer{
+    max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s ease;
+    font-size:clamp(17px,1.8vw,24px);color:var(--green);font-weight:700;
+  }
+  .q .answer.x{color:var(--red)}
+  .q.open .answer{max-height:120px;margin-top:.5em}
+
+  /* 装备游戏 */
+  .pack{display:grid;grid-template-columns:repeat(4,1fr);gap:1.8vh 1.4vw;width:100%;max-width:1100px}
+  .pack .it{
+    background:var(--panel);border:3px solid transparent;border-radius:22px;box-shadow:var(--shadow);
+    padding:2vh .8vw;text-align:center;cursor:pointer;user-select:none;transition:transform .15s,background .3s,border-color .3s;
+  }
+  .pack .it:hover{transform:scale(1.03)}
+  .pack .e{font-size:clamp(36px,4.4vw,60px);line-height:1.2}
+  .pack .n{font-size:clamp(17px,1.9vw,26px);font-weight:800;margin-top:.2em}
+  .pack .a{max-height:0;overflow:hidden;font-size:clamp(14px,1.5vw,21px);font-weight:700;line-height:1.45;transition:max-height .4s ease,margin .4s ease}
+  .pack .it.open .a{max-height:90px;margin-top:.4em}
+  .pack .it.yes.open{border-color:var(--green);background:#F8FCF9}
+  .pack .it.yes .a{color:var(--green)}
+  .pack .it.no.open{border-color:var(--red);background:#FFFAF9}
+  .pack .it.no .a{color:var(--red)}
+
+  /* 对错卡 */
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:1.8vw;width:100%;max-width:1150px}
+  .yn > div{border-radius:var(--radius);padding:2.4vh 2vw;box-shadow:var(--shadow)}
+  .yn .y{background:var(--green-soft);border:3px solid var(--green)}
+  .yn .n{background:var(--red-soft);border:3px solid var(--red)}
+  .yn h4{font-size:clamp(22px,2.4vw,34px);margin-bottom:.3em}
+  .yn .y h4{color:var(--green)}
+  .yn .n h4{color:var(--red)}
+  .yn ul{list-style:none}
+  .yn li{font-size:clamp(17px,1.9vw,27px);font-weight:600;line-height:1.5;padding:.3em 0}
+
+  .task-card{
+    background:var(--accent-soft);border-radius:24px;padding:2.2vh 2.4vw;max-width:950px;width:100%;
+    font-size:clamp(19px,2.1vw,29px);line-height:1.8;font-weight:600;text-align:center;
+  }
+  .task-card b{color:var(--accent)}
+
+  /* 约定 */
+  .promise{
+    background:#FFF9EC;border:4px solid var(--yellow);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:3vh 3vw;width:100%;max-width:1050px;
+  }
+  .promise ol{padding-left:1.6em}
+  .promise li{font-size:clamp(22px,2.6vw,36px);font-weight:800;line-height:1.5;margin:.35em 0}
+  .promise li::marker{color:var(--accent)}
+
+  /* controls */
+  .hud{
+    position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;z-index:50;pointer-events:none;
+  }
+  .hud > *{pointer-events:auto}
+  .pageno{font-size:16px;color:var(--soft);background:rgba(255,253,247,.9);border-radius:999px;padding:6px 16px;font-weight:700}
+  .btns{display:flex;gap:10px}
+  .btn{
+    border:none;background:rgba(255,253,247,.95);color:var(--ink);font:inherit;font-size:18px;font-weight:700;
+    border-radius:999px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn:hover{background:var(--accent-soft);color:var(--accent)}
+  .btn.arrow{font-size:22px;padding:8px 24px}
+  .dots{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:50}
+  .dots i{position:relative;width:10px;height:10px;border-radius:50%;background:#e2d4bd;transition:all .25s;cursor:pointer}
+  .dots i::after{content:"";position:absolute;inset:-10px -5px}
+  .dots i.on{background:var(--accent);width:26px;border-radius:999px}
+
+  /* 每页右上角的【备注】：给分享者看的提示 */
+  .note-btn{
+    position:absolute;top:14px;right:18px;z-index:45;
+    border:2px solid var(--gold);background:#fff8e6;color:#a2741f;font:inherit;font-size:17px;font-weight:700;
+    border-radius:999px;padding:8px 18px;min-height:46px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .slide.notes-open .note-btn{background:var(--gold);color:#fff}
+  .slide .notes{
+    display:none;position:absolute;top:70px;right:18px;z-index:44;
+    width:min(480px,88vw);max-height:calc(100% - 160px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:#fff8e6;border:2px dashed var(--gold);border-radius:18px;box-shadow:0 16px 40px rgba(120,90,50,.25);
+    padding:16px 20px;font-size:18px;line-height:1.75;color:#7a5c1e;text-align:left;
+  }
+  .slide.notes-open .notes{display:block;animation:fadeIn .2s ease}
+  .notes b{color:#a2741f}
+
+  @media (max-width:760px){
+    .split{flex-direction:column}
+    .pic .emoji-pic{width:min(100%,28vh)}
+    .yn,.quiz.two{grid-template-columns:1fr;gap:1.2vh}
+    .grid3{grid-template-columns:1fr;gap:1.2vh}
+    .grid4,.grid5,.pack{grid-template-columns:1fr 1fr;gap:1.2vh}
+    .slide{padding:70px 5vw 76px;overflow-y:auto;justify-content:flex-start}
+  }
+
+  @media print{
+    html,body{height:auto;overflow:visible}
+    .deck{height:auto}
+    .slide{display:flex!important;position:relative;inset:auto;min-height:100vh;break-after:page;animation:none}
+    .hud,.dots,.note-btn{display:none!important}
+    .slide .notes{display:block;position:static;width:auto;max-height:none;box-shadow:none}
+    .q .answer{max-height:none;margin-top:.5em}
+    .pack .a{max-height:none;margin-top:.4em}
+  }
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="deck" id="deck">
+
+  <!-- 0 封面 -->
+  <section class="slide">
+    <svg class="hero-sup" viewBox="60 0 520 215" fill="none" stroke="#2C2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="520" cy="44" r="20" fill="#F2C14E" stroke="none"/>
+      <rect x="0" y="168" width="600" height="60" fill="#E8F0F8" stroke="none"/>
+      <path d="M0 168 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B78B5" stroke-width="2.5"/>
+      <path d="M95 150 H495 Q540 150 552 138 Q550 166 500 166 H95 Q82 166 82 158 Q82 150 95 150 Z" fill="#FDEEE4" stroke="#E0703C"/>
+      <path d="M112 166 L102 192 L132 166 Z" fill="#E0703C" stroke="#E0703C"/>
+      <path d="M108 154 Q190 128 290 148" stroke="#3E8E63" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M290 150 L300 108 L312 150" stroke-width="4"/>
+      <path d="M300 108 L300 62" stroke-width="4"/>
+      <circle cx="300" cy="46" r="13" fill="#FFE3C9"/>
+      <rect x="288" y="60" width="24" height="36" rx="6" fill="#E0703C" stroke-width="2.5"/>
+      <path d="M300 70 L352 34 M300 78 L369 98"/>
+      <path d="M350 26 L392 186" stroke-width="4"/>
+      <path d="M341 24 L359 28" stroke-width="4"/>
+      <path d="M384 160 L398 156 L408 200 L392 204 Z" fill="#3B78B5" stroke="#3B78B5"/>
+    </svg>
+    <h1>划桨板安全小课堂</h1>
+    <p class="sub">🏠 家庭小课堂 · 大约 15 分钟 · 适合一年级小朋友和全家</p>
+    <div class="chips">
+      <span class="chip">🏄 什么是划桨板</span>
+      <span class="chip">🦺 下水前</span>
+      <span class="chip">🧍 在水上</span>
+      <span class="chip">💦 落水了</span>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>
+      <b>时间</b>：约 15 分钟。认识划桨板 4′ → 下水前 3′（含装备游戏）→ 在水上 2′ → 落水了 3′ → 小测验和演练 2′ → 约定 1′。<br>
+      <b>道具</b>：家里有救生衣就拿出来（没有就用手机找张图）；一条浴巾或瑜伽垫当"桨板"；一把扫把或拖把当"桨"；一个口哨；白板；几颗糖或星星贴纸当奖励。<br>
+      <b>别超时</b>：时间紧就把"桨板好玩在哪"和"在水上不打闹"一句话带过，核心（<b>救生衣 + 先跪后站 + 落水四步 + 不下水救人</b>）一定要留。<br>
+      <b>语气</b>：先让孩子觉得桨板好玩、想去试，再讲规矩。安全内容讲"怎么做"，不讲吓人的事故。
+    </div>
+  </section>
+
+  <!-- 1 开场：猜一猜 -->
+  <section class="slide">
+    <span class="kicker open">开 场 · 猜 一 猜（点 一 下 出 答 案）</span>
+    <h2>这个人在水上做什么？🤔</h2>
+    <div class="split">
+      <div class="pic">
+        <div class="figure">
+          <svg viewBox="60 0 520 215" fill="none" stroke="#2C2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="0" y="168" width="600" height="60" fill="#E8F0F8" stroke="none"/>
+            <path d="M0 168 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B78B5" stroke-width="2.5"/>
+            <path d="M95 150 H495 Q540 150 552 138 Q550 166 500 166 H95 Q82 166 82 158 Q82 150 95 150 Z" fill="#FDEEE4" stroke="#E0703C"/>
+            <path d="M112 166 L102 192 L132 166 Z" fill="#E0703C" stroke="#E0703C"/>
+            <path d="M290 150 L300 108 L312 150" stroke-width="4"/>
+            <path d="M300 108 L300 62" stroke-width="4"/>
+            <circle cx="300" cy="46" r="13" fill="#FFE3C9"/>
+            <rect x="288" y="60" width="24" height="36" rx="6" fill="#E0703C" stroke-width="2.5"/>
+            <path d="M300 70 L352 34 M300 78 L369 98"/>
+            <path d="M350 26 L392 186" stroke-width="4"/>
+            <path d="M341 24 L359 28" stroke-width="4"/>
+            <path d="M384 160 L398 156 L408 200 L392 204 Z" fill="#3B78B5" stroke="#3B78B5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="txt">
+        <div class="quiz">
+          <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>他站在什么上面？</div><div class="answer">👉 一块长长的大板子，浮在水上</div></div>
+          <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>他手里拿着什么？</div><div class="answer">👉 一根长长的桨，用来划水</div></div>
+          <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>这项运动叫什么？</div><div class="answer">👉 划桨板！🏄</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先别说答案，指着图问："你看这个人，站在水上，手里拿根棍子，他在干什么？"让小朋友猜，猜"划船""冲浪"都夸一句"很接近了"，再一题一题点开。<br>如果小朋友在公园湖上或海边见过有人玩，问他："你是不是见过？在哪儿见的？"（约 1 分钟）</div>
+  </section>
+
+  <!-- 2 什么是划桨板 -->
+  <section class="slide">
+    <span class="kicker open">认 识 划 桨 板</span>
+    <h2>什么是划桨板？</h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic">🏄<small>站在板上划水</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🛶</span><span>站在一块<b>大板子</b>上，用一根<b>桨</b>划着往前走</span></div>
+          <div class="point"><span class="ico">🎈</span><span>板子大多是<b>充气的</b>，打满气后硬邦邦，能稳稳托住人</span></div>
+          <div class="point"><span class="ico">🧎</span><span>可以<b>坐着、跪着</b>划，学会了再<b>站起来</b>划</span></div>
+          <div class="point"><span class="ico">🏞️</span><span>在<b>平静的湖上、河边、海湾</b>里玩</span></div>
+        </div>
+        <span class="note-tag">🌴 最早是夏威夷的冲浪教练想出来的</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>可以这样说："划桨板，就是把冲浪板和划船合在一起：板子像冲浪板，可是不用等大浪，自己拿桨划就能走。"它的英文叫 <b>SUP</b>（Stand Up Paddle，站着划桨）。<br>"充气"这一点小朋友会很好奇："板子是吹起来的？那会不会扎破？"——可以告诉他：打满气以后硬得像木板，大人站上去都不会软，不用的时候放了气卷起来，塞进背包里就能带走。<br>📜 来历：上世纪五六十年代，夏威夷海滩上的冲浪教练站在长长的冲浪板上，拿桨划来划去，站得高、看得清学生，还能给游客拍照，后来慢慢变成了一项运动。<br>🖍️ <b>白板：</b>画一条波浪线当水面，上面画一个长条（板子），站一个小人，手里一根斜着的长棍（桨）。</div>
+  </section>
+
+  <!-- 3 认识桨板的部件 -->
+  <section class="slide">
+    <span class="kicker open">认 识 划 桨 板</span>
+    <h2>划桨板由哪几部分组成？</h2>
+    <div class="figure" style="max-width:860px">
+      <svg viewBox="0 0 600 240" fill="none" stroke="#2C2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="max-height:36vh">
+        <rect x="0" y="168" width="600" height="72" fill="#E8F0F8" stroke="none"/>
+        <path d="M0 168 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B78B5" stroke-width="2.5"/>
+        <path d="M95 150 H495 Q540 150 552 138 Q550 166 500 166 H95 Q82 166 82 158 Q82 150 95 150 Z" fill="#FDEEE4" stroke="#E0703C"/>
+        <path d="M112 166 L102 192 L132 166 Z" fill="#E0703C" stroke="#E0703C"/>
+        <path d="M108 154 Q190 128 290 148" stroke="#3E8E63" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <path d="M290 150 L300 108 L312 150" stroke-width="4"/>
+        <path d="M300 108 L300 62" stroke-width="4"/>
+        <circle cx="300" cy="46" r="13" fill="#FFE3C9"/>
+        <rect x="288" y="60" width="24" height="36" rx="6" fill="#E0703C" stroke-width="2.5"/>
+        <path d="M300 70 L352 34 M300 78 L369 98"/>
+        <path d="M350 26 L392 186" stroke-width="4"/>
+        <path d="M341 24 L359 28" stroke-width="4"/>
+        <path d="M384 160 L398 156 L408 200 L392 204 Z" fill="#3B78B5" stroke="#3B78B5"/>
+        <g stroke="#E0703C" stroke-width="2" stroke-dasharray="4 4">
+          <path d="M450 158 L470 210"/>
+          <path d="M364 60 L430 44"/>
+          <path d="M190 138 L170 104"/>
+          <path d="M108 186 L70 212"/>
+          <path d="M288 78 L222 64"/>
+        </g>
+        <g fill="#E0703C" stroke="none" font-size="20" font-weight="700" font-family="PingFang SC, sans-serif">
+          <text x="474" y="230">① 板身</text>
+          <text x="436" y="48">② 桨</text>
+          <text x="120" y="98">③ 脚绳</text>
+          <text x="14" y="232">④ 尾鳍</text>
+          <text x="218" y="70" text-anchor="end">⑤ 救生衣</text>
+        </g>
+      </svg>
+    </div>
+    <div class="grid5">
+      <div class="card"><h3>① 板身</h3><p>浮在水上<br><b>托住你</b></p></div>
+      <div class="card"><h3>② 桨</h3><p>划水<br><b>让你前进</b></p></div>
+      <div class="card"><h3>③ 脚绳</h3><p>连着脚和板<br><b>板子不跑</b></p></div>
+      <div class="card"><h3>④ 尾鳍</h3><p>板子底下的小鳍<br><b>走得直</b></p></div>
+      <div class="card"><h3>⑤ 救生衣</h3><p>掉进水里<br><b>让你浮起来</b></p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>一个一个指着图讲，讲到哪个就让小朋友用手指在图上找到它。<br>尾鳍可以这样说："像小鱼尾巴上的鳍，板子底下有了它，划起来就不会原地打转。"<br>重点提一下<b>③ 脚绳</b>和<b>⑤ 救生衣</b>："这两样是保命的，后面会专门讲。"<br>🖍️ <b>白板：</b>在刚才画的图上补上脚绳（板尾连到脚踝的一根虚线）、尾鳍（板子底下一个小三角）、救生衣（给小人身上涂一块橙色）。</div>
+  </section>
+
+  <!-- 4 好玩在哪 -->
+  <section class="slide">
+    <span class="kicker good">认 识 划 桨 板</span>
+    <h2>划桨板，好玩在哪里？</h2>
+    <div class="grid4">
+      <div class="card green"><div class="emoji">🐟</div><h3>看风景</h3><p>低头看小鱼、<br>抬头看水鸟</p></div>
+      <div class="card green"><div class="emoji">⚖️</div><h3>练平衡</h3><p>在晃晃的板上<br><b>站稳就是本事</b></p></div>
+      <div class="card green"><div class="emoji">💪</div><h3>全身用力</h3><p>手臂、肚子、腿<br>一起出力气</p></div>
+      <div class="card green"><div class="emoji">👨‍👧</div><h3>一家人一起</h3><p>大板子上<br><b>大人带着小朋友</b></p></div>
+    </div>
+    <p class="big-line">好玩，但它是<em>水上运动</em>，安全要放第一 🌊</p>
+    <div class="notes">💡 <b>给分享者：</b>问小朋友："你最想在桨板上干什么？"（看小鱼？站起来？）让他说完再接："那咱们先学会怎么玩才安全，学会了就带你去。"<br>"站稳就是本事"可以现场试：让大家单脚站 10 秒，摇摇晃晃的感觉就像在桨板上。（"认识划桨板"这几页一共约 4 分钟）</div>
+  </section>
+
+  <!-- 5 安全四件事 -->
+  <section class="slide">
+    <span class="kicker open">安 全 课 开 始</span>
+    <h2>安全的事，咱们讲四件</h2>
+    <div class="grid4">
+      <div class="card blue"><div class="emoji">🦺</div><h3>下水前</h3><p>救生衣 · 脚绳<br>看天气 · 带装备</p></div>
+      <div class="card green"><div class="emoji">🧍</div><h3>在水上</h3><p>先跪后站<br>跟着大人 · 不打闹</p></div>
+      <div class="card"><div class="emoji">💦</div><h3>落水了</h3><p>往水里倒<br>别慌 · 抓板 · 趴上 · 招手</p></div>
+      <div class="card red"><div class="emoji">🆘</div><h3>别人落水</h3><p>喊大人<br><b>不自己下水救</b></p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>🖍️ <b>白板：</b>写四个大标题"下水前 / 在水上 / 落水了 / 别人落水"，讲完一段打一个勾。</div>
+  </section>
+
+  <!-- 6 下水前① 救生衣 -->
+  <section class="slide">
+    <span class="kicker rule">第 一 部 分 · 下 水 前</span>
+    <h2>① 救生衣：永远是<em>第一件</em> 🦺</h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic">🦺<small>上岸才能脱</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🦺</span><span>在岸上就<b>穿好</b>，回到岸上才脱</span></div>
+          <div class="point"><span class="ico">🏊</span><span><b>会游泳也要穿</b>，大人也要穿</span></div>
+          <div class="point"><span class="ico">🔒</span><span>每一个<b>扣子、带子</b>都扣好、拉紧</span></div>
+          <div class="point"><span class="ico">⬆️</span><span>大人抓住肩膀往上提：<b>提不过耳朵</b>才合身</span></div>
+        </div>
+        <span class="note-tag warn">🛟 游泳圈、充气手臂圈，代替不了救生衣！</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>这一页是全场最重要的规矩，语气认真："不穿救生衣，就不上桨板，谁都一样。"<br>🙌 <b>互动：</b>如果家里有救生衣，让小朋友穿上，扣好所有扣子，大人抓住两边肩带<b>往上提</b>：救生衣如果滑到了耳朵、下巴那里，说明太松或太大，要拉紧或换小号。<br>儿童救生衣最好选<b>带裆带</b>（从两腿中间穿过去的那根带子）的，落水时不会从头上滑脱。<br>游泳圈和臂圈：一漏气就没用了，人还可能从圈里滑出去，所以不能当救生衣用。（下水前这一部分一共约 3 分钟）</div>
+  </section>
+
+  <!-- 7 下水前② 脚绳 -->
+  <section class="slide">
+    <span class="kicker rule">下 水 前</span>
+    <h2>② 系好脚绳：板子就是你的<em>大救生圈</em></h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic">🔗<small>脚和板连在一起</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🔗</span><span>一头系在<b>板子尾巴</b>，一头绑在<b>脚踝</b>上</span></div>
+          <div class="point"><span class="ico">🌬️</span><span>掉进水里，板子<b>不会被风吹跑</b></span></div>
+          <div class="point"><span class="ico">🛟</span><span>板子很大、很会浮，<b>抓住它就能歇一歇</b></span></div>
+        </div>
+        <span class="note-tag">🙋 掉进水里，板子漂走了，会怎么样？</span>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先问图上那个问题，让小朋友想："板子漂走了，就没有东西可以抓了，得一直在水里游。"再说："所以要用脚绳把你和板子拴在一起。"<br>⚠️ <b>给大人的提醒：</b>在<b>平静的湖面</b>上，脚绳绑脚踝没问题；如果是在<b>有水流的河里</b>，脚踝绳可能被树枝、桥墩缠住，要换成系在腰上、能一把拉开的快拆绳，最好跟着教练去。<br>🖍️ <b>白板：</b>在板尾和脚踝之间画一根绳子，旁边写"板子不跑"。</div>
+  </section>
+
+  <!-- 8 下水前③ 看天气看水 -->
+  <section class="slide">
+    <span class="kicker rule">下 水 前</span>
+    <h2>③ 这些时候，<em>不下水</em></h2>
+    <div class="grid4">
+      <div class="card red"><div class="emoji">🌬️</div><h3>风大</h3><p>风会把你<br><b>越吹越远</b></p></div>
+      <div class="card red"><div class="emoji">⛈️</div><h3>打雷下雨</h3><p>看到闪电、听到雷<br><b>马上上岸</b></p></div>
+      <div class="card red"><div class="emoji">🌊</div><h3>水急浪大</h3><p>水流得快、<br>浪一个接一个</p></div>
+      <div class="card red"><div class="emoji">🧒</div><h3>没有大人</h3><p>小朋友<br><b>绝不自己下水</b></p></div>
+    </div>
+    <p class="big-line">要选<em>平静的水</em>、<em>有救生员</em>的地方 🏖️</p>
+    <div class="notes">💡 <b>给分享者：</b>"风大"要讲清楚：桨板又大又轻，像一面帆，风一吹就跑，小朋友的力气划不回来。特别是<b>从岸上往水里吹的风</b>，会把人一路吹到湖中间。<br>"没有大人"这条和学校讲的防溺水一样：<b>不私自下水</b>。<br>选地方：有专门的桨板场地、有救生员、水不深、没有船来往的湖湾最好。</div>
+  </section>
+
+  <!-- 9 下水前④ 装备游戏 -->
+  <section class="slide">
+    <span class="kicker">下 水 前 · 小 游 戏（点 一 下 看 答 案）</span>
+    <h2>④ 下水装备，带还是不带？🎒</h2>
+    <div class="pack">
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🦺</div><div class="n">救生衣</div><div class="a">✅ 最重要！</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">🧢</div><div class="n">帽子</div><div class="a">✅ 水面反光，特别晒</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">👕</div><div class="n">长袖防晒衣</div><div class="a">✅ 防晒伤</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">📣</div><div class="n">口哨</div><div class="a">✅ 挂在救生衣上，求救用</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">💧</div><div class="n">饮用水</div><div class="a">✅ 太阳下容易口渴</div></div>
+      <div class="it yes" onclick="this.classList.toggle('open')"><div class="e">👟</div><div class="n">防滑水鞋</div><div class="a">✅ 水底石头不扎脚</div></div>
+      <div class="it no" onclick="this.classList.toggle('open')"><div class="e">🛟</div><div class="n">游泳圈</div><div class="a">❌ 代替不了救生衣</div></div>
+      <div class="it no" onclick="this.classList.toggle('open')"><div class="e">👖</div><div class="n">牛仔裤</div><div class="a">❌ 湿了又重又冷</div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>一张一张问"带不带？"，让小朋友喊"带！"或"不带！"，再点开核对，答对发星星贴纸。<br>"游泳圈"是故意放的陷阱，看他记不记得上一页讲的。<br>手机要带的话，大人装进<b>防水袋</b>挂在身上，出事时能打电话。</div>
+  </section>
+
+  <!-- 10 在水上① 先跪后站 -->
+  <section class="slide">
+    <span class="kicker good">第 二 部 分 · 在 水 上</span>
+    <h2>① 先跪着划，再站起来</h2>
+    <div class="grid3 step">
+      <div class="card"><span class="no">第 1 步</span><div class="emoji">🧎</div><div class="w">跪着划</div><p>跪在<b>板子正中间</b><br>先划几圈找感觉</p></div>
+      <div class="card"><span class="no">第 2 步</span><div class="emoji">🧍</div><div class="w">慢慢站</div><p>一只脚一只脚站起来<br>两脚分开，<b>和肩膀一样宽</b></p></div>
+      <div class="card"><span class="no">第 3 步</span><div class="emoji">👀</div><div class="w">看前方</div><p>膝盖微微弯<br>眼睛看远处，<b>不盯着脚</b></p></div>
+    </div>
+    <p class="big-line">晃得厉害？<em>马上跪下来</em>，就稳了 👍</p>
+    <div class="notes">💡 <b>给分享者：</b>"板子正中间"一般有个提手（把手），就跪在提手那里，前后才平衡。<br>为什么看前方：眼睛盯着脚，身体就会往前栽；看着远处，人自然站得直。<br>🙌 <b>互动：</b>把浴巾铺在地上当桨板，让小朋友跪上去、再站起来，膝盖弯一弯，眼睛看窗外。（在水上这一部分一共约 2 分钟）</div>
+  </section>
+
+  <!-- 11 在水上② 跟着大人 -->
+  <section class="slide">
+    <span class="kicker good">在 水 上</span>
+    <h2>② 待在大人<em>看得见、喊得到</em>的地方</h2>
+    <div class="split">
+      <div class="pic"><div class="emoji-pic">👀<small>看得见 · 喊得到</small></div></div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">👨‍👧</span><span>一直在<b>大人身边</b>划，或者和大人<b>同一块板</b></span></div>
+          <div class="point"><span class="ico">🏖️</span><span>离<b>岸边近一点</b>，不往水中间划</span></div>
+          <div class="point"><span class="ico">🌬️</span><span>先<b>顶着风</b>划出去，回来顺风就轻松</span></div>
+          <div class="point"><span class="ico">🚤</span><span>不去<b>船多、水草多、桥墩</b>旁边</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>"顶着风出去、顺着风回来"是划桨板的老规矩：去的时候力气大，回来累了正好有风帮忙。反过来就麻烦了——顺风一下子跑很远，回来要顶风，小朋友根本划不动。<br>船：大船开过来，司机从高处可能看不见水面上的小板子，掀起的浪也会把人晃下水。<br>水草：脚和脚绳容易被缠住。</div>
+  </section>
+
+  <!-- 12 在水上③ 不打闹 -->
+  <section class="slide">
+    <span class="kicker good">在 水 上</span>
+    <h2>③ 桨板上，不打闹 🙅</h2>
+    <div class="yn">
+      <div class="y">
+        <h4>✅ 要这样</h4>
+        <ul>
+          <li>🧎 <b>坐好跪好</b>再出发</li>
+          <li>👥 一块板子<b>不挤太多人</b></li>
+          <li>😮‍💨 累了就<b>坐下歇一歇</b></li>
+          <li>🗣️ 想上岸，<b>跟大人说</b></li>
+        </ul>
+      </div>
+      <div class="n">
+        <h4>❌ 不能这样</h4>
+        <ul>
+          <li>🤸 在板子上<b>跳、推人</b></li>
+          <li>🏏 <b>抢桨</b>、挥着桨玩</li>
+          <li>💦 从板子上<b>跳进水里</b></li>
+          <li>🤫 自己<b>偷偷划走</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>桨是硬的，挥起来打到头很疼，所以不能拿桨当玩具挥。<br>跳水：看不见水下有没有石头、有多深，跳下去可能撞到头。<br>🙌 <b>互动：</b>大人说一条，小朋友判断"可以"还是"不行"，说"不行"时双手交叉比个叉。</div>
+  </section>
+
+  <!-- 13 落水了① 怎么摔 -->
+  <section class="slide">
+    <span class="kicker">第 三 部 分 · 落 水 了</span>
+    <h2>要摔了？<em>往水里倒</em>，别往板上倒</h2>
+    <div class="grid3">
+      <div class="card green"><div class="emoji">🌊</div><h3>往旁边水里倒</h3><p>水是软的<br><b>掉水里不疼</b></p></div>
+      <div class="card red"><div class="emoji">🙅</div><h3>别砸在板子上</h3><p>板子、桨都很硬<br>会<b>磕伤</b>自己</p></div>
+      <div class="card green"><div class="emoji">😮</div><h3>闭上嘴巴</h3><p>别慌，<b>屏住气</b><br>救生衣会托你上来</p></div>
+    </div>
+    <p class="big-line">落水不可怕，穿着救生衣，<em>一会儿就浮上来</em></p>
+    <div class="notes">💡 <b>给分享者：</b>先给孩子打预防针："学桨板，谁都会掉进水里好几次，大人也一样，这很正常，一点也不丢人。"<br>关键是<b>往哪边倒</b>：身体往板子旁边的水里倒，而不是扑在板子上。<br>（落水这一部分一共约 3 分钟）</div>
+  </section>
+
+  <!-- 14 落水了② 四步 -->
+  <section class="slide">
+    <span class="kicker">落 水 了 · 全 场 重 点</span>
+    <h2>掉进水里，记住四步</h2>
+    <div class="grid4 step">
+      <div class="card"><span class="no">第 1 步</span><div class="emoji">😮‍💨</div><div class="w">别慌</div><p>救生衣会<b>托着你</b><br>先喘口气</p></div>
+      <div class="card"><span class="no">第 2 步</span><div class="emoji">🤲</div><div class="w">抓板</div><p>拉着脚绳把板拉过来<br>抓住<b>中间的提手</b></p></div>
+      <div class="card"><span class="no">第 3 步</span><div class="emoji">🐸</div><div class="w">趴上</div><p>从<b>板子侧面中间</b><br>先趴上去，再跪起来</p></div>
+      <div class="card"><span class="no">第 4 步</span><div class="emoji">👋</div><div class="w">招手</div><p>爬不上去就抓紧板<br><b>举手挥、吹口哨</b></p></div>
+    </div>
+    <p class="big-line">抓住你的板子，你就<em>安全</em>了！</p>
+    <div class="notes">💡 <b>给分享者：</b>这一页讲慢一点，让小朋友跟着念两遍："别慌、抓板、趴上、招手。"<br>"趴上"的动作：在板子侧面、提手旁边，双手抓住提手，脚在水里像青蛙一样<b>蹬几下</b>，借劲把肚子拉到板子上，然后转身、跪起来。从板头或板尾爬，板子会翘起来翻掉。<br>爬不上去也没关系：<b>抓住板子不放</b>，板子和救生衣一起托着你，挥手、吹口哨，等大人划过来。</div>
+  </section>
+
+  <!-- 15 别人落水 -->
+  <section class="slide">
+    <span class="kicker bad">第 四 部 分 · 别 人 落 水</span>
+    <h2>看到别人落水，怎么办？🆘</h2>
+    <div class="yn">
+      <div class="y">
+        <h4>✅ 要这样</h4>
+        <ul>
+          <li>📢 大声喊：<b>"有人落水了！"</b></li>
+          <li>🧑 叫最近的<b>大人、救生员</b></li>
+          <li>📣 一直吹口哨、挥手</li>
+          <li>👀 指着落水的人，<b>别让大人找不到</b></li>
+        </ul>
+      </div>
+      <div class="n">
+        <h4>❌ 不能这样</h4>
+        <ul>
+          <li>💦 自己<b>跳下去救</b></li>
+          <li>🤝 趴在岸边<b>伸手去拉</b></li>
+          <li>🏃 吓得<b>跑开</b>，不告诉大人</li>
+        </ul>
+      </div>
+    </div>
+    <p class="big-line red">小朋友<em>不下水救人</em>，喊大人才是最棒的救法</p>
+    <div class="notes">💡 <b>给分享者：</b>这一条和学校防溺水教育讲的"不盲目施救"一致，一定要讲："落水的人会拼命抓住身边的东西，你一伸手，他会把你也拉下去，变成两个人落水。"<br>大人救人的办法是<b>递东西</b>（桨、板子、救生圈、长竿），而不是自己下水。<br>（约 1 分钟）</div>
+  </section>
+
+  <!-- 16 小测验 -->
+  <section class="slide">
+    <span class="kicker">小 测 验 · 这 样 做 ， 对 不 对 ？（点 一 下 出 答 案）</span>
+    <div class="quiz two">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>我会游泳，可以不穿救生衣。</div><div class="answer x">❌ 不对！会游泳也要穿 🦺</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>带个游泳圈，就不用穿救生衣了。</div><div class="answer x">❌ 不对！游泳圈代替不了救生衣 🛟</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>刚上桨板，先跪着划。</div><div class="answer">✅ 对！先跪后站 🧎</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>今天风好大，划起来一定很快！</div><div class="answer x">❌ 不对！风大不下水，会被吹远 🌬️</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">5️⃣</span>要摔了，往旁边的水里倒。</div><div class="answer">✅ 对！别砸在板子上 🌊</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">6️⃣</span>掉进水里，先抓住自己的板子。</div><div class="answer">✅ 对！别慌、抓板、趴上、招手 🤲</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">7️⃣</span>看到小伙伴落水，马上跳下去拉他。</div><div class="answer x">❌ 不对！大声喊大人来救 📢</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">8️⃣</span>在桨板上和小伙伴推着玩。</div><div class="answer x">❌ 不对！桨板上不打闹 🙅</div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>大人念题，小朋友双手举过头顶画圈 = 对，双手交叉 = 错，再点开核对。答对发糖或星星贴纸。可以请外婆念其中几题。（小测验和演练一共约 2 分钟）</div>
+  </section>
+
+  <!-- 17 演练 -->
+  <section class="slide">
+    <span class="kicker">互 动 · 客 厅 演 练（1 分 钟）</span>
+    <h2>浴巾就是桨板，扫把就是桨 🏄</h2>
+    <div class="task-card">
+      🙋 地上铺一条<b>浴巾</b>当桨板，拿一把<b>扫把</b>当桨，一步一步来！
+    </div>
+    <div class="grid3 step">
+      <div class="card"><div class="emoji">🧎</div><div class="w">跪着划</div><p>跪在浴巾中间<br>左边划两下，右边划两下</p></div>
+      <div class="card"><div class="emoji">🧍</div><div class="w">站起来</div><p>两脚分开、膝盖弯<br>大人喊"晃了！"<b>马上跪下</b></p></div>
+      <div class="card"><div class="emoji">💦</div><div class="w">假装落水</div><p>滚到浴巾旁边<br>做一遍<b>别慌·抓板·趴上·招手</b></p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>像游戏一样玩：大人当"风浪"，随时喊"晃了！"，小朋友要马上跪下；喊"掉水里啦！"，小朋友滚到旁边，按四步爬回浴巾上，最后举手招一招。<br>做对了就夸："你已经是个合格的小桨手了！"</div>
+  </section>
+
+  <!-- 18 约定 -->
+  <section class="slide">
+    <span class="kicker">结 尾 · 我 的 桨 板 约 定</span>
+    <h2>下次玩桨板，我会做到 🤝</h2>
+    <div class="promise">
+      <ol>
+        <li>先穿好救生衣，扣好每一个扣子，系好脚绳。</li>
+        <li>跟着大人，先跪后站，不打闹；风大打雷不下水。</li>
+        <li>落水了：别慌、抓板、趴上、招手；别人落水喊大人。</li>
+      </ol>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>全家一起把三条念一遍。（约 1 分钟）<br>🗣️ <b>收尾台词：</b>"划桨板特别好玩，能看小鱼、看水鸟。只要做到这三条，等天气暖和了，咱们就找个有教练的湖，一起去划！"（击掌）</div>
+  </section>
+
+  <!-- 19 结尾 -->
+  <section class="slide">
+    <svg class="hero-sup" viewBox="60 0 520 215" fill="none" stroke="#2C2620" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="520" cy="44" r="20" fill="#F2C14E" stroke="none"/>
+      <rect x="0" y="168" width="600" height="60" fill="#E8F0F8" stroke="none"/>
+      <path d="M0 168 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#3B78B5" stroke-width="2.5"/>
+      <path d="M95 150 H495 Q540 150 552 138 Q550 166 500 166 H95 Q82 166 82 158 Q82 150 95 150 Z" fill="#FDEEE4" stroke="#E0703C"/>
+      <path d="M112 166 L102 192 L132 166 Z" fill="#E0703C" stroke="#E0703C"/>
+      <path d="M108 154 Q190 128 290 148" stroke="#3E8E63" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M290 150 L300 108 L312 150" stroke-width="4"/>
+      <path d="M300 108 L300 62" stroke-width="4"/>
+      <circle cx="300" cy="46" r="13" fill="#FFE3C9"/>
+      <rect x="288" y="60" width="24" height="36" rx="6" fill="#E0703C" stroke-width="2.5"/>
+      <path d="M300 70 L352 34 M300 78 L369 98"/>
+      <path d="M350 26 L392 186" stroke-width="4"/>
+      <path d="M341 24 L359 28" stroke-width="4"/>
+      <path d="M384 160 L398 156 L408 200 L392 204 Z" fill="#3B78B5" stroke="#3B78B5"/>
+    </svg>
+    <h1>谢谢观看！</h1>
+    <p class="big-line">大家有什么<em>问题</em>吗？🙋</p>
+  </section>
+
+</div>
+
+<div class="hud">
+  <span class="pageno" id="pageno">1 / 20</span>
+  <div class="btns">
+    <button class="btn" id="fsBtn" onclick="toggleFS()">⛶ 全屏</button>
+    <button class="btn arrow" onclick="go(-1)">←</button>
+    <button class="btn arrow" onclick="go(1)">→</button>
+  </div>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((s,i)=>{
+    const d=document.createElement('i');d.onclick=()=>show(i);dots.appendChild(d);
+    if(s.querySelector('.notes')){
+      const b=document.createElement('button');
+      b.className='note-btn';b.type='button';b.textContent='📝 备注';
+      b.onclick=e=>{e.stopPropagation();s.classList.toggle('notes-open')};
+      s.appendChild(b);
+    }
+  });
+  function closeNotes(){slides.forEach(s=>s.classList.remove('notes-open'))}
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    closeNotes();
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+    document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;
+  }
+  function go(d){show(cur+d)}
+  const root=document.documentElement;
+  const canFS=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  if(!canFS)document.getElementById('fsBtn').style.display='none';
+  function toggleFS(){
+    if(!canFS)return;
+    if(!(document.fullscreenElement||document.webkitFullscreenElement))(root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    else (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }
+  document.addEventListener('click',e=>{if(!e.target.closest('.notes,.note-btn'))closeNotes()});
+  addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+    else if(e.key==='n'||e.key==='N')slides[cur].querySelector('.note-btn')?.click();
+    else if(e.key==='Escape')closeNotes();
+  });
+  let sx=0,sy=0,swipe=false;
+  addEventListener('touchstart',e=>{
+    swipe=!e.target.closest('.notes,input,.no-swipe');
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+  },{passive:true});
+  addEventListener('touchend',e=>{
+    if(!swipe)return;
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);
+  },{passive:true});
+  show(0);
+</script>
+</body>
+</html>
