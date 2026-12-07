@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>露营小课堂 · 家庭分享</title>
+<style>
+  :root{
+    --bg:#FFFDF7; --panel:#FFFFFF; --ink:#2C2620; --soft:#5C534A; --line:#E8DFD0;
+    --accent:#E0703C; --accent-soft:#FDEEE4; --green:#3E8E63; --green-soft:#E7F3EB;
+    --red:#C4453B; --red-soft:#FBE9E7; --blue:#3B78B5; --blue-soft:#E8F0F8;
+    --yellow:#F2C14E; --gold:#c99a3f; --night:#1E2A47;
+    --shadow:0 10px 30px rgba(120,90,50,.14);
+    --radius:28px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  .deck{position:relative;width:100%;height:100vh;height:100dvh}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:72px 5vw 76px;align-items:center;justify-content:center;gap:2.2vh;
+  }
+  .slide.active{display:flex;animation:fadeIn .45s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .kicker{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-weight:700;font-size:clamp(14px,1.6vw,20px);padding:.4em 1.2em;border-radius:999px;letter-spacing:.15em;
+  }
+  .kicker.good{background:var(--green-soft);color:var(--green)}
+  .kicker.bad{background:var(--red-soft);color:var(--red)}
+  .kicker.rule{background:var(--blue-soft);color:var(--blue)}
+  .kicker.open{background:#EFE8DE;color:#7A6A58}
+  h1{font-size:clamp(34px,5.2vw,72px);line-height:1.25;text-align:center;font-weight:800}
+  h2{font-size:clamp(26px,3.4vw,48px);line-height:1.3;text-align:center;font-weight:800}
+  h2 em{font-style:normal;color:var(--accent)}
+  .sub{font-size:clamp(17px,1.9vw,26px);color:var(--soft);text-align:center}
+  .big-line{font-size:clamp(22px,2.6vw,38px);font-weight:700;text-align:center;line-height:1.6}
+  .big-line em{font-style:normal;color:var(--accent)}
+  .big-line.red em{color:var(--red)}
+
+  .hero{width:clamp(240px,32vw,430px);height:auto}
+  .hero .star{animation:twinkle 2.4s ease-in-out infinite}
+  .hero .star:nth-of-type(2){animation-delay:.6s}
+  .hero .star:nth-of-type(3){animation-delay:1.2s}
+  .hero .star:nth-of-type(4){animation-delay:1.8s}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.2}}
+  .flame{transform-origin:50% 100%;transform-box:fill-box;animation:flicker .9s ease-in-out infinite alternate}
+  .flame.f2{animation-duration:.7s;animation-delay:.2s}
+  @keyframes flicker{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.9,1.12) rotate(2deg)}}
+
+  .chips{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center}
+  .chip{
+    background:var(--panel);border:2px solid var(--line);border-radius:999px;
+    padding:.35em 1.2em;font-size:clamp(16px,1.8vw,24px);font-weight:700;color:var(--soft);
+  }
+
+  .split{display:flex;width:100%;max-width:1200px;gap:3vw;align-items:center;flex:1;min-height:0}
+  .pic{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:100%}
+  .txt{flex:1.2;min-width:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center}
+
+  .card{
+    background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:2.6vh 2vw;width:100%;
+  }
+  .point{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(18px,2vw,29px);line-height:1.55;font-weight:600}
+  .point + .point{margin-top:1.2vh}
+  .point .ico{flex:none;font-size:1.25em;line-height:1.35}
+  .point b{color:var(--accent)}
+  .note-tag{
+    align-self:flex-start;background:var(--green-soft);color:#2f6b4a;border-radius:16px;
+    padding:.5em 1.1em;font-size:clamp(15px,1.5vw,21px);font-weight:700;
+  }
+  .note-tag.center{align-self:center}
+  .note-tag.warn{background:var(--red-soft);color:var(--red)}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:100%;max-width:1200px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;width:100%;max-width:1200px}
+  .grid3 .card,.grid4 .card{text-align:center;padding:2.6vh 1.4vw}
+  .emoji{font-size:clamp(38px,4.5vw,64px);line-height:1.2}
+  .grid3 h3,.grid4 h3{font-size:clamp(19px,2.1vw,30px);margin:.4em 0 .3em}
+  .grid3 p,.grid4 p{font-size:clamp(15px,1.6vw,22px);color:var(--soft);line-height:1.55}
+  .grid3 p b,.grid4 p b{color:var(--accent)}
+  .card.red{border:3px solid var(--red);background:#FFFAF9}
+  .card.red h3{color:var(--red)}
+  .card.green{border:3px solid var(--green);background:#F8FCF9}
+  .card.green h3{color:var(--green)}
+  .card.blue{border:3px solid var(--blue)}
+  .card.blue h3{color:var(--blue)}
+
+  .btn2{
+    border:none;font:inherit;font-weight:800;font-size:clamp(16px,1.7vw,23px);cursor:pointer;
+    background:var(--accent);color:#fff;border-radius:999px;padding:.55em 1.3em;min-height:48px;
+    box-shadow:0 4px 0 #b9572b;transition:transform .1s;
+  }
+  .btn2:active{transform:translateY(3px);box-shadow:0 1px 0 #b9572b}
+  .btn2.gray{background:#A99C8B;box-shadow:0 4px 0 #7f7364}
+  .btn2.blue{background:var(--blue);box-shadow:0 4px 0 #2a5784}
+  .btn2:disabled{opacity:.4;cursor:default}
+  .row{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center;align-items:center}
+
+  /* 打包游戏 */
+  .pack{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6vh 1.1vw;width:100%;max-width:1200px}
+  .pack .it{
+    background:var(--panel);border:3px solid transparent;border-radius:22px;box-shadow:var(--shadow);
+    padding:1.6vh .6vw;text-align:center;cursor:pointer;user-select:none;transition:transform .15s,background .3s,border-color .3s;
+  }
+  .pack .it:hover{transform:scale(1.03)}
+  .pack .e{font-size:clamp(34px,4vw,56px);line-height:1.2}
+  .pack .n{font-size:clamp(16px,1.75vw,24px);font-weight:800;margin-top:.15em}
+  .pack .a{max-height:0;overflow:hidden;font-size:clamp(13px,1.35vw,19px);font-weight:700;line-height:1.4;transition:max-height .4s ease,margin .4s ease}
+  .pack .it.done .a,.pack .it.wrong .a{max-height:80px;margin-top:.3em}
+  .pack .it.done{border-color:var(--green);background:#F8FCF9;animation:pop .35s ease}
+  .pack .it.done .a{color:var(--green)}
+  .pack .it.wrong{border-color:var(--red);background:#FFFAF9;animation:shake .4s ease}
+  .pack .it.wrong .a{color:var(--red)}
+  @keyframes pop{50%{transform:scale(1.1)}}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .meter{display:flex;align-items:center;gap:1vw;font-size:clamp(17px,1.9vw,26px);font-weight:800}
+  .bar{width:clamp(160px,24vw,320px);height:18px;border-radius:999px;background:#EFE8DE;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .4s ease}
+  .msg{min-height:1.6em;font-size:clamp(18px,2vw,28px);font-weight:800;text-align:center;color:var(--green)}
+  .msg.bad{color:var(--red)}
+
+  /* 选址场景 */
+  .scene{width:100%;max-width:920px;height:auto;max-height:46vh;border-radius:24px;box-shadow:var(--shadow);background:#DDEFF8}
+  .spot{cursor:pointer}
+  .spot .pin{transition:transform .2s;transform-box:fill-box;transform-origin:center}
+  .spot:hover .pin{transform:scale(1.15)}
+  .spot .res{opacity:0;transition:opacity .3s}
+  .spot.open .res{opacity:1}
+  .feedback{
+    width:100%;max-width:920px;min-height:3.4em;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:1.2vh 1.6vw;font-size:clamp(17px,1.9vw,26px);font-weight:700;line-height:1.55;text-align:center;color:var(--soft);
+  }
+  .feedback.ok{color:var(--green)}
+  .feedback.no{color:var(--red)}
+
+  /* 搭帐篷 */
+  .tentsvg{width:100%;max-height:46vh;height:auto}
+  .tentsvg [data-from]{transition:opacity .5s ease,transform .6s ease;transform-box:fill-box;transform-origin:50% 100%}
+  .tentsvg .hide{opacity:0}
+  .tentsvg .flat{transform:scaleY(.08)}
+  .steps{list-style:none;display:flex;flex-direction:column;gap:1vh}
+  .steps li{
+    display:flex;gap:.6em;align-items:flex-start;font-size:clamp(17px,1.85vw,26px);font-weight:700;line-height:1.45;
+    background:var(--panel);border-radius:18px;padding:.55em .9em;box-shadow:var(--shadow);opacity:.45;transition:opacity .3s,background .3s;
+  }
+  .steps li .no{
+    flex:none;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;
+    background:#EFE8DE;color:var(--soft);font-size:.9em
+  }
+  .steps li.on{opacity:1;background:var(--accent-soft)}
+  .steps li.on .no{background:var(--accent);color:#fff}
+  .steps li.past{opacity:1}
+  .steps li.past .no{background:var(--green);color:#fff}
+
+  /* 篝火 */
+  .firesvg{width:min(100%,40vh);height:auto}
+  .firesvg .fire{transition:transform .8s ease,opacity .8s ease;transform-box:fill-box;transform-origin:50% 100%}
+  .firesvg .drops,.firesvg .steam{opacity:0;transition:opacity .5s}
+  .firesvg.s1 .drops{opacity:1}
+  .firesvg.s1 .fire{transform:scale(.55)}
+  .firesvg.s2 .fire{transform:scale(.2);opacity:.6}
+  .firesvg.s2 .steam,.firesvg.s3 .steam{opacity:1}
+  .firesvg.s3 .fire{transform:scale(0);opacity:0}
+
+  /* 收拾营地 */
+  .field{
+    position:relative;width:100%;max-width:1000px;height:40vh;border-radius:28px;box-shadow:var(--shadow);overflow:hidden;
+    background:linear-gradient(180deg,#CFE8F4 0%,#CFE8F4 28%,#9CCB7B 28%,#7DB861 100%);
+  }
+  .field .tree{position:absolute;font-size:clamp(40px,5vw,72px);line-height:1;pointer-events:none}
+  .field .thing{
+    position:absolute;border:none;background:none;cursor:pointer;font-size:clamp(36px,4.4vw,62px);line-height:1;
+    transition:transform .35s ease,opacity .35s ease;padding:6px;
+  }
+  .field .thing:hover{transform:scale(1.15)}
+  .field .thing.gone{transform:scale(0) rotate(90deg);opacity:0;pointer-events:none}
+  .field .thing.keep{animation:shake .4s ease}
+
+  /* 夜空 */
+  .slide.night{background:radial-gradient(ellipse at 50% 110%,#34466F 0%,var(--night) 55%,#121A2E 100%);color:#F4F1E8}
+  .slide.night .sub{color:#C9D2E6}
+  .slide.night .big-line em{color:var(--yellow)}
+  .sky{width:100%;max-width:1000px;height:auto;max-height:44vh}
+  .sky .tw{animation:twinkle 3s ease-in-out infinite}
+  .sky .dip-line{stroke-dasharray:600;stroke-dashoffset:600;transition:stroke-dashoffset 2s ease}
+  .sky.dipper .dip-line{stroke-dashoffset:0}
+  .sky .pole-line{stroke-dasharray:6 8;opacity:0;transition:opacity 1s}
+  .sky .label{opacity:0;transition:opacity 1s .8s}
+  .sky.dipper .label.l1{opacity:1}
+  .sky.polaris .pole-line,.sky.polaris .label.l2{opacity:1}
+  .sky .polar{transition:r .6s}
+  .sky.polaris .polar{r:7}
+  .tips{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;width:100%;max-width:1000px}
+  .tips div{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);border-radius:20px;padding:1.2vh 1.2vw;font-size:clamp(15px,1.6vw,22px);font-weight:700;line-height:1.5;text-align:center}
+  .tips b{color:var(--yellow)}
+
+  /* quiz */
+  .quiz{width:100%;max-width:1000px;display:flex;flex-direction:column;gap:1.4vh}
+  .quiz.two{max-width:1200px;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.4vw;align-items:start}
+  .q{
+    background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:1.6vh 1.6vw;cursor:pointer;user-select:none;transition:transform .15s;
+  }
+  .q:hover{transform:scale(1.015)}
+  .q .question{font-size:clamp(18px,2vw,27px);font-weight:700;display:flex;gap:.6em;align-items:baseline}
+  .q .question .no{color:var(--accent)}
+  .q .answer{
+    max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s ease;
+    font-size:clamp(17px,1.8vw,24px);color:var(--green);font-weight:700;
+  }
+  .q .answer.x{color:var(--red)}
+  .q.open .answer{max-height:120px;margin-top:.5em}
+
+  /* 对错卡 */
+  .yn{display:grid;grid-template-columns:1fr 1fr;gap:1.8vw;width:100%;max-width:1150px}
+  .yn > div{border-radius:var(--radius);padding:2.2vh 2vw;box-shadow:var(--shadow)}
+  .yn .y{background:var(--green-soft);border:3px solid var(--green)}
+  .yn .n{background:var(--red-soft);border:3px solid var(--red)}
+  .yn h4{font-size:clamp(22px,2.4vw,34px);margin-bottom:.3em}
+  .yn .y h4{color:var(--green)}
+  .yn .n h4{color:var(--red)}
+  .yn ul{list-style:none}
+  .yn li{font-size:clamp(17px,1.9vw,27px);font-weight:600;line-height:1.5;padding:.28em 0}
+
+  /* 约定 */
+  .promise{
+    background:#FFF9EC;border:4px solid var(--yellow);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:3vh 3vw;width:100%;max-width:1000px;
+  }
+  .promise ol{padding-left:1.6em}
+  .promise li{font-size:clamp(22px,2.7vw,38px);font-weight:800;line-height:1.5;margin:.35em 0}
+  .promise li::marker{color:var(--accent)}
+
+  /* controls */
+  .hud{
+    position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;z-index:50;pointer-events:none;
+  }
+  .hud > *{pointer-events:auto}
+  .pageno{font-size:16px;color:var(--soft);background:rgba(255,253,247,.9);border-radius:999px;padding:6px 16px;font-weight:700}
+  .btns{display:flex;gap:10px}
+  .btn{
+    border:none;background:rgba(255,253,247,.95);color:var(--ink);font:inherit;font-size:18px;font-weight:700;
+    border-radius:999px;padding:10px 22px;min-height:48px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .btn:hover{background:var(--accent-soft);color:var(--accent)}
+  .btn.arrow{font-size:22px;padding:8px 24px}
+  .dots{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:50}
+  .dots i{position:relative;width:10px;height:10px;border-radius:50%;background:#e2d4bd;transition:all .25s;cursor:pointer}
+  .dots i::after{content:"";position:absolute;inset:-10px -5px}
+  .dots i.on{background:var(--accent);width:26px;border-radius:999px}
+
+  /* 每页右上角的【备注】：给分享者看的提示 */
+  .note-btn{
+    position:absolute;top:14px;right:18px;z-index:45;
+    border:2px solid var(--gold);background:#fff8e6;color:#a2741f;font:inherit;font-size:17px;font-weight:700;
+    border-radius:999px;padding:8px 18px;min-height:46px;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .slide.notes-open .note-btn{background:var(--gold);color:#fff}
+  .slide .notes{
+    display:none;position:absolute;top:70px;right:18px;z-index:44;
+    width:min(480px,88vw);max-height:calc(100% - 160px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:#fff8e6;border:2px dashed var(--gold);border-radius:18px;box-shadow:0 16px 40px rgba(120,90,50,.25);
+    padding:16px 20px;font-size:18px;line-height:1.75;color:#7a5c1e;text-align:left;
+  }
+  .slide.notes-open .notes{display:block;animation:fadeIn .2s ease}
+  .notes b{color:#a2741f}
+
+  @media (max-width:760px){
+    .split{flex-direction:column}
+    .yn,.quiz.two{grid-template-columns:1fr;gap:1.2vh}
+    .grid3,.tips{grid-template-columns:1fr;gap:1.2vh}
+    .grid4{grid-template-columns:1fr 1fr;gap:1.2vh}
+    .pack{grid-template-columns:repeat(3,1fr);gap:1.2vh}
+    .field{height:46vh;min-height:300px}
+    .slide{padding:100px 5vw 76px;overflow-y:auto;justify-content:flex-start}
+    .note-btn{top:48px}
+    .slide .notes{top:102px}
+  }
+
+  @media print{
+    html,body{height:auto;overflow:visible}
+    .deck{height:auto}
+    .slide{display:flex!important;position:relative;inset:auto;min-height:100vh;break-after:page;animation:none}
+    .hud,.dots,.note-btn{display:none!important}
+    .slide .notes{display:block;position:static;width:auto;max-height:none;box-shadow:none}
+    .q .answer{max-height:none;margin-top:.5em}
+    .pack .a{max-height:none;margin-top:.3em}
+  }
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="deck" id="deck">
+
+  <!-- 0 封面 -->
+  <section class="slide">
+    <svg class="hero" viewBox="0 0 140 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M112 10 a8 8 0 1 0 8 11 a6.5 6.5 0 1 1 -8 -11 Z" fill="#F2C14E"/>
+      <path class="star" d="M20 10 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4 Z" fill="#F2C14E"/>
+      <path class="star" d="M48 4 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 Z" fill="#F2C14E"/>
+      <path class="star" d="M88 8 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 Z" fill="#F2C14E"/>
+      <path class="star" d="M132 30 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 Z" fill="#F2C14E"/>
+      <path d="M0 74 Q40 66 70 70 T140 72 L140 80 L0 80 Z" fill="#E7F3EB"/>
+      <path d="M14 72 L46 24 L78 72 Z" fill="#FDEEE4" stroke="#E0703C" stroke-width="3"/>
+      <path d="M46 24 L38 72 M46 24 L54 72" stroke="#E0703C" stroke-width="2"/>
+      <path d="M38 72 L46 50 L54 72 Z" fill="#E0703C"/>
+      <path d="M46 24 L46 16" stroke="#E0703C" stroke-width="2.5"/>
+      <path d="M46 16 L54 18.5 L46 21" fill="#E0703C" stroke="#E0703C" stroke-width="1.5"/>
+      <path d="M92 74 L112 66 M92 66 L112 74" stroke="#8B5E3C" stroke-width="3.5"/>
+      <path class="flame" d="M102 68 C94 60 100 52 102 44 C104 52 112 58 102 68 Z" fill="#E0703C"/>
+      <path class="flame f2" d="M102 68 C98 63 101 58 102 54 C104 58 107 62 102 68 Z" fill="#F2C14E"/>
+    </svg>
+    <h1>一起去露营！⛺</h1>
+    <p class="sub">🏠 家庭小课堂 · 大约 15 分钟 · 适合小朋友和全家一起看</p>
+    <div class="chips">
+      <span class="chip">🎒 带什么</span>
+      <span class="chip">📍 选营地</span>
+      <span class="chip">⛺ 搭帐篷</span>
+      <span class="chip">🔥 篝火</span>
+      <span class="chip">🌱 不留痕迹</span>
+      <span class="chip">✨ 看星星</span>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>
+      <b>时间</b>：约 15 分钟。开场 1′ → 带什么 3′（打包游戏）→ 选营地 2′ → 搭帐篷 2′ → 篝火 2′ → 不留痕迹 2′ → 看星星 2′ → 小测验和约定 1′。<br>
+      <b>道具</b>：一个背包，里面放几样真东西（手电筒或头灯、水壶、一件外套、一个垃圾袋）；家里有小帐篷的话可以在客厅搭起来；一杯水和一根筷子（演示灭火"浇水、搅拌"）；白板。<br>
+      <b>别超时</b>：小游戏都可以让孩子自己点，时间紧就跳过"露营的家"那页，核心（<b>选营地四不要 + 大人管火 + 垃圾带走</b>）一定要留。<br>
+      <b>小建议</b>：讲"看星星"那页时可以把客厅灯关掉，只开手电筒，气氛会好很多。
+    </div>
+  </section>
+
+  <!-- 1 开场 -->
+  <section class="slide">
+    <span class="kicker open">开 场 · 想 一 想（点 一 下 出 答 案）</span>
+    <h2>露营，和住在家里有什么不一样？🏕️</h2>
+    <div class="quiz">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>露营的晚上，我们睡在哪里？</div><div class="answer">👉 睡在自己搭的<b>帐篷</b>里，钻进暖暖的睡袋 ⛺</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>天黑了，有路灯吗？</div><div class="answer">👉 野外黑乎乎的，要带<b>手电筒或头灯</b> 🔦</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>没有冰箱和厨房，饭怎么吃？</div><div class="answer">👉 提前带好吃的，大人用炉子煮，吃完<b>垃圾带回家</b> 🍙</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>晚上抬头，能看到什么？</div><div class="answer">👉 比城里<b>多得多的星星</b>，运气好还能看到流星 🌠</div></div>
+    </div>
+    <p class="big-line">露营就是：把"家"<em>背到大自然里</em> 🎒</p>
+    <div class="notes">💡 <b>给分享者：</b>先问："谁睡过帐篷？你觉得在外面睡觉会是什么感觉？"让小朋友说说想象。然后一题一题问，等他答了再点开。语气要兴奋一点，让孩子觉得露营是一次冒险。（约 1 分钟）</div>
+  </section>
+
+  <!-- 2 今天讲什么 -->
+  <section class="slide">
+    <span class="kicker open">开 场</span>
+    <h2>今天，我们是<em>小小露营家</em></h2>
+    <div class="grid3">
+      <div class="card blue"><div class="emoji">🎒</div><h3>带什么</h3><p>装好露营背包</p></div>
+      <div class="card blue"><div class="emoji">📍</div><h3>选营地</h3><p>帐篷搭在哪里最安全</p></div>
+      <div class="card blue"><div class="emoji">⛺</div><h3>搭帐篷</h3><p>五步搭好小房子</p></div>
+      <div class="card red"><div class="emoji">🔥</div><h3>篝火</h3><p>火很温暖，也很危险</p></div>
+      <div class="card green"><div class="emoji">🌱</div><h3>不留痕迹</h3><p>走的时候比来时更干净</p></div>
+      <div class="card"><div class="emoji">✨</div><h3>看星星</h3><p>找到北斗七星</p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>🖍️ <b>白板：</b>画一个大三角形帐篷，旁边画六个小格子，每讲完一部分就让小朋友在格子里画一颗星，全部集齐就是"小小露营家"。</div>
+  </section>
+
+  <!-- 3 打包游戏 -->
+  <section class="slide">
+    <span class="kicker">第 一 部 分 · 带 什 么（小 游 戏）</span>
+    <h2>帮我装好露营背包！点一点 🎒</h2>
+    <div class="pack" id="pack">
+      <div class="it" data-ok="1"><div class="e">⛺</div><div class="n">帐篷</div><div class="a">✅ 晚上的小房子</div></div>
+      <div class="it" data-ok="1"><div class="e">🛌</div><div class="n">睡袋</div><div class="a">✅ 夜里山上很冷</div></div>
+      <div class="it" data-ok="0"><div class="e">📺</div><div class="n">电视机</div><div class="a">❌ 太重，也没插座</div></div>
+      <div class="it" data-ok="1"><div class="e">🔦</div><div class="n">头灯 · 手电</div><div class="a">✅ 天黑看得见路</div></div>
+      <div class="it" data-ok="1"><div class="e">💧</div><div class="n">水</div><div class="a">✅ 喝水、洗手都要用</div></div>
+      <div class="it" data-ok="0"><div class="e">🧸</div><div class="n">大玩具熊</div><div class="a">❌ 太大，占地方</div></div>
+      <div class="it" data-ok="1"><div class="e">🧥</div><div class="n">厚外套</div><div class="a">✅ 太阳下山就变冷</div></div>
+      <div class="it" data-ok="1"><div class="e">🩹</div><div class="n">急救包</div><div class="a">✅ 擦破皮、被虫咬</div></div>
+      <div class="it" data-ok="0"><div class="e">🎆</div><div class="n">烟花</div><div class="a">❌ 会引起山火！</div></div>
+      <div class="it" data-ok="1"><div class="e">🗑️</div><div class="n">垃圾袋</div><div class="a">✅ 垃圾全带回家</div></div>
+      <div class="it" data-ok="1"><div class="e">🦟</div><div class="n">驱蚊水</div><div class="a">✅ 蚊子虫子少咬我</div></div>
+      <div class="it" data-ok="0"><div class="e">🎂</div><div class="n">奶油大蛋糕</div><div class="a">❌ 会化掉，招虫子</div></div>
+    </div>
+    <div class="row">
+      <div class="meter">🎒 已装好 <span id="packN">0</span> / 8 <div class="bar"><i id="packBar"></i></div></div>
+      <button class="btn2 gray" type="button" id="packReset">🔄 再玩一次</button>
+    </div>
+    <p class="msg" id="packMsg">该带的点一下装进去，不该带的也试试看～</p>
+    <div class="notes">💡 <b>给分享者：</b>让小朋友自己一个一个点。点错了也没关系，卡片会摇一摇并说出原因，正好借机讲道理。<br>重点说三样：<b>头灯</b>（营地晚上没有灯）、<b>厚外套</b>（野外晚上比白天冷很多，夏天也要带）、<b>垃圾袋</b>（后面"不留痕迹"会用到）。<br>烟花：大多数景区和营地都禁止燃放，一颗火星就可能引起山火。<br>🙌 <b>互动：</b>拿出真背包，让小朋友对照屏幕把东西装进去。（带什么这一部分约 3 分钟）</div>
+  </section>
+
+  <!-- 4 露营的家 -->
+  <section class="slide">
+    <span class="kicker">带 什 么</span>
+    <h2>晚上睡得好，靠这<em>三件宝</em></h2>
+    <div class="grid3">
+      <div class="card"><div class="emoji">⛺</div><h3>帐篷</h3><p>挡风、挡雨、<br>挡蚊子<br><b>是我们的小房子</b></p></div>
+      <div class="card"><div class="emoji">🟫</div><h3>防潮垫</h3><p>铺在最下面<br>地上的<b>凉气和潮气</b><br>就上不来了</p></div>
+      <div class="card"><div class="emoji">🛌</div><h3>睡袋</h3><p>像一条<b>会拉拉链的被子</b><br>把自己裹得<br>暖暖的</p></div>
+    </div>
+    <p class="big-line">从下往上：<em>防潮垫 → 睡袋 → 我</em> 😴</p>
+    <div class="notes">💡 <b>给分享者：</b>可以问孩子："为什么不直接睡在地上？"——地面晚上很凉，还会返潮，直接躺着会冷得睡不着。<br>如果家里有睡袋，让小朋友当场钻进去试一试拉拉链。</div>
+  </section>
+
+  <!-- 5 选营地：好与坏 -->
+  <section class="slide">
+    <span class="kicker rule">第 二 部 分 · 选 营 地</span>
+    <h2>帐篷搭在哪？记住<em>"平、高、干"</em></h2>
+    <div class="yn">
+      <div class="y">
+        <h4>✅ 好营地</h4>
+        <ul>
+          <li>🟩 地面<b>平平的</b>，没有尖石头</li>
+          <li>⬆️ 比旁边<b>稍微高一点</b>，下雨不积水</li>
+          <li>☀️ 地面<b>干干的</b>，草不湿</li>
+          <li>🏕️ 最好是<b>正规营地</b>，有人管理</li>
+        </ul>
+      </div>
+      <div class="n">
+        <h4>❌ 四不要</h4>
+        <ul>
+          <li>🌊 不在<b>河边、干河沟</b>：水会突然涨</li>
+          <li>🪨 不在<b>悬崖下</b>：会掉石头</li>
+          <li>🌳 不在<b>孤零零的大树下</b>：怕打雷、断树枝</li>
+          <li>🕳️ 不在<b>低洼的坑里</b>：下雨变水塘</li>
+        </ul>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>口诀："平、高、干"，让小朋友跟着说两遍。<br>河边最要讲清楚：上游下大雨时，就算我们这里是晴天，河水也可能<b>突然涨起来</b>。干的河沟看起来平平的很好搭，但它本来就是水走的路。<br>帐篷离河边、湖边要远一点（大约走 60～70 大步，七十米左右）。（选营地这一部分约 2 分钟）<br>🖍️ <b>白板：</b>画一条河、一座悬崖、一棵大树、一个坑，每个上面打叉；再画一块高一点的平地，画上帐篷打勾。</div>
+  </section>
+
+  <!-- 6 选营地小游戏 -->
+  <section class="slide">
+    <span class="kicker rule">选 营 地 · 小 游 戏（点 一 点 数 字）</span>
+    <h2>你是小队长：帐篷搭在几号？📍</h2>
+    <svg class="scene" id="scene" viewBox="0 0 400 190" aria-label="营地选址场景">
+      <rect width="400" height="190" fill="#DDEFF8"/>
+      <circle cx="350" cy="30" r="14" fill="#F2C14E"/>
+      <path d="M0 40 L30 22 L70 30 L90 60 L95 190 L0 190 Z" fill="#A9917A"/>
+      <path d="M20 50 L40 46 M15 80 L45 74 M30 110 L60 104" stroke="#8a735e" stroke-width="2"/>
+      <circle cx="78" cy="132" r="5" fill="#8a735e"/><circle cx="88" cy="150" r="4" fill="#8a735e"/>
+      <path d="M95 190 L95 120 Q160 100 230 112 Q300 96 400 110 L400 190 Z" fill="#9CCB7B"/>
+      <path d="M200 118 Q250 92 330 106 L330 140 Q260 150 200 140 Z" fill="#B5DB92"/>
+      <path d="M300 150 Q330 140 400 146 L400 190 L280 190 Q270 168 300 150 Z" fill="#6FA8DC"/>
+      <path d="M310 160 q8 -4 16 0 M345 170 q8 -4 16 0" stroke="#fff" stroke-width="2" fill="none"/>
+      <path d="M255 190 Q262 168 300 150 L310 156 Q278 170 275 190 Z" fill="#E8D7A8"/>
+      <ellipse cx="150" cy="170" rx="38" ry="10" fill="#7DAA5F"/>
+      <rect x="168" y="62" width="6" height="52" fill="#8B5E3C"/>
+      <circle cx="171" cy="58" r="22" fill="#3E8E63"/>
+      <path d="M240 104 l8 -18 8 18 Z M262 102 l7 -15 7 15 Z M300 100 l8 -18 8 18 Z" fill="#3E8E63"/>
+      <g class="spot" data-i="0" transform="translate(70 150)">
+        <circle class="pin" r="12" fill="#E0703C" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">1</text>
+        <text class="res" x="16" y="5" font-size="16">❌</text>
+      </g>
+      <g class="spot" data-i="1" transform="translate(171 112)">
+        <circle class="pin" r="12" fill="#E0703C" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">2</text>
+        <text class="res" x="16" y="5" font-size="16">❌</text>
+      </g>
+      <g class="spot" data-i="2" transform="translate(272 124)">
+        <circle class="pin" r="12" fill="#E0703C" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">3</text>
+        <text class="res" x="16" y="5" font-size="16">⛺</text>
+      </g>
+      <g class="spot" data-i="3" transform="translate(150 168)">
+        <circle class="pin" r="12" fill="#E0703C" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">4</text>
+        <text class="res" x="16" y="5" font-size="16">❌</text>
+      </g>
+      <g class="spot" data-i="4" transform="translate(292 170)">
+        <circle class="pin" r="12" fill="#E0703C" stroke="#fff" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">5</text>
+        <text class="res" x="16" y="5" font-size="16">❌</text>
+      </g>
+    </svg>
+    <div class="feedback" id="sceneMsg">1～5 号，哪里最适合搭帐篷？点一点数字试试看 👆</div>
+    <div class="notes">💡 <b>给分享者：</b>先让小朋友看图说说每个地方是什么：悬崖、大树、小树林旁边的高草地、低洼地、河边沙滩。然后让他一个个点。<br>正确答案是 <b>3 号</b>：地方平、比旁边高、离河远、后面有小树挡风。<br>5 号沙滩最容易被选中（软软的、离水近很方便），正好借机强调"河水会突然涨"。</div>
+  </section>
+
+  <!-- 7 营地安全 -->
+  <section class="slide">
+    <span class="kicker rule">选 营 地 · 安 全</span>
+    <h2>到了营地，小朋友要做到</h2>
+    <div class="grid4">
+      <div class="card"><div class="emoji">👀</div><h3>不走远</h3><p>在<b>看得见帐篷</b>的地方玩<br>离开前先说一声</p></div>
+      <div class="card"><div class="emoji">🔦</div><h3>天黑带灯</h3><p>晚上出帐篷<br><b>开头灯、叫大人</b>一起</p></div>
+      <div class="card"><div class="emoji">🤐</div><h3>拉好拉链</h3><p>进出帐篷<br><b>随手拉上</b><br>蚊子虫子进不来</p></div>
+      <div class="card"><div class="emoji">🐿️</div><h3>小动物</h3><p><b>远远看，不喂食</b><br>吃的收好<br>不放在帐篷外</p></div>
+    </div>
+    <span class="note-tag center">🗺️ 一到营地，先和大人认一认：帐篷、厕所、水龙头在哪</span>
+    <div class="notes">💡 <b>给分享者：</b>"看得见帐篷"是给孩子一个具体的边界，比"别走远"好懂。<br>到营地后可以带孩子绕一圈，认识帐篷、厕所、洗手池的位置，并约好"走散了就回帐篷等"。<br>食物放外面会招来老鼠、浣熊、猴子等小动物，晚上要收进车里或密封箱里。</div>
+  </section>
+
+  <!-- 8 搭帐篷 -->
+  <section class="slide">
+    <span class="kicker">第 三 部 分 · 搭 帐 篷（点 "下 一 步"）</span>
+    <h2>五步搭好我们的<em>小房子</em> ⛺</h2>
+    <div class="split">
+      <div class="pic">
+        <svg class="tentsvg" id="tentSvg" viewBox="0 0 300 200" aria-label="搭帐篷步骤图">
+          <rect width="300" height="200" rx="20" fill="#EAF5FB"/>
+          <path d="M0 150 H300 V180 a20 20 0 0 1 -20 20 H20 a20 20 0 0 1 -20 -20 Z" fill="#9CCB7B"/>
+          <g data-from="0" data-to="0">
+            <ellipse cx="110" cy="158" rx="8" ry="5" fill="#9a8b7a"/>
+            <ellipse cx="185" cy="162" rx="6" ry="4" fill="#9a8b7a"/>
+            <path d="M140 160 l22 -4 M150 166 l16 2" stroke="#8B5E3C" stroke-width="3" stroke-linecap="round"/>
+            <text x="150" y="120" text-anchor="middle" font-size="30">🧹</text>
+          </g>
+          <g data-from="1">
+            <path d="M65 160 L235 160 L250 170 L50 170 Z" fill="#B88A5A"/>
+          </g>
+          <g data-from="2" data-to="2">
+            <path d="M80 158 L220 158 L225 164 L75 164 Z" fill="#E0703C"/>
+            <path d="M70 140 Q150 90 230 140" stroke="#5C534A" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+            <text x="150" y="110" text-anchor="middle" font-size="22">🦯</text>
+          </g>
+          <g data-from="3" class="flat" data-anim="rise">
+            <path d="M80 162 Q150 50 220 162 Z" fill="#FDEEE4" stroke="#E0703C" stroke-width="3"/>
+            <path d="M80 162 Q150 50 220 162" stroke="#5C534A" stroke-width="2.5" fill="none"/>
+            <path d="M130 162 Q150 120 170 162 Z" fill="#E0703C"/>
+          </g>
+          <g data-from="4">
+            <path d="M74 162 L68 176 M226 162 L232 176" stroke="#5C534A" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M62 170 l12 0 M226 170 l12 0" stroke="#5C534A" stroke-width="2"/>
+            <text x="250" y="150" font-size="22">🔨</text>
+          </g>
+          <g data-from="5">
+            <path d="M76 160 Q150 40 224 160 L210 160 Q150 62 90 160 Z" fill="#E0703C" opacity=".9"/>
+            <path d="M120 85 L40 176 M180 85 L260 176" stroke="#5C534A" stroke-width="1.5"/>
+            <path d="M36 176 l8 0 M256 176 l8 0" stroke="#5C534A" stroke-width="3" stroke-linecap="round"/>
+            <text x="150" y="36" text-anchor="middle" font-size="22">🎉</text>
+          </g>
+        </svg>
+      </div>
+      <div class="txt">
+        <ol class="steps" id="tentSteps">
+          <li><span class="no">1</span><span>清地面：捡走<b>石子、树枝</b></span></li>
+          <li><span class="no">2</span><span>铺地布，把帐篷<b>摊平</b>，门对着背风的方向</span></li>
+          <li><span class="no">3</span><span>穿好<b>帐篷杆</b>，帐篷"站"起来</span></li>
+          <li><span class="no">4</span><span>四个角<b>打地钉</b>，斜着钉进土里</span></li>
+          <li><span class="no">5</span><span>盖上<b>外帐</b>，拉紧<b>风绳</b>，完成！</span></li>
+        </ol>
+        <div class="row" style="justify-content:flex-start">
+          <button class="btn2" type="button" id="tentNext">下一步 ▶</button>
+          <button class="btn2 gray" type="button" id="tentReset">🔄 重来</button>
+        </div>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>每点一次"下一步"，左边的图就多搭一点，让小朋友说说这一步在干什么。<br>第 1 步最适合孩子帮忙：<b>小石子、树枝会硌背，还会把帐篷底扎破</b>。<br>地钉要斜着（大约 45°，钉头朝外）钉，风大时帐篷才不会被吹跑。敲地钉让大人来，小锤子容易砸到手。<br>🙌 <b>互动：</b>家里有帐篷的话，课后全家在客厅或楼下草地真的搭一次。（约 2 分钟）</div>
+  </section>
+
+  <!-- 9 篝火 -->
+  <section class="slide">
+    <span class="kicker bad">第 四 部 分 · 篝 火</span>
+    <h2>火很温暖，也<em>很危险</em> 🔥</h2>
+    <div class="split">
+      <div class="pic" style="flex-direction:column;gap:1.4vh">
+        <svg class="firesvg" id="fireSvg" viewBox="0 0 200 180" aria-label="篝火">
+          <ellipse cx="100" cy="160" rx="70" ry="12" fill="#C9BBA8"/>
+          <circle cx="40" cy="156" r="9" fill="#9a8b7a"/><circle cx="160" cy="156" r="9" fill="#9a8b7a"/>
+          <circle cx="70" cy="164" r="8" fill="#9a8b7a"/><circle cx="130" cy="164" r="8" fill="#9a8b7a"/>
+          <path d="M60 158 L140 140 M60 140 L140 158" stroke="#6B4A2E" stroke-width="10" stroke-linecap="round"/>
+          <g class="fire">
+            <path class="flame" d="M100 150 C60 120 85 85 100 40 C115 85 140 115 100 150 Z" fill="#E0703C"/>
+            <path class="flame f2" d="M100 150 C80 128 92 108 100 82 C108 108 120 128 100 150 Z" fill="#F2C14E"/>
+          </g>
+          <g class="drops" fill="#6FA8DC">
+            <path d="M70 60 q5 10 0 14 q-5 -4 0 -14 Z"/><path d="M100 40 q5 10 0 14 q-5 -4 0 -14 Z"/><path d="M130 58 q5 10 0 14 q-5 -4 0 -14 Z"/>
+          </g>
+          <g class="steam" stroke="#B9B2A6" stroke-width="4" fill="none" stroke-linecap="round">
+            <path d="M80 120 q-8 -14 0 -28 q8 -14 0 -28"/><path d="M100 115 q-8 -14 0 -28 q8 -14 0 -28"/><path d="M120 120 q-8 -14 0 -28 q8 -14 0 -28"/>
+          </g>
+        </svg>
+        <div class="row">
+          <button class="btn2 blue" type="button" id="fireBtn">💧 第 1 步：浇水</button>
+          <button class="btn2 gray" type="button" id="fireReset">🔥 重新生火</button>
+        </div>
+      </div>
+      <div class="txt">
+        <div class="card">
+          <div class="point"><span class="ico">🧑</span><span>点火、加柴：<b>只让大人来</b></span></div>
+          <div class="point"><span class="ico">👣</span><span>离火堆<b>一大步</b>，不在火边追着跑</span></div>
+          <div class="point"><span class="ico">🚫</span><span>不往火里<b>扔塑料、电池、喷雾罐</b></span></div>
+          <div class="point"><span class="ico">📏</span><span>只在<b>允许生火</b>的地方、火盆里生火</span></div>
+          <div class="point"><span class="ico">💧</span><span>离开、睡觉前一定<b>灭透</b>：浇水 → 搅拌 → 摸着不烫</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>先讲规矩，再让孩子点左边的按钮"灭火"：每点一次做一步。<br>灭火三步：①<b>浇水</b>，浇到滋滋声停下；②用木棍把灰烬<b>搅拌</b>开，再浇一次；③大人把手背<b>靠近</b>（不要直接摸）感觉，一点都不热才算灭透。看起来没火苗了，灰下面的炭可能还有几百度，风一吹就会复燃。<br>很多景区、林区<b>全年禁止明火</b>，出发前要先查营地规定；不能生火就用小灯笼代替篝火，一样温馨。<br>🙌 <b>互动：</b>用一杯水和一根筷子，模仿"浇水、搅拌"。（约 2 分钟）</div>
+  </section>
+
+  <!-- 10 无痕露营 -->
+  <section class="slide">
+    <span class="kicker good">第 五 部 分 · 不 留 痕 迹</span>
+    <h2>走的时候，营地要<em>比来时更干净</em> 🌱</h2>
+    <div class="grid3">
+      <div class="card green"><div class="emoji">🗑️</div><h3>垃圾带走</h3><p>果皮、纸巾、糖纸<br><b>全部装袋带回家</b></p></div>
+      <div class="card green"><div class="emoji">🌸</div><h3>不摘不折</h3><p>花、石头、树枝<br><b>拍照带走</b>就好</p></div>
+      <div class="card green"><div class="emoji">🐦</div><h3>不打扰动物</h3><p>远远看<br><b>不喂、不追、不抓</b></p></div>
+      <div class="card green"><div class="emoji">🛤️</div><h3>走现成的路</h3><p>帐篷搭在<b>营位上</b><br>不踩出新路</p></div>
+      <div class="card green"><div class="emoji">🔥</div><h3>小心用火</h3><p><b>灭透</b>再离开<br>不在树上刻字</p></div>
+      <div class="card green"><div class="emoji">🤫</div><h3>小声一点</h3><p>晚上<b>不大吵大闹</b><br>别的家庭在休息</p></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>这一页来自国际通行的<b>"无痕山林"</b>（Leave No Trace）原则，原版有七条：提前计划、在坚硬地面上活动和露营、垃圾带走、保持大自然原样、减少用火影响、尊重野生动物、照顾其他游客。这里改成了小朋友能做到的六件事。<br>孩子常问："香蕉皮会烂掉，也要带走吗？"——要！果皮在野外要好几个月才烂，还会被小动物吃坏肚子。（约 2 分钟）</div>
+  </section>
+
+  <!-- 11 收拾营地小游戏 -->
+  <section class="slide">
+    <span class="kicker good">不 留 痕 迹 · 小 游 戏（点 一 点）</span>
+    <h2>要回家啦！把营地收拾干净 🧹</h2>
+    <div class="field" id="field">
+      <span class="tree" style="left:6%;top:10%">🌲</span>
+      <span class="tree" style="left:82%;top:6%">🌳</span>
+      <span class="tree" style="left:46%;top:4%">🌲</span>
+      <button class="thing" type="button" data-trash="1" data-msg="饮料瓶，装进垃圾袋 ✅" style="left:12%;top:50%">🥤</button>
+      <button class="thing" type="button" data-trash="1" data-msg="香蕉皮也要带走，小动物吃了会坏肚子 ✅" style="left:30%;top:68%">🍌</button>
+      <button class="thing" type="button" data-trash="1" data-msg="用过的纸巾，带走 ✅" style="left:52%;top:44%">🧻</button>
+      <button class="thing" type="button" data-trash="1" data-msg="还在冒烟的火：浇水、搅拌，灭透 ✅" style="left:70%;top:64%">🔥</button>
+      <button class="thing" type="button" data-trash="1" data-msg="绑在树上的绳子，解下来带走 ✅" style="left:86%;top:42%">🪢</button>
+      <button class="thing" type="button" data-trash="1" data-msg="糖纸被风吹跑之前捡起来 ✅" style="left:40%;top:30%">🍬</button>
+      <button class="thing" type="button" data-trash="0" data-msg="小花是大自然的，留给下一个小朋友看 🌼" style="left:20%;top:30%">🌼</button>
+      <button class="thing" type="button" data-trash="0" data-msg="瓢虫住在这里，别带走它 🐞" style="left:60%;top:78%">🐞</button>
+      <button class="thing" type="button" data-trash="0" data-msg="落叶会变成肥料，就让它留在地上 🍂" style="left:4%;top:76%">🍂</button>
+    </div>
+    <div class="row">
+      <span class="meter">还剩 <span id="trashN">6</span> 样要收拾</span>
+      <button class="btn2 gray" type="button" id="fieldReset">🔄 再玩一次</button>
+    </div>
+    <p class="msg" id="fieldMsg">点一点：哪些要带走？哪些要留下？</p>
+    <div class="notes">💡 <b>给分享者：</b>让孩子自己找、自己点。点到小花、瓢虫、落叶时会提示"要留下"，正好说明：<b>不留痕迹不是什么都拿走，而是只带走我们带来的东西</b>。<br>可以约定：下次真去露营，走之前全家排成一排"扫地"走一遍，看谁捡到的垃圾最多。</div>
+  </section>
+
+  <!-- 12 夜空 -->
+  <section class="slide night">
+    <span class="kicker" style="background:rgba(242,193,78,.18);color:var(--yellow)">第 六 部 分 · 看 星 星</span>
+    <h2>关掉手电，抬头看 ✨</h2>
+    <svg class="sky" id="sky" viewBox="0 0 600 260" aria-label="夜空与北斗七星">
+      <g id="skyStars" fill="#fff"></g>
+      <path d="M548 40 a18 18 0 1 0 14 30 a14 14 0 1 1 -14 -30 Z" fill="#F2C14E"/>
+      <polyline class="dip-line" points="300,190 330,220 375,206 352,172 300,190 352,172 392,152 428,144 472,158" fill="none" stroke="#F2C14E" stroke-width="2.5" stroke-linejoin="round"/>
+      <line class="pole-line" x1="330" y1="220" x2="150" y2="40" stroke="#9FC4FF" stroke-width="2"/>
+      <g fill="#FFF6D8">
+        <circle cx="300" cy="190" r="5"/><circle cx="330" cy="220" r="5"/><circle cx="375" cy="206" r="5"/><circle cx="352" cy="172" r="4.5"/>
+        <circle cx="392" cy="152" r="5"/><circle cx="428" cy="144" r="5"/><circle cx="472" cy="158" r="5"/>
+      </g>
+      <circle class="polar" cx="150" cy="40" r="4.5" fill="#BFD8FF"/>
+      <text class="label l1" x="390" y="252" text-anchor="middle" fill="#F2C14E" font-size="18" font-weight="800">北斗七星：像一把大勺子 🥄</text>
+      <text class="label l2" x="166" y="36" fill="#BFD8FF" font-size="18" font-weight="800">北极星 ⭐ = 北方</text>
+    </svg>
+    <div class="row">
+      <button class="btn2" type="button" id="dipBtn">🥄 连出北斗七星</button>
+      <button class="btn2 blue" type="button" id="poleBtn" disabled>🧭 找到北极星</button>
+    </div>
+    <div class="tips">
+      <div>🔦 关灯等一会儿<br><b>眼睛适应黑暗</b>，星星会越来越多</div>
+      <div>🥄 勺口两颗星<br><b>连线往外延长</b>，就找到北极星</div>
+      <div>🌠 看到流星<br><b>许个愿</b>，别忘了穿外套</div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>建议关掉客厅灯讲这一页。先点"连出北斗七星"，让孩子找找勺子的勺口和勺柄；再点"找到北极星"：从勺口最外侧的两颗星（天璇→天枢）连一条线，往外延长大约 <b>5 倍</b>的距离，就是北极星，它所在的方向就是<b>北方</b>，在野外可以用来辨认方向。<br>眼睛完全适应黑暗需要十几到二十多分钟，期间别看手机屏幕；头灯可以换成红光模式。<br>北斗七星一年四季在北方天空都看得到，秋冬季傍晚位置偏低，靠近地平线。（约 2 分钟）</div>
+  </section>
+
+  <!-- 13 小测验 -->
+  <section class="slide">
+    <span class="kicker">小 测 验 · 这 样 做 ， 对 不 对 ？（点 一 下 出 答 案）</span>
+    <div class="quiz two">
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">1️⃣</span>夏天去露营，不用带外套。</div><div class="answer x">❌ 不对！野外晚上很冷，要带厚外套 🧥</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">2️⃣</span>河边沙滩又软又平，帐篷搭这里。</div><div class="answer x">❌ 不对！河水会突然涨，要离河远一点 🌊</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">3️⃣</span>搭帐篷前，先把小石子、树枝捡走。</div><div class="answer">✅ 对！睡着不硌背，帐篷也不会破 🧹</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">4️⃣</span>篝火好好玩，我来往里加柴。</div><div class="answer x">❌ 不对！点火、加柴只让大人来 🔥</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">5️⃣</span>火苗没了，就可以去睡觉了。</div><div class="answer x">❌ 不对！要浇水、搅拌、不烫了才算灭透 💧</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">6️⃣</span>香蕉皮会烂掉，扔在草地上没关系。</div><div class="answer x">❌ 不对！所有垃圾都装袋带回家 🗑️</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">7️⃣</span>松鼠好可爱，把饼干喂给它吃。</div><div class="answer x">❌ 不对！远远看，不喂食 🐿️</div></div>
+      <div class="q" onclick="this.classList.toggle('open')"><div class="question"><span class="no">8️⃣</span>找到北极星，就知道哪边是北方。</div><div class="answer">✅ 对！北斗七星的勺口指着它 ⭐</div></div>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>大人念题，小朋友用手比"✅"或"❌"（双手举过头顶画圈 = 对，双手交叉 = 错），再点开核对。答对发一颗星星贴纸，集齐就是"小小露营家"。</div>
+  </section>
+
+  <!-- 14 约定 -->
+  <section class="slide">
+    <span class="kicker">结 尾 · 我 的 露 营 约 定</span>
+    <h2>下次露营，我会做到 🤝</h2>
+    <div class="promise">
+      <ol>
+        <li>帮忙装背包，头灯、外套、垃圾袋不能忘。</li>
+        <li>帐篷搭在"平、高、干"的地方，在看得见帐篷的地方玩。</li>
+        <li>火交给大人管，离开前垃圾全部带走。</li>
+      </ol>
+    </div>
+    <div class="notes">💡 <b>给分享者：</b>全家一起把三条念一遍。<br>🗣️ <b>收尾台词：</b>"露营最好玩的，就是和家人一起在星星下面睡觉。只要做到这三条，我们就挑个好天气，一起去露营！"（击掌）</div>
+  </section>
+
+  <!-- 15 结尾 -->
+  <section class="slide">
+    <svg class="hero" viewBox="0 0 140 80" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M112 10 a8 8 0 1 0 8 11 a6.5 6.5 0 1 1 -8 -11 Z" fill="#F2C14E"/>
+      <path class="star" d="M20 10 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4 Z" fill="#F2C14E"/>
+      <path class="star" d="M48 4 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 Z" fill="#F2C14E"/>
+      <path class="star" d="M88 8 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 Z" fill="#F2C14E"/>
+      <path class="star" d="M132 30 l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1 Z" fill="#F2C14E"/>
+      <path d="M0 74 Q40 66 70 70 T140 72 L140 80 L0 80 Z" fill="#E7F3EB"/>
+      <path d="M14 72 L46 24 L78 72 Z" fill="#FDEEE4" stroke="#E0703C" stroke-width="3"/>
+      <path d="M46 24 L38 72 M46 24 L54 72" stroke="#E0703C" stroke-width="2"/>
+      <path d="M38 72 L46 50 L54 72 Z" fill="#E0703C"/>
+      <path d="M46 24 L46 16" stroke="#E0703C" stroke-width="2.5"/>
+      <path d="M46 16 L54 18.5 L46 21" fill="#E0703C" stroke="#E0703C" stroke-width="1.5"/>
+      <path d="M92 74 L112 66 M92 66 L112 74" stroke="#8B5E3C" stroke-width="3.5"/>
+      <path class="flame" d="M102 68 C94 60 100 52 102 44 C104 52 112 58 102 68 Z" fill="#E0703C"/>
+      <path class="flame f2" d="M102 68 C98 63 101 58 102 54 C104 58 107 62 102 68 Z" fill="#F2C14E"/>
+    </svg>
+    <h1>谢谢观看！</h1>
+    <p class="big-line">大家有什么<em>问题</em>吗？🙋</p>
+  </section>
+
+</div>
+
+<div class="hud">
+  <span class="pageno" id="pageno">1 / 16</span>
+  <div class="btns">
+    <button class="btn" id="fsBtn" onclick="toggleFS()">⛶ 全屏</button>
+    <button class="btn arrow" onclick="go(-1)">←</button>
+    <button class="btn arrow" onclick="go(1)">→</button>
+  </div>
+</div>
+
+<script>
+  /* 打包游戏 */
+  (()=>{
+    const items=[...document.querySelectorAll('#pack .it')];
+    const total=items.filter(i=>i.dataset.ok==='1').length;
+    const n=document.getElementById('packN'),bar=document.getElementById('packBar'),msg=document.getElementById('packMsg');
+    function update(){
+      const k=items.filter(i=>i.classList.contains('done')).length;
+      n.textContent=k;bar.style.width=(k/total*100)+'%';
+      if(k===total){msg.className='msg';msg.textContent='🎉 背包装好啦，出发去露营！'}
+    }
+    items.forEach(it=>it.addEventListener('click',()=>{
+      const a=it.querySelector('.a').textContent;
+      if(it.dataset.ok==='1'){it.classList.add('done');msg.className='msg';msg.textContent=it.querySelector('.n').textContent+'：'+a}
+      else{it.classList.remove('wrong');void it.offsetWidth;it.classList.add('wrong');msg.className='msg bad';msg.textContent=it.querySelector('.n').textContent+'：'+a}
+      update();
+    }));
+    document.getElementById('packReset').onclick=()=>{
+      items.forEach(i=>i.classList.remove('done','wrong'));
+      msg.className='msg';msg.textContent='该带的点一下装进去，不该带的也试试看～';update();
+    };
+  })();
+
+  /* 选营地 */
+  (()=>{
+    const tips=[
+      ['no','1 号 悬崖下面：上面会掉石头下来，太危险 🪨'],
+      ['no','2 号 孤零零的大树下：打雷时闪电爱找高的东西，大风还会吹断树枝 🌩️'],
+      ['ok','3 号 答对啦！地面平、地势高、离河远，后面还有小树挡风 ⛺🎉'],
+      ['no','4 号 低洼的坑：一下雨就变成小水塘，帐篷会泡水 🌧️'],
+      ['no','5 号 河边沙滩：上游下雨，河水会突然涨上来 🌊']
+    ];
+    const msg=document.getElementById('sceneMsg');
+    document.querySelectorAll('#scene .spot').forEach(s=>s.addEventListener('click',()=>{
+      const [k,t]=tips[+s.dataset.i];
+      s.classList.add('open');msg.className='feedback '+k;msg.textContent=t;
+    }));
+  })();
+
+  /* 搭帐篷 */
+  (()=>{
+    const svg=document.getElementById('tentSvg');
+    const parts=[...svg.querySelectorAll('[data-from]')];
+    const lis=[...document.querySelectorAll('#tentSteps li')];
+    const next=document.getElementById('tentNext');
+    let step=0;
+    function render(){
+      parts.forEach(p=>{
+        const f=+p.dataset.from,t=p.dataset.to===undefined?99:+p.dataset.to;
+        p.classList.toggle('hide',step<f||step>t);
+        if(p.dataset.anim==='rise')p.classList.toggle('flat',step<f);
+      });
+      lis.forEach((li,i)=>{li.classList.toggle('on',i===step-1);li.classList.toggle('past',i<step-1)});
+      next.disabled=step>=lis.length;
+      next.textContent=step>=lis.length?'搭好啦 🎉':'下一步 ▶';
+    }
+    next.onclick=()=>{if(step<lis.length){step++;render()}};
+    document.getElementById('tentReset').onclick=()=>{step=0;render()};
+    render();
+  })();
+
+  /* 灭火 */
+  (()=>{
+    const svg=document.getElementById('fireSvg'),btn=document.getElementById('fireBtn');
+    const labels=['💧 第 1 步：浇水','🥢 第 2 步：搅拌，再浇水','✋ 第 3 步：靠近感觉一下','✅ 火灭透了！'];
+    let s=0;
+    function render(){svg.setAttribute('class','firesvg'+(s?' s'+s:''));btn.textContent=labels[s];btn.disabled=s>=3}
+    btn.onclick=()=>{if(s<3){s++;render()}};
+    document.getElementById('fireReset').onclick=()=>{s=0;render()};
+    render();
+  })();
+
+  /* 收拾营地 */
+  (()=>{
+    const things=[...document.querySelectorAll('#field .thing')];
+    const n=document.getElementById('trashN'),msg=document.getElementById('fieldMsg');
+    const left=()=>things.filter(t=>t.dataset.trash==='1'&&!t.classList.contains('gone')).length;
+    things.forEach(t=>t.addEventListener('click',()=>{
+      if(t.dataset.trash==='1'){t.classList.add('gone');msg.className='msg'}
+      else{t.classList.remove('keep');void t.offsetWidth;t.classList.add('keep');msg.className='msg bad'}
+      msg.textContent=t.dataset.msg;
+      const k=left();n.textContent=k;
+      if(k===0){msg.className='msg';msg.textContent='🌈 太棒了！营地比来的时候还干净！'}
+    }));
+    document.getElementById('fieldReset').onclick=()=>{
+      things.forEach(t=>t.classList.remove('gone','keep'));n.textContent=left();
+      msg.className='msg';msg.textContent='点一点：哪些要带走？哪些要留下？';
+    };
+  })();
+
+  /* 夜空 */
+  (()=>{
+    const g=document.getElementById('skyStars'),ns='http://www.w3.org/2000/svg';
+    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(let i=0;i<70;i++){
+      const c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx',(rnd()*600).toFixed(1));c.setAttribute('cy',(rnd()*250).toFixed(1));
+      c.setAttribute('r',(rnd()*1.4+.4).toFixed(2));c.setAttribute('opacity',(rnd()*.6+.3).toFixed(2));
+      c.setAttribute('class','tw');c.style.animationDelay=(rnd()*3).toFixed(2)+'s';
+      g.appendChild(c);
+    }
+    const sky=document.getElementById('sky'),pole=document.getElementById('poleBtn');
+    document.getElementById('dipBtn').onclick=()=>{sky.classList.add('dipper');pole.disabled=false};
+    pole.onclick=()=>sky.classList.add('polaris');
+  })();
+</script>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((s,i)=>{
+    const d=document.createElement('i');d.onclick=()=>show(i);dots.appendChild(d);
+    if(s.querySelector('.notes')){
+      const b=document.createElement('button');
+      b.className='note-btn';b.type='button';b.textContent='📝 备注';
+      b.onclick=e=>{e.stopPropagation();s.classList.toggle('notes-open')};
+      s.appendChild(b);
+    }
+  });
+  function closeNotes(){slides.forEach(s=>s.classList.remove('notes-open'))}
+  function show(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    closeNotes();
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+    document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;
+  }
+  function go(d){show(cur+d)}
+  const root=document.documentElement;
+  const canFS=!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  if(!canFS)document.getElementById('fsBtn').style.display='none';
+  function toggleFS(){
+    if(!canFS)return;
+    if(!(document.fullscreenElement||document.webkitFullscreenElement))(root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    else (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }
+  document.addEventListener('click',e=>{if(!e.target.closest('.notes,.note-btn'))closeNotes()});
+  addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select'))return;
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+    else if(e.key==='n'||e.key==='N')slides[cur].querySelector('.note-btn')?.click();
+    else if(e.key==='Escape')closeNotes();
+  });
+  let sx=0,sy=0,swipe=false;
+  addEventListener('touchstart',e=>{
+    swipe=!e.target.closest('.notes,input,.no-swipe');
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+  },{passive:true});
+  addEventListener('touchend',e=>{
+    if(!swipe)return;
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);
+  },{passive:true});
+  show(0);
+</script>
+</body>
+</html>
