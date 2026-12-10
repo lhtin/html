@@ -75,7 +75,7 @@
   .plus{color:var(--muted);font-size:12px;margin:0 2px}
   .then{color:var(--accent);font-weight:800;margin:0 5px;font-size:13px}
   .or{color:var(--muted);font-size:12px;margin:0 6px}
-  .combo{white-space:nowrap}
+  .combo,.alt{white-space:nowrap}
   .nw{white-space:nowrap}
 
   /* 快捷键表 */
@@ -98,7 +98,7 @@
   .quick{align-items:start}
   .quick .col{display:grid;gap:14px}
   .quick .mouse td.k{width:42%;font-weight:700;line-height:1.5;white-space:normal}
-  .quick .keys td.k{width:auto;white-space:nowrap}
+  .quick .keys td.k{width:auto}
   .quick .keys td.d{font-weight:400;color:var(--soft);font-size:14px}
   .quick .cmds td{display:block;width:auto}
   .quick .cmds td.k{border-bottom:none;padding-bottom:0}
@@ -131,6 +131,7 @@
   .concept > *{min-width:0}
   .tmux-art .bar{overflow:hidden;white-space:nowrap}
   @media (max-width:760px){
+    .alt{white-space:normal}
     body{font-size:15px}
     main{padding:16px 14px 50px}
     .card{padding:14px}
@@ -238,7 +239,7 @@
       ['P d','离开（detach）当前 session','session 在后台继续运行','detach-client',1],
       ['P s','列出所有 session 并切换','方向键选，回车进入；→ 可展开看 window','choose-tree -s',1],
       ['P $','重命名当前 session','','rename-session'],
-      ['P (|P )','切到上一个 / 下一个 session','','switch-client -p / -n'],
+      ['P (/)','切到上一个 / 下一个 session','','switch-client -p / -n'],
       ['P L','切回刚才用过的 session','','switch-client -l'],
       ['P D','选择一个客户端让它断开','多人连同一 session 时用','choose-client'],
     ]},
@@ -246,7 +247,7 @@
       ['P c','新建 window','','new-window',1],
       ['P ,','重命名当前 window','状态栏上显示的名字','rename-window',1],
       ['P 0~9','切到 0～9 号 window','','select-window -t N',1],
-      ['P n|P p','下一个 / 上一个 window','','next-window / previous-window',1],
+      ['P n/p','下一个 / 上一个 window','','next-window / previous-window',1],
       ['P l','回到上一次用的 window','两个 window 来回切很方便','last-window'],
       ['P w','列出所有 window 并切换','可以预览每个 window','choose-tree -w',1],
       ["P '",'输入编号跳转 window','window 超过 10 个时用','select-window'],
@@ -264,7 +265,7 @@
       ['P z','放大 / 还原当前 pane','临时全屏，再按一次还原','resize-pane -Z',1],
       ['P x','关闭当前 pane','会先确认，按 y；也可以在 pane 里输入 exit','kill-pane',1],
       ['P !','把当前 pane 拆成新 window','','break-pane'],
-      ['P {|P }','和上一个 / 下一个 pane 交换位置','','swap-pane -U / -D'],
+      ['P {/}','和上一个 / 下一个 pane 交换位置','','swap-pane -U / -D'],
       ['P C-o','所有 pane 轮转一格','','rotate-window'],
       ['P C-方向键','调整 pane 大小（每次 1 格）','按住 Ctrl 连续按方向键','resize-pane'],
       ['P M-方向键','调整 pane 大小（每次 5 格）','Mac 终端需把 Option 设成 Meta 键','resize-pane -L 5'],
@@ -308,7 +309,7 @@
   ];
   const QUICK_KEYS=[
     ['s','Session',[['P d','离开（detach）当前 session'],['P s','列出所有 session 并切换'],['P $','重命名当前 session']]],
-    ['w','Window',[['P c','新建 window'],['P ,','重命名当前 window'],['P w','列出所有 window 并切换：用 {↑} {↓} 选择，按 {Enter} 确认'],['P &','关闭当前 window']]],
+    ['w','Window',[['P c','新建 window'],['P ,','重命名当前 window'],['P w','列出所有 window 并切换：用 {↑} {↓} 选择，按 {Enter} 确认'],['P n/p','切到下一个 / 上一个 window'],['P &','关闭当前 window']]],
     ['p','Pane',[['P %','左右分屏'],['P "','上下分屏'],['P 方向键','按方向切换 pane'],['P z','放大当前 pane，再按一次还原'],['P x','关闭当前 pane']]],
     ['c','复制模式',[['P [','进入复制模式（翻历史、选中复制），按 {q} 退出'],['P ]','粘贴复制的内容']]],
   ];
@@ -340,12 +341,14 @@
     return keyName(tok);
   }
   function keyName(t){
-    const map={'Space':'空格','Enter':'回车','方向键':'←↑↓→'};
+    const map={'Space':'空格','Enter':'回车'};
+    if(t==='方向键')return ['←','↑','↓','→'].map(x=>kb(x)).join('<span class="or">/</span>');
     if(/^\d~\d$/.test(t)){const [a,b]=t.split('~');return kb(a)+'<span class="or">～</span>'+kb(b)}
+    if(/^[^/]\/[^/]$/.test(t))return kb(t[0])+'<span class="or">/</span>'+kb(t[2]);
     return kb(map[t]||t);
   }
   function keysHTML(spec){
-    return spec.split('|').map(alt=>alt.trim().split(/\s+/).map(one).join('<span class="then">→</span>')).join('<span class="or">或</span>');
+    return spec.split('|').map(alt=>'<span class="alt">'+alt.trim().split(/\s+/).map(one).join('<span class="then">→</span>')+'</span>').join('<span class="or">或</span>');
   }
 
   function render(){
