@@ -98,8 +98,8 @@
   .quick{align-items:start}
   .quick .col{display:grid;gap:14px}
   .quick .mouse td.k{width:42%;font-weight:700;line-height:1.5;white-space:normal}
-  .quick .mouse td.d{font-weight:400;color:var(--soft);font-size:14px}
   .quick .keys td.k{width:auto;white-space:nowrap}
+  .quick .keys td.d{font-weight:400;color:var(--soft);font-size:14px}
   .quick .cmds td{display:block;width:auto}
   .quick .cmds td.k{border-bottom:none;padding-bottom:0}
   .quick .cmds td.d{font-weight:400;color:var(--soft);font-size:14px;padding-top:2px}
@@ -208,10 +208,8 @@
             <tr><td class="k">点击状态栏 window 名</td><td class="d">切换到这个 window</td></tr>
             <tr><td class="k">拖动 pane 边框</td><td class="d">调整 pane 大小</td></tr>
             <tr><td class="k">滚轮向上</td><td class="d">进入复制模式翻历史，滚回底部自动退出</td></tr>
-            <tr><td class="k">拖动选择文字</td><td class="d">松开就复制，再按 <span class="combo" data-keys="P ]"></span> 粘贴</td></tr>
-            <tr><td class="k">双击 / 三击</td><td class="d">选中并复制一个单词 / 一整行</td></tr>
-            <tr><td class="k">右键</td><td class="d">弹出菜单：分屏、放大、关闭等</td></tr>
-            <tr><td class="k">按住 Shift 拖动</td><td class="d">用终端自己的选择，复制到系统剪贴板<small>iTerm2 是按住 Option</small></td></tr>
+            <tr><td class="k">拖动选择文字</td><td class="d">松开就复制（只在 tmux 里），再按 <span class="combo" data-keys="P ]"></span> 粘贴</td></tr>
+            <tr><td class="k">复制到系统剪贴板</td><td class="d">Mac 自带终端：按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 关掉鼠标报告，正常拖动选择，按 <kbd>⌘</kbd><span class="plus">+</span><kbd>C</kbd> 复制，再按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 恢复<small>⌘R 就是菜单「显示 → 允许鼠标报告」。Mac 笔记本键盘也可以按住 Fn 拖动，外接键盘的 Fn 通常不行；iTerm2 按住 Option 拖动，Linux 终端按住 Shift 拖动。有分屏时先按 <span class="combo" data-keys="P z"></span> 放大当前 pane，免得选到旁边的内容。</small></td></tr>
           </tbody></table>
         </div>
       </div>
@@ -310,9 +308,9 @@
   ];
   const QUICK_KEYS=[
     ['s','Session',[['P d','离开（detach）当前 session'],['P s','列出所有 session 并切换'],['P $','重命名当前 session']]],
-    ['w','Window',[['P c','新建 window'],['P ,','重命名当前 window'],['P w','列出所有 window 并切换'],['P &','关闭当前 window']]],
-    ['p','Pane',[['P %','左右分屏'],['P "','上下分屏'],['P 方向键','按方向切换 pane'],['P q','显示 pane 编号'],['P x','关闭当前 pane']]],
-    ['c','复制模式',[['P [','进入复制模式（翻历史、选中复制）'],['P ]','粘贴']]],
+    ['w','Window',[['P c','新建 window'],['P ,','重命名当前 window'],['P w','列出所有 window 并切换：用 {↑} {↓} 选择，按 {Enter} 确认'],['P &','关闭当前 window']]],
+    ['p','Pane',[['P %','左右分屏'],['P "','上下分屏'],['P 方向键','按方向切换 pane'],['P z','放大当前 pane，再按一次还原'],['P x','关闭当前 pane']]],
+    ['c','复制模式',[['P [','进入复制模式（翻历史、选中复制），按 {q} 退出'],['P ]','粘贴复制的内容']]],
   ];
   const CMDS=[
     ['tmux','新建一个 session（自动编号）'],
@@ -374,7 +372,7 @@
     const cmdRow=([c,d])=>`<tr><td class="k"><code>${esc(c)}</code><button class="mini" type="button" data-c="${esc(c)}">复制</button></td><td class="d">${esc(d)}</td></tr>`;
     document.getElementById('quickCmd').innerHTML=QUICK_CMDS.map(cmdRow).join('');
     document.getElementById('quickKeys').innerHTML=QUICK_KEYS.map(([c,t,rows])=>`<tr class="grp"><td colspan="2"><span class="lv ${c}">${t}</span></td></tr>`+
-      rows.map(([k,d])=>`<tr><td class="k">${keysHTML(k)}</td><td class="d">${esc(d)}</td></tr>`).join('')).join('');
+      rows.map(([k,d])=>`<tr><td class="k">${keysHTML(k)}</td><td class="d">${esc(d).replace(/\{([^}]+)\}/g,(_,x)=>kb(x))}</td></tr>`).join('')).join('');
     const cb=document.getElementById('cmdBody');
     cb.innerHTML=CMDS.map(cmdRow).join('');
   }
