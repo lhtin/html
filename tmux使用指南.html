@@ -167,7 +167,10 @@
 <span class="kw">setw</span> -g mode-keys vi
 
 <span class="cm"># 每个 pane 保留 10 万行历史，方便往上翻</span>
-<span class="kw">set</span> -g history-limit 100000</pre></div>
+<span class="kw">set</span> -g history-limit 100000
+
+<span class="cm"># 状态栏左侧最多显示 30 个字符，长的 session 名字也能显示完整（默认只有 10 个）</span>
+<span class="kw">set</span> -g status-left-length 30</pre></div>
     <p class="note">💡 <code>history-limit</code> 只对之后新建的 pane 生效，已经开着的 pane 还是原来的行数。</p>
   </section>
 
