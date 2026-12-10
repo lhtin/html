@@ -25,3 +25,4 @@
 - [Chez Scheme 代码导读：以 RV64G 后端为例](https://lhtin.github.io/html/ChezScheme%E4%BB%A3%E7%A0%81%E5%AF%BC%E8%AF%BB.html)（配套脚本见 [`chezscheme-lab/`](chezscheme-lab/)）
 - [Chez Scheme 实现概述（IMPLEMENTATION.md 中英对照）](https://lhtin.github.io/html/ChezScheme%E5%AE%9E%E7%8E%B0%E6%A6%82%E8%BF%B0.html)
 - [Chez Scheme 64 位对象表示：类型标签树](https://lhtin.github.io/html/ptr-tag-tree.html)
+- [tmux 使用指南 · 常用快捷键速查](https://lhtin.github.io/html/tmux%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html)
