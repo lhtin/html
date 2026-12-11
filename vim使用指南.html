@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>vim 使用指南 · 常用快捷键速查</title>
+<style>
+  :root{
+    --bg:#FFFDF7; --panel:#FFFFFF; --ink:#2C2620; --soft:#5C534A; --muted:#8A8377; --line:#E8DFD0;
+    --accent:#E0703C; --accent-soft:#FDEEE4; --green:#3E8E63; --green-soft:#E7F3EB;
+    --blue:#3B78B5; --blue-soft:#E8F0F8; --purple:#7A5BB5; --purple-soft:#F0EBF8;
+    --shadow:0 6px 20px rgba(120,90,50,.10);
+    --mono:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font:16px/1.7 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;
+  }
+  code,pre,kbd{font-family:var(--mono)}
+  a{color:var(--accent)}
+
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  .hero{text-align:center;padding:16px 0 26px}
+  .hero h1{font-size:clamp(28px,4.6vw,44px);font-weight:800;line-height:1.3}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--soft);margin-top:6px}
+
+  section.block{margin:0 0 34px}
+  section.block > h2{font-size:22px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  section.block > h2 .tag{font-size:12px;font-weight:700;color:var(--muted);background:#EFE8DE;border-radius:999px;padding:2px 10px}
+  section.block > p.lead{color:var(--soft);margin:-4px 0 12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
+  .card + .card{margin-top:14px}
+  .card h3{font-size:17px;margin-bottom:6px}
+
+  /* 模式图 */
+  .concept{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:center}
+  .concept > *{min-width:0}
+  .mode-svg{width:100%;height:auto;display:block}
+  .levels{list-style:none}
+  .levels li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .levels li:last-child{border-bottom:none}
+  .levels .lv{flex:none;font-weight:800;color:#fff;border-radius:8px;padding:0 8px;font-size:14px;line-height:26px}
+  .lv.n{background:var(--blue)} .lv.i{background:var(--green)} .lv.v{background:var(--purple)} .lv.c{background:var(--accent)}
+  .levels small{display:block;color:var(--muted);font-size:13px}
+  .levels code{white-space:nowrap}
+  .tip{
+    margin-top:14px;background:var(--accent-soft);border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+  }
+  .tip b{color:var(--accent)}
+
+  /* 键 */
+  kbd{
+    display:inline-block;min-width:1.7em;text-align:center;font-size:13px;font-weight:700;line-height:1.5;
+    padding:1px 7px;border:1px solid #D8CDBB;border-bottom-width:3px;border-radius:7px;background:#fff;color:var(--ink);
+    white-space:nowrap;
+  }
+  kbd.cmd{background:#F6F1E8}
+  kbd + kbd{margin-left:2px}
+  .plus{color:var(--muted);font-size:12px;margin:0 2px}
+  .then{color:var(--accent);font-weight:800;margin:0 5px;font-size:13px}
+  .sp{display:inline-block;width:4px}
+  .or{color:var(--muted);font-size:12px;margin:0 6px}
+  .combo,.alt{white-space:nowrap}
+
+  /* 快捷键表 */
+  .keys{width:100%;border-collapse:collapse}
+  .keys th{
+    text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:6px 10px;border-bottom:2px solid var(--line);
+  }
+  .keys td{padding:9px 10px;border-bottom:1px solid #F1EADF;vertical-align:middle}
+  .keys tr:last-child td{border-bottom:none}
+  .keys td.k{width:36%;line-height:2}
+  .keys td.d{font-weight:600}
+  .keys td.d small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:1.5}
+  .keys td.c{font-size:13px;color:var(--muted);width:22%}
+  .keys tr.star td.d::before{content:"★ ";color:var(--accent)}
+  .keys tr.grp td{padding-top:14px;border-bottom:none}
+  .keys tr.grp:first-child td{padding-top:4px}
+  .keys .lv{display:inline-block;font-weight:800;color:#fff;border-radius:8px;padding:0 8px;font-size:13px;line-height:24px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .quick{align-items:start}
+  .quick .card,.grid3 .card{margin-top:0}
+  .quick h3,.grid3 h3{font-size:16px;margin-bottom:4px}
+  .quick .col{display:grid;gap:14px}
+  .quick .keys td.k,.grid3 .keys td.k{width:auto}
+  .quick .keys td.d,.grid3 .keys td.d{font-weight:400;color:var(--soft);font-size:14px}
+  .quick .cmds td{display:block;width:auto}
+  .quick .cmds td.k{border-bottom:none;padding-bottom:0}
+  .quick .cmds td.d{padding-top:2px}
+
+  /* 代码 */
+  .code{position:relative;background:#2B2622;color:#EFE6D8;border-radius:14px;padding:14px 16px;overflow:auto}
+  .code pre{font-size:13.5px;line-height:1.65;white-space:pre}
+  .code .cm{color:#9C907F}
+  .code .kw{color:#F2B27A}
+  .copy-btn{
+    position:absolute;top:8px;right:8px;border:1px solid #5A4F44;background:#3A332D;color:#EFE6D8;font:inherit;font-size:12px;
+    border-radius:8px;padding:3px 10px;cursor:pointer;
+  }
+  .copy-btn:hover{background:#4A4139}
+  .copy-btn.ok{background:var(--green);border-color:var(--green)}
+  .cmds td.k code{font-size:13px;background:#F6F1E8;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .cmds .mini{
+    border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;padding:1px 7px;margin-left:6px;cursor:pointer;color:var(--soft);
+  }
+  .cmds .mini.ok{color:#fff;background:var(--green);border-color:var(--green)}
+  .note{font-size:13px;color:var(--muted);margin-top:8px}
+  p code,li code,small code,td code{font-size:13px;background:#F6F1E8;border-radius:5px;padding:1px 5px}
+  .code code{background:none;padding:0}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
+
+  @media (max-width:900px){
+    .grid3{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .alt{white-space:normal}
+    body{font-size:15px}
+    main{padding:16px 14px 50px}
+    .card{padding:14px}
+    .cmds td.k code{white-space:normal;word-break:break-all}
+    .concept,.grid2{grid-template-columns:1fr}
+    .keys td.c,.keys th.c{display:none}
+    .keys td.k{width:46%}
+  }
+  @media print{
+    .copy-btn,.mini{display:none}
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="hero">
+    <h1>vim 使用指南 · <em>常用快捷键</em></h1>
+    <p>服务器上随手就有的编辑器：先分清模式，再记住几个键，改文件又快又稳。</p>
+  </div>
+
+  <section class="block" id="conf">
+    <h2>⚙️ 推荐配置 <span class="tag">~/.vimrc</span></h2>
+    <p class="lead">把下面的内容存成 <code>~/.vimrc</code>，下次打开 vim 就生效。</p>
+    <div class="code"><button class="copy-btn" type="button">复制</button><pre><span class="cm">" 使用 vim 自己的功能，不兼容老式 vi</span>
+<span class="kw">set</span> nocompatible
+
+<span class="cm">" 用 UTF-8 编码，中文不乱码</span>
+<span class="kw">set</span> enc=utf-8
+
+<span class="cm">" 显示行号</span>
+<span class="kw">set</span> number
+
+<span class="cm">" 语法高亮</span>
+<span class="kw">syntax</span> on
+
+<span class="cm">" 搜索时忽略大小写；输入了大写字母时才区分大小写</span>
+<span class="kw">set</span> ignorecase smartcase
+
+<span class="cm">" 边输入边搜索，并高亮所有结果</span>
+<span class="kw">set</span> incsearch hlsearch
+
+<span class="cm">" 按 Tab 输入 4 个空格，自动缩进也是 4 个空格</span>
+<span class="kw">set</span> expandtab tabstop=4 shiftwidth=4
+
+<span class="cm">" 支持鼠标：点击定位、滚轮滚动、拖动选择、拖动分屏线</span>
+<span class="kw">set</span> mouse=a
+
+<span class="cm">" 窗口很宽时（如在 tmux 里）右侧也能点到</span>
+<span class="kw">set</span> ttymouse=sgr
+
+<span class="cm">" 光标形状随模式变化：Normal 是方块，Insert 是闪烁的竖线</span>
+<span class="kw">let</span> &amp;t_SI="\e[5 q"
+<span class="kw">let</span> &amp;t_EI="\e[2 q"
+
+<span class="cm">" 不生成 ~ 备份文件；把修改历史存下来，关掉文件再打开也能撤销</span>
+<span class="kw">set</span> nobackup
+<span class="kw">set</span> undofile
+<span class="kw">set</span> undodir=~/.vim/undodir
+<span class="kw">if</span> !isdirectory(&amp;undodir)
+  <span class="kw">call</span> mkdir(&amp;undodir, 'p', 0700)
+<span class="kw">endif</span></pre></div>
+    <p class="note">💡 <code>.vimrc</code> 里用 <code>"</code> 开头写注释。服务器上的 <code>vi</code> 可能是精简版，没有语法高亮，用 <code>vim</code> 命令打开（CentOS / TencentOS 上可以装 <code>vim-enhanced</code>）。</p>
+    <p class="note">🖱️ 开了鼠标后，拖动选择会被 vim 接管，<kbd>⌘</kbd><span class="plus">+</span><kbd>C</kbd> 复制不到 Mac 剪贴板。要复制到本地时，先在 Mac 终端按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 关掉鼠标报告，选中后 <kbd>⌘</kbd><span class="plus">+</span><kbd>C</kbd>，再按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 打开；或者在 vim 里输入 <code>:set mouse=</code> 临时关掉鼠标。</p>
+  </section>
+
+  <section class="block" id="concept">
+    <h2>🧩 四种模式</h2>
+    <div class="card">
+      <div class="concept">
+        <svg class="mode-svg" viewBox="0 10 560 300" role="img" aria-label="vim 四种模式之间的切换">
+          <defs>
+            <marker id="ah-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M2,1.5 L9,5 L2,8.5" fill="none" stroke="#3B78B5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+            <marker id="ah-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M2,1.5 L9,5 L2,8.5" fill="none" stroke="#3E8E63" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+            <marker id="ah-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M2,1.5 L9,5 L2,8.5" fill="none" stroke="#7A5BB5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+            <marker id="ah-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M2,1.5 L9,5 L2,8.5" fill="none" stroke="#E0703C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke-width="1.4" stroke-linecap="round">
+            <path d="M140 126 L384 42" stroke="#3E8E63" marker-end="url(#ah-i)"/>
+            <path d="M384 58 L156 136" stroke="#3B78B5" marker-end="url(#ah-n)"/>
+            <path d="M156 152 L384 152" stroke="#7A5BB5" marker-end="url(#ah-v)"/>
+            <path d="M384 168 L156 168" stroke="#3B78B5" marker-end="url(#ah-n)"/>
+            <path d="M156 184 L384 262" stroke="#E0703C" marker-end="url(#ah-c)"/>
+            <path d="M384 278 L140 194" stroke="#3B78B5" marker-end="url(#ah-n)"/>
+          </g>
+          <g font-family="SF Mono,Menlo,Consolas,monospace" font-size="12" font-weight="600" fill="#7A7065" text-anchor="middle">
+            <text x="262" y="78" fill="#3E8E63" transform="rotate(-19 262 84)">i / a / o</text>
+            <text x="270" y="111" fill="#3B78B5" transform="rotate(-19 270 97)">Esc</text>
+            <text x="270" y="146" fill="#7A5BB5">v / V / Ctrl+v</text>
+            <text x="270" y="182" fill="#3B78B5">Esc</text>
+            <text x="270" y="217" fill="#E0703C" transform="rotate(19 270 223)">: / ?</text>
+            <text x="262" y="250" fill="#3B78B5" transform="rotate(19 262 236)">Enter / Esc</text>
+          </g>
+          <g font-family="PingFang SC,sans-serif" text-anchor="middle">
+            <rect x="20" y="132" width="130" height="56" rx="14" fill="#3B78B5"/>
+            <text x="85" y="158" fill="#fff" font-size="19" font-weight="800">Normal</text>
+            <text x="85" y="178" fill="#E8F0F8" font-size="12">打开时就在这里</text>
+            <rect x="390" y="20" width="150" height="56" rx="14" fill="#3E8E63"/>
+            <text x="465" y="46" fill="#fff" font-size="19" font-weight="800">Insert</text>
+            <text x="465" y="66" fill="#E7F3EB" font-size="12">打字</text>
+            <rect x="390" y="132" width="150" height="56" rx="14" fill="#7A5BB5"/>
+            <text x="465" y="158" fill="#fff" font-size="19" font-weight="800">Visual</text>
+            <text x="465" y="178" fill="#F0EBF8" font-size="12">选中文字</text>
+            <rect x="390" y="244" width="150" height="56" rx="14" fill="#E0703C"/>
+            <text x="465" y="270" fill="#fff" font-size="18" font-weight="800">Command-line</text>
+            <text x="465" y="290" fill="#FDEEE4" font-size="12">在底部输入命令</text>
+          </g>
+        </svg>
+        <ul class="levels">
+          <li><span class="lv n">Normal</span><div>浏览和修改文本的「大本营」。<small>打开文件就在这里，敲的键是命令而不是文字，用来移动光标、删除、复制、粘贴。其他模式用完都回到这里。</small></div></li>
+          <li><span class="lv i">Insert</span><div>像普通编辑器一样打字。<small>敲什么就输入什么，用来写新内容。左下角会显示 <code>-- INSERT --</code>。</small></div></li>
+          <li><span class="lv v">Visual</span><div>先选中一段文字，再对它操作。<small>相当于用鼠标拖选，可以按字符、按行或按列选，选好后整块复制、删除或缩进。</small></div></li>
+          <li><span class="lv c">Command-line</span><div>在屏幕底部输入一整条命令。<small>用来保存、退出、搜索、批量替换、设置选项等，回车后执行。</small></div></li>
+        </ul>
+      </div>
+      <div class="tip">
+        <span>🧭 迷路了？先按 <span data-keys="Esc"></span> 回到 <b>Normal</b>。</span>
+        <span>想直接走：输入 <span data-keys=":q! Enter"></span>，<b>不保存退出</b>。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="start">
+    <h2>🚀 快速上手</h2>
+    <div class="grid2 quick">
+      <div class="col">
+        <div class="card"><h3>常用命令</h3><table class="keys cmds"><tbody id="quickCmd"></tbody></table></div>
+        <div class="card"><h3>常见命令</h3><p class="note" style="margin-top:0">先按 <kbd>Esc</kbd> 回到 Normal 再输入</p><table class="keys"><tbody id="quickSave"></tbody></table></div>
+      </div>
+      <div class="card"><h3>常用快捷键</h3><table class="keys"><tbody id="quickKeys"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="block" id="grammar">
+    <h2>🧮 操作 + 范围 <span class="tag">vim 的组合写法</span></h2>
+    <p class="lead">Normal 里很多命令是「操作 + 范围」拼起来的：先按做什么，再按对哪段文字做。记住几个就能随意组合，前面加数字表示重复几次。</p>
+    <div class="grid3" id="grammarBox"></div>
+  </section>
+
+  <div id="keyBlocks"></div>
+
+  <footer>按 vim 8 / 9 默认键位整理 · 忘了就输入 <span data-keys=":help"></span> 加关键词查</footer>
+</main>
+
+<script>
+  // 键位写法：空格分隔"先后按"；| 分隔"或"；a/b = a 或 b；C-x = Ctrl+x；
+  // 以 : / ? 开头的整段是命令行输入；多个字母连写（如 dd、gg）表示依次按这几个键
+  const SECTIONS=[
+    {id:'move',icon:'🧭',title:'移动',tag:'Normal',rows:[
+      ['h/j/k/l|方向键','左 / 下 / 上 / 右','','',1],
+      ['w/b','下一个 / 上一个单词的开头','','w = word，b = back',1],
+      ['e','到单词结尾','','e = end'],
+      ['0/^/$','行首 / 本行第一个非空字符 / 行尾','','',1],
+      ['gg/G','文件开头 / 文件结尾','','G = go',1],
+      [':42 Enter|42G','跳到第 42 行','','',1],
+      ['C-d/C-u','向下 / 向上翻半页','','d = down，u = up',1],
+      ['C-f/C-b','向下 / 向上翻一页','','f = forward，b = backward'],
+      ['%','跳到配对的括号','光标放在 ( [ { 上用',''],
+      ['fx/tx','在本行向后找字符 x','t 停在 x 前面一格；; 继续找下一个','f = find，t = till'],
+      ['{/}','上一个 / 下一个空行（段落）','',''],
+      ['H/M/L','跳到屏幕顶部 / 中间 / 底部','','High / Middle / Low'],
+      ['zz','把当前行滚到屏幕中间','',''],
+      ['C-o/C-i','跳回上一个 / 下一个位置','跳转（搜索、gg、G 等）之后用','o = old'],
+    ]},
+    {id:'insert',icon:'✏️',title:'Insert',tag:'进入和退出',rows:[
+      ['i/a','在光标前 / 光标后插入','','i = insert，a = append',1],
+      ['I/A','在行首 / 行尾插入','','',1],
+      ['o/O','在下方 / 上方新开一行插入','','o = open',1],
+      ['s','删除光标下的字符并插入','',''],
+      ['S|cc','清空当前行并插入','',''],
+      ['Esc|C-[','回到 Normal','','',1],
+      ['C-w','（Insert 里）删除前一个单词','',''],
+      ['C-u','（Insert 里）删除到行首','',''],
+      ['C-n/C-p','（Insert 里）自动补全：下一个 / 上一个候选','从当前文件里的单词补全','n = next，p = previous'],
+    ]},
+    {id:'edit',icon:'✂️',title:'编辑',tag:'Normal',rows:[
+      ['x','删除光标下的字符','',''],
+      ['dd','删除（剪切）当前行','删掉的内容可以用 p 粘贴','d = delete',1],
+      ['3dd','删除 3 行','前面加数字就是重复几次',''],
+      ['D','删除到行尾','等同于 d$',''],
+      ['cw','改单词：删掉到单词结尾并进入 Insert','','c = change'],
+      ['yy','复制当前行','','y = yank',1],
+      ['p/P','粘贴到光标后 / 光标前','整行内容会粘到下一行 / 上一行','p = put',1],
+      ['u','撤销','','u = undo',1],
+      ['C-r','重做','','r = redo',1],
+      ['.','重复上一次修改','比如删了一个单词，移到别处按 . 再删一个','',1],
+      ['rx','把光标下的字符换成 x','','r = replace'],
+      ['J','把下一行接到当前行末尾','','J = join'],
+      ['>>/<<','当前行缩进 / 取消缩进','',''],
+      ['~','切换光标下字符的大小写','',''],
+    ]},
+    {id:'visual',icon:'🔦',title:'Visual',tag:'选中再操作',rows:[
+      ['v','按字符选择','移动光标扩大选区','v = visual',1],
+      ['V','按行选择','','',1],
+      ['C-v','按列（矩形）选择','',''],
+      ['y','（选中后）复制','','',1],
+      ['d','（选中后）删除','','',1],
+      ['c','（选中后）删掉并进入 Insert','',''],
+      ['>/<','（选中后）缩进 / 取消缩进','',''],
+      ['u/U','（选中后）变小写 / 大写','',''],
+      ['o','跳到选区的另一头','',''],
+      ['gv','重新选中上一次的选区','',''],
+      ['C-v I','选中几行后按 I 输入文字，再按 Esc','每一行都会加上同样的文字，适合批量加注释',''],
+    ]},
+    {id:'search',icon:'🔍',title:'搜索替换',tag:'Command-line',rows:[
+      ['/word Enter','向下搜索 word','','',1],
+      ['?word Enter','向上搜索 word','',''],
+      ['n/N','下一个 / 上一个结果','','n = next',1],
+      ['*/#','向下 / 向上搜索光标下的单词','不用手动输入单词',''],
+      [':noh Enter','取消搜索高亮','','noh = no highlight'],
+      [':s/old/new/ Enter','把当前行第一个 old 换成 new','','s = substitute'],
+      [':%s/old/new/g Enter','全文把 old 换成 new','% 表示所有行，g 表示一行里全部替换','',1],
+      [':%s/old/new/gc Enter','全文替换，每处先确认','按 y 替换，n 跳过，a 全部替换，q 停止',''],
+      [':5,10s/old/new/g Enter','只替换第 5～10 行','',''],
+    ]},
+    {id:'files',icon:'🗂️',title:'文件和窗口',tag:'多文件、分屏',rows:[
+      [':e file Enter','打开另一个文件','',''],
+      [':sp file Enter|:vs file Enter','上下 / 左右分屏打开文件','不写文件名就是把当前文件分屏','sp = split，vs = vsplit',1],
+      ['C-w h/j/k/l','切换到左 / 下 / 上 / 右边的窗口','','w = window',1],
+      ['C-w w','轮流切换窗口','',''],
+      ['C-w q','关闭当前窗口','',''],
+      ['C-w o','只保留当前窗口','','o = only'],
+      ['C-w =','所有窗口一样大','',''],
+      [':tabnew file Enter','在新标签页打开文件','',''],
+      ['gt/gT','下一个 / 上一个标签页','','gt = go tab'],
+      [':ls Enter','列出打开过的文件（buffer）','',''],
+      [':bn Enter|:bp Enter','切到下一个 / 上一个 buffer','','bn = buffer next'],
+    ]},
+    {id:'misc',icon:'🧰',title:'其他常用',tag:'',rows:[
+      [':help word Enter','查帮助','比如 :help dd；:q 关闭帮助','',1],
+      [':set nu Enter|:set nonu Enter','显示 / 隐藏行号','',''],
+      [':set paste Enter','粘贴代码前打开，缩进不会乱','粘贴完用 :set nopaste 关掉；新版 vim 一般不需要',''],
+      [':w !sudo tee % Enter','忘了用 sudo 打开时，强制保存','会提示输入密码，然后按 L 重新加载','',1],
+      [':!ls Enter','临时执行一条 shell 命令','回车返回 vim',''],
+      [':r !date Enter','把命令的输出插入到文件里','','r = read'],
+      ['qa/q','开始 / 停止录制宏到 a','录完用 @a 回放，@@ 再回放一次','q = 录制，@ = 回放'],
+      ['ma','在当前位置做标记 a','之后按 \'a 跳回这一行','m = mark'],
+      ['C-z','把 vim 挂到后台','回到 shell，输入 fg 回来',''],
+    ]},
+  ];
+  const QUICK_CMDS=[
+    ['vim file.txt','打开文件，不存在就新建'],
+    ['vim +42 file.txt','打开文件并跳到第 42 行'],
+    ['vim -O a.py b.py','左右分屏打开两个文件'],
+    ['vimdiff a.txt b.txt','左右对比两个文件的差异'],
+    ['vim -R file.txt','只读打开，防止误改'],
+  ];
+  const QUICK_SAVE=[
+    [':w Enter','保存'],
+    [':q Enter','退出（有没保存的修改时会拒绝退出）'],
+    [':wq Enter|ZZ','保存并退出'],
+    [':q! Enter','不保存，强制退出'],
+    [':wqa Enter','保存所有文件并全部退出'],
+    [':sp file Enter','上下分屏打开 file'],
+    [':vs file Enter','左右分屏打开 file'],
+  ];
+  const QUICK_KEYS=[
+    ['n','移动',[['h/j/k/l','左 / 下 / 上 / 右，也可以用方向键'],['w/b','下一个 / 上一个单词'],['0/$','行首 / 行尾'],['gg/G','文件开头 / 文件结尾'],['C-f/C-b','向下 / 向上翻一页']]],
+    ['i','Insert',[['i','在光标前插入，按 {Esc} 回到 Normal'],['a','在光标后插入'],['A','跳到行尾插入'],['o','在下一行新开一行插入'],['O','在上一行新开一行插入']]],
+    ['n','编辑',[['x','删除光标下的字符'],['dd','删除（剪切）当前行'],['yy','复制当前行'],['p','将复制的内容粘贴到光标后'],['u','撤销'],['C-r','重做'],['.','重复上一次修改']]],
+    ['v','Visual',[['v','按字符选择，选好后按 {y} 复制、{d} 删除'],['V','按行选择'],['C-v','按列选择（矩形块）']]],
+    ['c','搜索替换',[['/word Enter','向下搜索 word，按 {n} / {N} 跳到下一个 / 上一个'],[':%s/old/new/g Enter','全文把 old 换成 new']]],
+  ];
+  const GRAMMAR=[
+    ['操作：做什么',[['d','删除'],['c','删除并进入 Insert'],['y','复制'],['>','缩进']]],
+    ['范围：对哪段',[['w','到下一个单词'],['$','到行尾'],['G','到文件结尾'],['iw','整个单词'],['i"','引号里面'],['i(','括号里面'],['ip','整段']]],
+    ['组合起来',[['dw','删除到下一个单词'],['d$','删除到行尾'],['ci"','改掉引号里的内容'],['yip','复制整段'],['dG','删除到文件结尾'],['>ip','整段缩进'],['3w','向后跳 3 个单词']]],
+  ];
+
+  const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function kb(t,cls){return `<kbd${cls?` class="${cls}"`:''}>${esc(t)}</kbd>`}
+  const NAMED={'Esc':'Esc','Enter':'Enter','Space':'空格','Tab':'Tab'};
+  function keyName(t){
+    if(t==='方向键')return ['←','↓','↑','→'].map(x=>kb(x)).join('<span class="or">/</span>');
+    if(NAMED[t])return kb(NAMED[t]);
+    if(t.length>1)return [...t].map(c=>kb(c)).join('');
+    return kb(t);
+  }
+  function one(tok){
+    if(/^[:\/?]./.test(tok))return kb(tok,'cmd');
+    if(tok.length>1&&tok.includes('/'))return tok.split('/').map(one).join('<span class="or">/</span>');
+    const m=tok.match(/^C-(.+)$/);
+    if(m)return `<span class="combo">${kb('Ctrl')}<span class="plus">+</span>${keyName(m[1])}</span>`;
+    return keyName(tok);
+  }
+  function seq(alt){
+    const toks=[];
+    for(const t of alt.trim().split(/\s+/)){
+      const last=toks[toks.length-1];
+      if(last&&/^[:\/?]./.test(last)&&!NAMED[t])toks[toks.length-1]+=' '+t; else toks.push(t);
+    }
+    return toks.map((t,i)=>(i?(/^C-/.test(toks[i-1])?'<span class="then">→</span>':'<span class="sp"></span>'):'')+one(t)).join('');
+  }
+  function keysHTML(spec){
+    return spec.split('|').map(alt=>'<span class="alt">'+seq(alt)+'</span>').join('<span class="or">或</span>');
+  }
+  const descHTML=d=>esc(d).replace(/\{([^}]+)\}/g,(_,x)=>kb(x));
+
+  function render(){
+    let h='';
+    for(const s of SECTIONS){
+      h+=`<section class="block" id="${s.id}"><h2>${s.icon} ${s.title}${s.tag?` <span class="tag">${s.tag}</span>`:''}</h2><div class="card"><table class="keys"><thead><tr><th>按键</th><th>作用</th><th class="c">助记</th></tr></thead><tbody>`;
+      for(const [k,d,n,c,star] of s.rows){
+        h+=`<tr class="${star?'star':''}"><td class="k">${keysHTML(k)}</td><td class="d">${esc(d)}${n?`<small>${esc(n)}</small>`:''}</td><td class="c">${esc(c)}</td></tr>`;
+      }
+      h+=`</tbody></table>`;
+      if(s.id==='visual')h+=`<p class="note">💡 <kbd>y</kbd> 复制的内容只在 vim 里用 <kbd>p</kbd> 粘贴。想复制到电脑的剪贴板，直接用鼠标选中终端里的文字，再按 <kbd>⌘</kbd><span class="plus">+</span><kbd>C</kbd>；如果 vim 或 tmux 开了鼠标，先按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 关掉鼠标报告。</p>`;
+      h+=`</div></section>`;
+    }
+    document.getElementById('keyBlocks').innerHTML=h;
+    document.getElementById('grammarBox').innerHTML=GRAMMAR.map(([t,rows])=>`<div class="card"><h3>${t}</h3><table class="keys"><tbody>`+
+      rows.map(([k,d])=>`<tr><td class="k">${keysHTML(k)}</td><td class="d">${esc(d)}</td></tr>`).join('')+`</tbody></table></div>`).join('');
+    document.querySelectorAll('[data-keys]').forEach(e=>e.innerHTML=keysHTML(e.dataset.keys));
+    document.getElementById('quickCmd').innerHTML=QUICK_CMDS.map(([c,d])=>`<tr><td class="k"><code>${esc(c)}</code><button class="mini" type="button" data-c="${esc(c)}">复制</button></td><td class="d">${esc(d)}</td></tr>`).join('');
+    const row=([k,d])=>`<tr><td class="k">${keysHTML(k)}</td><td class="d">${descHTML(d)}</td></tr>`;
+    document.getElementById('quickSave').innerHTML=QUICK_SAVE.map(row).join('');
+    document.getElementById('quickKeys').innerHTML=QUICK_KEYS.map(([c,t,rows])=>`<tr class="grp"><td colspan="2"><span class="lv ${c}">${t}</span></td></tr>`+rows.map(row).join('')).join('');
+  }
+
+  async function copyText(t,btn){
+    try{await navigator.clipboard.writeText(t)}
+    catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+    const old=btn.textContent;btn.textContent='已复制';btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1200);
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.copy-btn,.mini');if(!b)return;
+    if(b.classList.contains('mini'))return copyText(b.dataset.c,b);
+    copyText(b.parentElement.querySelector('pre').innerText,b);
+  });
+
+  render();
+</script>
+</body>
+</html>

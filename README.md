@@ -26,3 +26,4 @@
 - [Chez Scheme 实现概述（IMPLEMENTATION.md 中英对照）](https://lhtin.github.io/html/ChezScheme%E5%AE%9E%E7%8E%B0%E6%A6%82%E8%BF%B0.html)
 - [Chez Scheme 64 位对象表示：类型标签树](https://lhtin.github.io/html/ptr-tag-tree.html)
 - [tmux 使用指南 · 常用快捷键速查](https://lhtin.github.io/html/tmux%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html)
+- [vim 使用指南 · 常用快捷键速查](https://lhtin.github.io/html/vim%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97.html)
