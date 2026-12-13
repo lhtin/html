@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>天空之城 · 尤克里里谱</title>
+<style>
+  :root{
+    --bg:#FFFDF7; --panel:#FFFFFF; --ink:#2C2620; --soft:#5C534A; --muted:#8A8377; --line:#E8DFD0;
+    --accent:#E0703C; --accent-soft:#FDEEE4; --green:#3E8E63; --green-soft:#E7F3EB;
+    --blue:#3B78B5; --blue-soft:#E8F0F8;
+    --shadow:0 6px 20px rgba(120,90,50,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font:16px/1.7 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;
+  }
+  a{color:var(--accent)}
+  button{font:inherit;color:inherit;cursor:pointer}
+
+  main{max-width:1100px;margin:0 auto;padding:20px 20px 60px}
+  .hero{text-align:center;padding:14px 0 20px}
+  .hero h1{font-size:clamp(28px,4.6vw,44px);font-weight:800;line-height:1.3}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--soft);margin-top:6px}
+
+  /* 播放条 */
+  .player{
+    position:sticky;top:0;z-index:10;
+    background:rgba(255,253,247,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .player-in{max-width:1100px;margin:0 auto;padding:10px 20px 8px}
+  .ctrls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+  .seg{display:inline-flex;background:#EFE8DE;border-radius:999px;padding:3px}
+  .seg button{border:none;background:none;border-radius:999px;padding:5px 14px;font-weight:700;color:var(--soft);font-size:15px}
+  .seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(120,90,50,.18)}
+  .btn{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;min-width:100px;justify-content:center}
+  .btn.primary.playing{background:#fff;color:var(--accent)}
+  .tempo{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+  .tempo button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:800;line-height:1}
+  .tempo b{display:inline-block;min-width:2.2em;text-align:center;color:var(--ink);font-size:16px}
+  .chk{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--soft);user-select:none;-webkit-user-select:none}
+  .chk input{accent-color:var(--accent);width:16px;height:16px}
+  #board{display:block;width:100%;max-width:760px;height:auto;margin:6px auto 0}
+  #board .fret{stroke:#CDBFA9;stroke-width:1.5}
+  #board .nut{stroke:#8A7A63;stroke-width:5}
+  #board .gs{stroke:#B3A58F}
+  #board .inlay{fill:#EFE6D8}
+  #board .lab{font-size:12px;fill:var(--muted);font-weight:700;text-anchor:middle}
+  #board .fno{font-size:11px;fill:#B3A58F;text-anchor:middle}
+  #board .dot circle{fill:var(--accent)}
+  #board .dot text{fill:#fff;font-size:12px;font-weight:800;text-anchor:middle}
+  #board .dot.open circle{fill:#fff;stroke:var(--accent);stroke-width:2.5}
+  #board .dot.open text{fill:var(--accent)}
+
+  /* 说明卡片 */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
+  .card h2{font-size:19px;font-weight:800;margin-bottom:8px}
+  .info{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:18px 0}
+  .info .card{margin:0}
+  .legend{list-style:none}
+  .legend li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+  .legend li:last-child{border-bottom:none}
+  .legend .ico{flex:none;width:44px;height:28px}
+  .legend b{color:var(--accent)}
+  .ver-desc p{color:var(--soft);font-size:15px}
+  .ver-desc ul{margin:8px 0 0 1.2em;color:var(--soft);font-size:15px}
+  .ver-desc li{margin:3px 0}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+  .tag.easy{background:var(--green-soft);color:var(--green)}
+  .tag.mid{background:var(--blue-soft);color:var(--blue)}
+  body.v-simple [data-for="adv"], body.v-adv [data-for="simple"]{display:none !important}
+
+  /* 曲谱 */
+  .score-card{padding:16px 14px 10px}
+  .score-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:0 6px 6px}
+  .score-head h2{margin:0}
+  .score-head span{color:var(--muted);font-size:13px}
+  #score svg{display:block;overflow:visible;-webkit-tap-highlight-color:transparent}
+  #score .str{stroke:#BDB2A2;stroke-width:1}
+  #score .bl{stroke:#8F8577;stroke-width:1.2}
+  #score .blk{fill:#4A4038}
+  #score .slab{font-size:10px;fill:#B3A58F;font-weight:700;text-anchor:middle}
+  #score .bno{font-size:11px;fill:#B3A58F}
+  #score .stem{stroke:#4A4038;stroke-width:1.3}
+  #score .beam{fill:#4A4038}
+  #score .flag{stroke:#4A4038;stroke-width:1.5;fill:none}
+  #score .dotv{fill:#4A4038}
+  #score .rest{fill:#4A4038;stroke:#4A4038}
+  #score .tie,#score .arp,#score .sl{stroke:#6F655A;stroke-width:1.2;fill:none}
+  #score .tech{font-size:10px;fill:#6F655A;font-weight:700;text-anchor:middle}
+  #score .nb{fill:#fff;transition:fill .08s}
+  #score .fn{font-size:13px;font-weight:800;fill:var(--ink);text-anchor:middle;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+  #score .jp{font-size:15px;font-weight:700;fill:var(--soft);text-anchor:middle;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+  #score .jpd{fill:var(--soft)}
+  #score .hit{fill:transparent;cursor:pointer}
+  #score .ev.cursor .nb{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1}
+  #score .ev.on .nb{fill:var(--accent);stroke:none}
+  #score .ev.on .fn{fill:#fff}
+  #score .ev.on .jp,#score .ev.cursor .jp{fill:var(--accent)}
+  #score .ev.on .jpd,#score .ev.cursor .jpd{fill:var(--accent)}
+
+  .tips{margin-top:18px}
+  .tips ol{margin:6px 0 0 1.3em;color:var(--soft);font-size:15px}
+  .tips li{margin:4px 0}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 30px;line-height:1.9}
+
+  @media (max-width:760px){
+    body{font-size:15px}
+    main{padding:14px 12px 50px}
+    .player-in{padding:8px 12px 6px}
+    .info{grid-template-columns:1fr}
+    .card{padding:14px}
+    .score-card{padding:12px 6px 8px}
+    .seg button{padding:4px 10px;font-size:14px}
+    .btn{padding:4px 12px;font-size:14px}
+    .btn.primary{min-width:86px}
+  }
+  @media print{
+    .player,.info,.tips{display:none}
+    .card{box-shadow:none;border:none;padding:0}
+    #score svg{break-inside:avoid}
+  }
+</style>
+</head>
+<body class="v-simple">
+
+<div class="player">
+  <div class="player-in">
+    <div class="ctrls">
+      <div class="seg" id="verSeg">
+        <button data-v="simple" class="on">超简单单音版</button>
+        <button data-v="adv">进阶琶音版</button>
+      </div>
+      <button class="btn primary" id="playBtn">▶ 播放</button>
+      <button class="btn" id="homeBtn" title="回到开头">⏮ 开头</button>
+      <span class="tempo">速度
+        <button id="slower" aria-label="慢一点">−</button><b id="bpm">72</b><button id="faster" aria-label="快一点">+</button>
+      </span>
+      <label class="chk"><input type="checkbox" id="metro"> 节拍器</label>
+      <label class="chk" data-for="simple"><input type="checkbox" id="jpBox" checked> 简谱</label>
+      <label class="chk"><input type="checkbox" id="boardBox" checked> 指板</label>
+    </div>
+    <svg id="board" viewBox="0 0 660 100" aria-label="指板"></svg>
+  </div>
+</div>
+
+<main>
+  <div class="hero">
+    <h1>天空之城 · <em>尤克里里谱</em></h1>
+    <p>久石让 作曲 · 宫崎骏动画《天空之城》主题曲 · 两个难度，先弹旋律，再加伴奏</p>
+  </div>
+
+  <div class="info">
+    <div class="card">
+      <h2>怎么看四线谱</h2>
+      <ul class="legend">
+        <li>
+          <svg class="ico" viewBox="0 0 44 28"><g stroke="#BDB2A2"><line x1="2" y1="4" x2="42" y2="4"/><line x1="2" y1="11" x2="42" y2="11"/><line x1="2" y1="18" x2="42" y2="18"/><line x1="2" y1="25" x2="42" y2="25"/></g></svg>
+          <span>四条横线就是四根弦：<b>最上面是第 1 弦（A）</b>，往下依次是 E、C，最下面是第 4 弦（高音 G）。调弦用标准的 G C E A。</span>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 44 28"><line x1="2" y1="14" x2="42" y2="14" stroke="#BDB2A2"/><rect x="15" y="7" width="14" height="14" fill="#fff"/><text x="22" y="19" font-size="13" font-weight="800" text-anchor="middle" fill="#2C2620">3</text></svg>
+          <span>线上的数字是<b>按第几品</b>，0 表示不按、直接弹空弦。</span>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 44 28" stroke="#4A4038" stroke-width="1.4"><line x1="6" y1="3" x2="6" y2="25"/><line x1="18" y1="3" x2="18" y2="25"/><line x1="28" y1="3" x2="28" y2="25"/><rect x="18" y="22" width="10" height="3" fill="#4A4038" stroke="none"/><line x1="39" y1="14" x2="39" y2="25"/></svg>
+          <span>下面的竖线是节奏：<b>一根竖线弹 1 拍</b>，用横梁连起来的两个各弹半拍，短竖线弹 2 拍，旁边有小圆点就再加半拍，没有竖线就弹满 4 拍。</span>
+        </li>
+        <li data-for="simple">
+          <svg class="ico" viewBox="0 0 44 28"><text x="22" y="22" font-size="16" font-weight="700" text-anchor="middle" fill="#5C534A">1</text><circle cx="22" cy="5" r="1.8" fill="#5C534A"/></svg>
+          <span>最下面一行是<b>简谱</b>，可以跟着唱；数字上面有小圆点表示高八度。</span>
+        </li>
+        <li data-for="adv">
+          <svg class="ico" viewBox="0 0 44 28"><path d="M22 2 l3 3 l-3 3 l3 3 l-3 3 l3 3 l-3 3 l3 3" stroke="#6F655A" fill="none" stroke-width="1.3"/></svg>
+          <span>和弦前面的<b>波浪线是琶音</b>：从第 4 弦到第 1 弦，很快地一根一根拨响。</span>
+        </li>
+        <li data-for="adv">
+          <svg class="ico" viewBox="0 0 44 28"><text x="10" y="21" font-size="13" font-weight="800" text-anchor="middle" fill="#2C2620">3</text><line x1="16" y1="18" x2="28" y2="10" stroke="#6F655A" stroke-width="1.3"/><text x="34" y="21" font-size="13" font-weight="800" text-anchor="middle" fill="#2C2620">5</text></svg>
+          <span>两个数字之间的<b>斜线 S 是滑音</b>：弹响第一个音后，手指按住不放，滑到后一个品。</span>
+        </li>
+      </ul>
+    </div>
+    <div class="card ver-desc">
+      <div data-for="simple">
+        <h2>超简单单音版<span class="tag easy">入门</span></h2>
+        <p>一次只弹一个音，<b>只用第 1、2 弦</b>，不碰第 3、4 弦。会按品、会拨弦就能弹下来。</p>
+        <ul>
+          <li>右手用拇指或食指拨弦，一下一个音。</li>
+          <li>前 20 小节都在 0～7 品，先把这一段练熟。</li>
+          <li>第 21 小节起是高潮，左手要移到 7～12 品，可以先慢速单独练。</li>
+        </ul>
+      </div>
+      <div data-for="adv">
+        <h2>进阶琶音版<span class="tag mid">进阶</span></h2>
+        <p>左手按和弦，右手先琶音拨响整个和弦，再接着弹旋律和分解音，听起来像有人伴奏。</p>
+        <ul>
+          <li>先把单音版的旋律弹熟，再来学这个版本。</li>
+          <li>每小节开头的和弦按好以后，手指尽量别抬起来，让声音延续。</li>
+          <li>高潮部分（第 21 小节起）把手放在 5～12 品，提前看好下一个和弦的位置。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card score-card">
+    <div class="score-head">
+      <h2 id="scoreTitle">超简单单音版</h2>
+      <span>4/4 拍 · 点一下谱上的数字可以试听，并从这里开始播放</span>
+    </div>
+    <div id="score"></div>
+  </div>
+
+  <div class="card tips">
+    <h2>练习小方法</h2>
+    <ol>
+      <li>先把速度调到 50 左右，打开节拍器，一小节一小节地练。</li>
+      <li>哪一小节总弹错，就点一下那一小节的第一个数字，从那里反复播放、跟着弹。</li>
+      <li>能跟上以后，每次把速度加快一点点，最后到 70～80 就很好听了。</li>
+    </ol>
+  </div>
+
+  <footer>
+    曲谱整理自 <a href="https://www.ukuleleba.com/11220.html">尤克里里吧《天空之城》尤克里里指弹</a>，原编配：桃子鱼仔 ukulele 教室<br>
+    单音版已改为只用第 1、2 弦；播放声音由浏览器实时合成
+  </footer>
+</main>
+
+<script>
+const OPEN = {1:69, 2:64, 3:60, 4:67};
+const DUR = {e:2, q:4, Q:6, h:8, H:12, w:16};
+
+const SIMPLE = [
+  "h:r q:r e:1-0 e:1-2",
+  "Q:1-3 e:1-2 q:1-3 q:1-7",
+  "H:1-2 q:2-0",
+  "Q:1-0 e:2-3 q:1-0 q:1-3",
+  "H:2-3 e:2-0 e:2-0",
+  "Q:2-1 e:2-0 q:2-1 q:1-3",
+  "h:2-0 q:1-0 q:1-3",
+  "Q:1-2 e:2-2 q:2-2 q:1-2",
+  "H:1-2 e:1-0 e:1-2",
+  "Q:1-3 e:1-2 q:1-3 q:1-7",
+  "H:1-2 q:2-0",
+  "Q:1-0 e:2-3 q:1-0 q:1-3",
+  "H:2-3 e:2-0 e:2-0",
+  "q:2-1 q:1-3 q:1-2 q:1-3",
+  "q:1-5 q:1-7 h:1-3",
+  "e:1-3 e:1-2 q:1-0 q:1-2 q:2-4",
+  "H:1-0 e:1-3 e:1-5",
+  "Q:1-7 e:1-5 q:1-7 q:1-10",
+  "H:1-5 e:2-3 e:2-3",
+  "Q:1-3 e:1-2 q:1-3 q:1-7",
+  "w:1-7",
+  "e:1-0 e:1-2 q:1-3 e:1-2 e:1-3 q:1-5",
+  "Q:1-3 e:2-3 h:2-3",
+  "q:1-8 q:1-7 q:1-5 q:2-8",
+  "H:1-7 q:1-7",
+  "h:1-12 h:1-10",
+  "e:1-7 e:1-5 H:2-8",
+  "q:2-10 e:2-8 e+q:2-10 q:1-10",
+  "h:1-7 q:1-5 q:1-7",
+  "h:1-12 h:1-10",
+  "e:1-7 e:1-5 H:2-8",
+  "q:1-5 e:1-3 e+q:1-5 q:1-2",
+  "w:1-0",
+];
+
+const ADV = [
+  "q:r q:r q:r e:1-0 e:1-2",
+  "qa:1-3,2-0,3-0,4-2 e:3-0 e:1-2 e:1-3 e:3-0 q:1-7",
+  "ea:1-2,2-3,3-4,4-0 e:3-4 e:2-3 e:3-4 Qa:1-2,2-3,3-4,4-0 e:2-0",
+  "qa:1-0,2-1,3-0,4-2 e:3-0 e:2-3 e:1-0 e:3-0 q:1-3",
+  "ea:2-3,3-0,4-0 e:3-0 e:2-3 e:3-0 Qa:1-3,2-3,3-0,4-0 e:2-0",
+  "qa:2-1,3-2,4-2 e:3-2 e:2-0 e:2-1 e:3-2 q:1-3",
+  "ea:2-0,3-0,4-2 e:3-0 e:2-0 e:3-0 qa:1-0,2-0,3-0,4-2 e:1-3 e:1-3",
+  "qa:1-2,2-2,3-3,4-2 e:3-3 e:2-2 q:2-2 q:1-2",
+  "ea:1-2,2-0,3-2,4-1 e:3-2 e:2-0 e:3-2 qa:1-2,2-0,3-2,4-1 e:1-0 e:1-2",
+  "qa:1-3,2-0,3-0,4-2 e:3-0 e:1-2 e:1-3 e:3-0 q:1-7",
+  "ea:1-2,2-3,3-4,4-0 e:3-4 e:2-3 e:3-4 Qa:1-2,2-3,3-4,4-0 e:2-0",
+  "qa:1-0,2-1,3-0,4-2 e:3-0 e:2-3 e:1-0 e:3-0 q:1-3",
+  "ea:2-3,3-0,4-0 e:3-0 e:2-3 e:3-0 qa:1-3,2-3,3-0,4-0 e:2-0 e:2-0",
+  "qa:2-1,3-2,4-2 ea:1-3,2-1,3-2,4-2 e+qa:1-2,2-1,3-2,4-2 qa:1-3,2-1,3-2,4-2",
+  "qa:1-5,2-3,3-2,4-0 ea:1-7,2-5,3-4,4-0 e+ea:1-3,2-0,3-0,4-2 e:3-0 e:2-0 e:3-0",
+  "ea:1-3,2-1,3-0,4-2 e:1-2 e:1-0 e:4-1 ea:1-2,2-0,3-2,4-1 e:3-2 q:4-1",
+  "ea:1-0,2-0,3-0,4-2 e:3-0 e:2-0 e:3-0 qa:1-0,2-0,3-0,4-2 e:1-3 e:1-5",
+  "qa:1-7,2-0,3-0,4-0 e:3-0 e:1-5 e:1-7 e:3-0 q:1-10",
+  "ea:1-5,2-3,3-2,4-0 e:3-2 e:2-3 e:3-2 qa:1-5,2-3,3-2,4-0 q:2-3",
+  "qa:1-3,2-0,3-0,4-2 e:3-0 e:1-2 e:1-3 e:3-0 q:1-7",
+  "ea:1-7,2-7,3-7,4-7 e:3-7 e:2-7 e:3-7 qa:1-7,2-7,3-7,4-7 q:3-7",
+  "ea:1-0,2-1,3-0,4-2 e:1-2 q:1-3 ea:1-2,2-1,3-0,4-2 e:1-3 e:1-3 es:1-5",
+  "ea:1-3,2-0,3-0,4-0 e:3-0 e:2-0 e:2-3 ha:2-3,3-0,4-0",
+  "ea:1-8,2-5,3-5,4-5 e:3-5 ea:1-7,2-5,3-5,4-5 e:3-5 ea:1-5,2-5,3-5,4-5 e:3-5 q:2-8",
+  "ea:1-7,2-7,3-9 e:3-9 e:2-7 e:3-9 qa:1-7,2-7,3-8 q:1-7",
+  "ea:1-12,2-0,3-0 e:3-0 q:1-12 ea:1-10,2-0,3-0 e:3-0 q:1-10",
+  "ea:1-7,2-5,3-5,4-5 e:1-5 e:2-8 e:3-5 qa:2-8,3-5,4-5 q:2-8",
+  "qa:2-10,3-7 e:2-8 e:2-10 e:4-0 e:3-7 q:1-10",
+  "ea:1-7,2-8,3-0,4-0 e:3-0 e:2-8 e:3-0 qa:1-5,2-5,3-5 qa:1-7,2-7,3-7",
+  "ea:1-12,2-0,3-0 e:3-0 q:1-12 ea:1-10,2-0,3-0 e:3-0 q:1-10",
+  "ea:1-7,2-5,3-5,4-5 e:1-5 e:2-8 e:3-5 qa:2-8,3-5,4-5 q:2-8",
+  "Qa:1-5,2-5,3-5 e:1-3 q:1-5 qa:1-2,2-0,3-2,4-1",
+  "ea:1-0,2-0,3-0,4-2 e:3-0 e:2-0 e:3-0 ha:1-0,2-0,3-0,4-2",
+];
+
+const V = {
+  simple: {name:'超简单单音版', src:SIMPLE, bpm:72, minW:150, jianpu:true},
+  adv:    {name:'进阶琶音版',   src:ADV,    bpm:63, minW:270, jianpu:false},
+};
+
+function parseBar(str){
+  return str.trim().split(/\s+/).map(tok => {
+    const [d, n] = tok.split(':');
+    const m = d.match(/^([eqQhHw](?:\+[eqQhHw])*)([as]*)$/);
+    const segs = m[1].split('+').map(c => DUR[c]);
+    const rest = n === 'r';
+    const notes = rest ? [] : n.split(',').map(x => {
+      const [s, f] = x.split('-').map(Number);
+      return {s, f, midi: OPEN[s] + f};
+    });
+    return {segs, dur: segs.reduce((a, b) => a + b, 0), arp: m[2].includes('a'), slide: m[2].includes('s'), rest, notes};
+  });
+}
+
+function prep(v){
+  v.bars = v.src.map(parseBar);
+  v.flat = [];
+  v.bars.forEach((evs, b) => {
+    let t = 0;
+    evs.forEach(ev => {
+      ev.onset = t;
+      if (!ev.rest){ ev.fi = v.flat.length; v.flat.push({t: b * 16 + t, notes: ev.notes, arp: ev.arp}); }
+      t += ev.dur;
+    });
+    if (t !== 16) console.warn(v.name, '第', b + 1, '小节时值不对：', t);
+  });
+  v.total = v.bars.length * 16;
+  const nextOn = {};
+  for (let i = v.flat.length - 1; i >= 0; i--){
+    const f = v.flat[i];
+    f.ends = f.notes.map(n => nextOn[n.s] ?? v.total + 16);
+    f.notes.forEach(n => { nextOn[n.s] = f.t; });
+  }
+}
+Object.values(V).forEach(prep);
+
+/* ---------- 绘制曲谱 ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const JP = {0:'1',1:'#1',2:'2',3:'#2',4:'3',5:'4',6:'#4',7:'5',8:'#5',9:'6',10:'#6',11:'7'};
+
+const scoreEl = document.getElementById('score');
+const jpBox = document.getElementById('jpBox');
+let cur = 'simple';
+
+function renderScore(){
+  const v = V[cur];
+  const W = Math.floor(scoreEl.clientWidth);
+  const HEAD = 24;
+  const per = Math.max(1, Math.min(4, Math.floor((W - HEAD) / v.minW)));
+  const mw = (W - HEAD) / per;
+  const showJp = v.jianpu && jpBox.checked;
+  const TOP = 26, LG = 15, SB = TOP + 3 * LG, ST1 = SB + 9, ST2 = SB + 33, JY = SB + 58;
+  const H = showJp ? JY + 14 : ST2 + 14;
+  const lineY = s => TOP + (s - 1) * LG;
+
+  scoreEl.innerHTML = '';
+  for (let r = 0; r < v.bars.length; r += per){
+    const n = Math.min(per, v.bars.length - r);
+    const svg = el('svg', {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, scoreEl);
+    const xEnd = HEAD + n * mw;
+    for (let s = 1; s <= 4; s++){
+      el('line', {x1: HEAD, x2: xEnd, y1: lineY(s), y2: lineY(s), class: 'str'}, svg);
+      el('text', {x: HEAD - 11, y: lineY(s) + 3.5, class: 'slab'}, svg).textContent = 'AECG'[s - 1];
+    }
+    el('line', {x1: HEAD, x2: HEAD, y1: TOP, y2: SB, class: 'bl'}, svg);
+
+    for (let k = 0; k < n; k++){
+      const b = r + k, evs = v.bars[b], x0 = HEAD + k * mw, x1 = x0 + mw;
+      if (b === v.bars.length - 1){
+        el('line', {x1: x1 - 6, x2: x1 - 6, y1: TOP, y2: SB, class: 'bl'}, svg);
+        el('rect', {x: x1 - 3, y: TOP, width: 3, height: SB - TOP, class: 'blk'}, svg);
+      } else {
+        el('line', {x1: x1, x2: x1, y1: TOP, y2: SB, class: 'bl'}, svg);
+      }
+      el('text', {x: x0 + 4, y: TOP - 12, class: 'bno'}, svg).textContent = b + 1;
+      const X = t => x0 + 23 + t / 16 * (mw - 37);
+
+      const stems = [];
+      const lastX = {};
+      evs.forEach(ev => {
+        let t = ev.onset;
+        const xs = ev.segs.map(d => { const x = X(t); stems.push({x, d, t, rest: ev.rest}); t += d; return x; });
+        const x = xs[0];
+        if (ev.rest){
+          const cy = TOP + 1.5 * LG;
+          if (ev.dur >= 8) el('rect', {x: x - 6, y: cy - 4, width: 12, height: 4.5, class: 'rest'}, svg);
+          else el('path', {d: `M${x-2} ${cy-11} l4.5 5.5 l-4 4.5 l4.5 5.5 c-4 -2 -6.5 0 -3 4.5`, class: 'rest', fill: 'none', 'stroke-width': 2}, svg);
+          return;
+        }
+        const g = el('g', {class: 'ev', 'data-i': ev.fi}, svg);
+        const ys = ev.notes.map(nt => lineY(nt.s));
+        el('rect', {x: x - 12, y: TOP - 8, width: 24, height: (showJp ? JY + 6 : ST2) - TOP + 8, class: 'hit'}, g);
+        if (ev.arp){
+          const yA = Math.min(...ys) - 6, yB = Math.max(...ys) + 6;
+          let d = `M${x - 11} ${yA}`;
+          for (let y = yA, i = 0; y < yB; y += 3, i++) d += ` L${x - 11 + (i % 2 ? -2.2 : 2.2)} ${y + 3}`;
+          el('path', {d, class: 'arp'}, svg);
+        }
+        ev.notes.forEach((nt, i) => {
+          const y = ys[i], txt = String(nt.f), w = txt.length > 1 ? 17 : 11;
+          if (ev.slide && lastX[nt.s] != null){
+            el('line', {x1: lastX[nt.s] + 6, y1: y + 4, x2: x - 7, y2: y - 4, class: 'sl'}, svg);
+            el('text', {x: (lastX[nt.s] + x) / 2, y: TOP - 4, class: 'tech'}, svg).textContent = 'S';
+          }
+          el('rect', {x: x - w / 2, y: y - 7, width: w, height: 14, rx: 3, class: 'nb'}, g);
+          el('text', {x, y: y + 4.6, class: 'fn'}, g).textContent = txt;
+          for (let si = 1; si < xs.length; si++){
+            const a = xs[si - 1] + 5, c = xs[si] - 2;
+            el('path', {d: `M${a} ${y + 7} Q${(a + c) / 2} ${y + 13} ${c} ${y + 7}`, class: 'tie'}, svg);
+          }
+        });
+        ev.notes.forEach(nt => { lastX[nt.s] = xs[xs.length - 1]; });
+        if (showJp){
+          const top = ev.notes.reduce((a, c) => c.midi > a.midi ? c : a);
+          const oct = Math.floor(top.midi / 12) - 1;
+          el('text', {x, y: JY, class: 'jp'}, g).textContent = JP[top.midi % 12];
+          const dx = JP[top.midi % 12].length > 1 ? 4 : 0;
+          if (oct >= 5) el('circle', {cx: x + dx, cy: JY - 15, r: 1.8, class: 'jpd'}, g);
+          if (oct <= 3) el('circle', {cx: x + dx, cy: JY + 5, r: 1.8, class: 'jpd'}, g);
+        }
+        v.flat[ev.fi].el = g;
+        v.flat[ev.fi].row = svg;
+      });
+
+      // 符干、符尾、横梁
+      const groups = [];
+      stems.forEach(st => {
+        if (st.rest) return;
+        if (st.d < 4){
+          const beat = Math.floor(st.t / 4), lastG = groups[groups.length - 1];
+          if (lastG && lastG.beat === beat && lastG.open) lastG.items.push(st);
+          else groups.push({beat, open: true, items: [st]});
+        } else {
+          if (groups.length) groups[groups.length - 1].open = false;
+        }
+        if (st.d >= 16) return;
+        const y1 = st.d >= 8 ? ST2 - 12 : ST1;
+        el('line', {x1: st.x, x2: st.x, y1, y2: ST2, class: 'stem'}, svg);
+        if (st.d === 6 || st.d === 12 || st.d === 3) el('circle', {cx: st.x + 5, cy: ST2 - 3, r: 1.7, class: 'dotv'}, svg);
+      });
+      groups.forEach(gr => {
+        const it = gr.items;
+        if (it.length > 1) el('rect', {x: it[0].x - 0.65, y: ST2 - 3.2, width: it[it.length - 1].x - it[0].x + 1.3, height: 3.4, class: 'beam'}, svg);
+        else el('path', {d: `M${it[0].x} ${ST2} q6 -2 7 -10`, class: 'flag'}, svg);
+      });
+    }
+  }
+  markCursor();
+}
+
+/* ---------- 指板 ---------- */
+const board = document.getElementById('board');
+const NUT = 50, FS = (648 - NUT) / 12, BY = s => 14 + (s - 1) * 20;
+(function drawBoard(){
+  [5, 7, 10].forEach(f => el('circle', {cx: NUT + (f - .5) * FS, cy: 44, r: 5, class: 'inlay'}, board));
+  el('circle', {cx: NUT + 11.5 * FS, cy: 24, r: 5, class: 'inlay'}, board);
+  el('circle', {cx: NUT + 11.5 * FS, cy: 64, r: 5, class: 'inlay'}, board);
+  for (let f = 1; f <= 12; f++){
+    el('line', {x1: NUT + f * FS, x2: NUT + f * FS, y1: BY(1), y2: BY(4), class: 'fret'}, board);
+    el('text', {x: NUT + (f - .5) * FS, y: 96, class: 'fno'}, board).textContent = f;
+  }
+  el('line', {x1: NUT, x2: NUT, y1: BY(1) - 2, y2: BY(4) + 2, class: 'nut'}, board);
+  for (let s = 1; s <= 4; s++){
+    el('line', {x1: NUT, x2: 648, y1: BY(s), y2: BY(s), class: 'gs', 'stroke-width': 1 + s * 0.35}, board);
+    el('text', {x: 12, y: BY(s) + 4, class: 'lab'}, board).textContent = 'AECG'[s - 1];
+  }
+})();
+const boardDots = el('g', {}, board);
+function showBoard(notes){
+  boardDots.innerHTML = '';
+  notes.forEach(nt => {
+    const g = el('g', {class: 'dot' + (nt.f === 0 ? ' open' : '')}, boardDots);
+    const x = nt.f === 0 ? NUT - 18 : NUT + (nt.f - .5) * FS;
+    el('circle', {cx: x, cy: BY(nt.s), r: 9}, g);
+    el('text', {x, y: BY(nt.s) + 4.2}, g).textContent = nt.f;
+  });
+}
+
+/* ---------- 声音 ---------- */
+let ctx = null, master = null;
+const bufCache = new Map();
+function ensureAudio(){
+  if (!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(comp).connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+}
+function pluckBuffer(midi){
+  if (bufCache.has(midi)) return bufCache.get(midi);
+  const sr = ctx.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+  const len = Math.floor(sr * 2.4), N = Math.max(2, Math.round(sr / f - 0.5));
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+  let last = 0, mean = 0;
+  for (let i = 0; i < N; i++){ last = last * 0.55 + (Math.random() * 2 - 1) * 0.45; d[i] = last; mean += last; }
+  mean /= N;
+  let peak = 0;
+  for (let i = 0; i < N; i++){ d[i] -= mean; peak = Math.max(peak, Math.abs(d[i])); }
+  for (let i = 0; i < N; i++) d[i] *= 0.6 / (peak || 1);
+  const decay = 0.9965;
+  for (let i = N; i < len; i++) d[i] = decay * 0.5 * (d[i - N] + (i - N - 1 >= 0 ? d[i - N - 1] : 0));
+  bufCache.set(midi, buf);
+  return buf;
+}
+const voices = [];
+function playNote(midi, when, end, vol){
+  const src = ctx.createBufferSource();
+  src.buffer = pluckBuffer(midi);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, when);
+  const stopAt = Math.min(when + 2.4, end + 0.08);
+  if (end < when + 2.3){
+    g.gain.setValueAtTime(vol, end);
+    g.gain.linearRampToValueAtTime(0.0001, end + 0.07);
+  }
+  src.connect(g).connect(master);
+  src.start(when);
+  src.stop(stopAt);
+  voices.push(src);
+}
+function click(when, accent){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = accent ? 1500 : 1000;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(accent ? 0.35 : 0.22, when + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+  o.connect(g).connect(master);
+  o.start(when); o.stop(when + 0.06);
+  voices.push(o);
+}
+function arpOffsets(notes, arp){
+  if (!arp) return notes.map(() => 0);
+  const order = [...notes].sort((a, b) => b.s - a.s);
+  return notes.map(n => order.indexOf(n) * 0.032);
+}
+
+/* ---------- 播放控制 ---------- */
+const playBtn = document.getElementById('playBtn');
+const bpmEl = document.getElementById('bpm');
+const metro = document.getElementById('metro');
+let playing = false, startAt = 0, t0 = 0, sec16 = 0, cursor = 0, onIdx = -1, raf = 0, lastRow = null;
+const bpmOf = {simple: V.simple.bpm, adv: V.adv.bpm};
+
+function stopVoices(){
+  voices.forEach(s => { try { s.stop(); } catch (e) {} });
+  voices.length = 0;
+}
+function setOn(i){
+  const v = V[cur];
+  if (onIdx >= 0 && v.flat[onIdx] && v.flat[onIdx].el) v.flat[onIdx].el.classList.remove('on');
+  onIdx = i;
+  if (i >= 0 && v.flat[i].el){
+    v.flat[i].el.classList.add('on');
+    showBoard(v.flat[i].notes);
+    const row = v.flat[i].row;
+    if (row !== lastRow){ lastRow = row; follow(row); }
+  }
+}
+function follow(row){
+  const head = document.querySelector('.player').offsetHeight;
+  const r = row.getBoundingClientRect();
+  if (r.top < head + 8 || r.bottom > innerHeight - 8){
+    window.scrollBy({top: r.top - head - (innerHeight - head - r.height) / 2, behavior: 'smooth'});
+  }
+}
+function markCursor(){
+  const v = V[cur];
+  v.flat.forEach((f, i) => { if (f.el){ f.el.classList.toggle('cursor', i === cursor && !playing); f.el.classList.toggle('on', i === onIdx && playing); } });
+}
+
+function play(){
+  ensureAudio();
+  const v = V[cur];
+  if (cursor >= v.flat.length) cursor = 0;
+  sec16 = 60 / bpmOf[cur] / 4;
+  t0 = v.flat[cursor].t;
+  const now = ctx.currentTime + 0.12;
+  let firstClick = t0;
+  if (metro.checked){
+    firstClick = Math.floor(t0 / 4) * 4 - 16;
+    if (firstClick < t0 - 16) firstClick += 4;
+  }
+  startAt = now + (t0 - firstClick) * sec16;
+  const at = t => startAt + (t - t0) * sec16;
+  if (metro.checked){
+    for (let t = firstClick; t < v.total; t += 4) click(at(t), ((t % 16) + 16) % 16 === 0);
+  }
+  for (let i = cursor; i < v.flat.length; i++){
+    const f = v.flat[i], offs = arpOffsets(f.notes, f.arp);
+    const vol = f.notes.length > 1 ? 0.34 : 0.5;
+    f.notes.forEach((nt, j) => playNote(nt.midi, at(f.t) + offs[j], at(f.ends[j]), vol));
+  }
+  playing = true;
+  lastRow = null;
+  playBtn.textContent = '⏸ 暂停';
+  playBtn.classList.add('playing');
+  markCursor();
+  tick();
+}
+function pause(keepPos){
+  if (!playing) return;
+  playing = false;
+  cancelAnimationFrame(raf);
+  stopVoices();
+  if (keepPos && onIdx >= 0) cursor = onIdx;
+  setOn(-1);
+  playBtn.textContent = '▶ 播放';
+  playBtn.classList.remove('playing');
+  markCursor();
+}
+function tick(){
+  const v = V[cur];
+  const pos = (ctx.currentTime - startAt) / sec16 + t0;
+  if (pos >= v.flat[v.flat.length - 1].t + 16){
+    pause(false);
+    cursor = 0;
+    markCursor();
+    return;
+  }
+  let i = onIdx >= cursor ? onIdx : cursor - 1;
+  while (i + 1 < v.flat.length && v.flat[i + 1].t <= pos) i++;
+  if (i < cursor) i = -1;
+  if (i !== onIdx) setOn(i);
+  raf = requestAnimationFrame(tick);
+}
+function restartIfPlaying(fromIdx){
+  if (!playing) return;
+  pause(false);
+  cursor = fromIdx;
+  play();
+}
+
+playBtn.addEventListener('click', () => playing ? pause(true) : play());
+document.getElementById('homeBtn').addEventListener('click', () => {
+  const was = playing;
+  pause(false);
+  cursor = 0;
+  markCursor();
+  showBoard([]);
+  scoreEl.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (was) play();
+});
+function setBpm(d){
+  bpmOf[cur] = Math.max(40, Math.min(120, bpmOf[cur] + d));
+  bpmEl.textContent = bpmOf[cur];
+  if (playing){ const i = Math.max(onIdx, cursor); pause(false); cursor = i; play(); }
+}
+document.getElementById('slower').addEventListener('click', () => setBpm(-4));
+document.getElementById('faster').addEventListener('click', () => setBpm(4));
+metro.addEventListener('change', () => { if (playing){ const i = Math.max(onIdx, cursor); pause(false); cursor = i; play(); } });
+jpBox.addEventListener('change', renderScore);
+document.getElementById('boardBox').addEventListener('change', e => { board.style.display = e.target.checked ? '' : 'none'; });
+
+scoreEl.addEventListener('click', e => {
+  const g = e.target.closest('.ev');
+  if (!g) return;
+  const i = +g.dataset.i, f = V[cur].flat[i];
+  if (playing){ restartIfPlaying(i); return; }
+  ensureAudio();
+  cursor = i;
+  markCursor();
+  showBoard(f.notes);
+  const offs = arpOffsets(f.notes, f.arp), now = ctx.currentTime + 0.02;
+  f.notes.forEach((nt, j) => playNote(nt.midi, now + offs[j], now + 1.6, f.notes.length > 1 ? 0.34 : 0.5));
+});
+
+function switchVersion(name){
+  if (name === cur) return;
+  pause(false);
+  cur = name;
+  cursor = 0; onIdx = -1;
+  document.body.className = 'v-' + name;
+  document.querySelectorAll('#verSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === name));
+  document.getElementById('scoreTitle').textContent = V[name].name;
+  bpmEl.textContent = bpmOf[name];
+  showBoard([]);
+  renderScore();
+}
+document.querySelectorAll('#verSeg button').forEach(b => b.addEventListener('click', () => switchVersion(b.dataset.v)));
+
+let rw = 0, rt = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => {
+    if (scoreEl.clientWidth === rw) return;
+    rw = scoreEl.clientWidth;
+    renderScore();
+    if (playing && onIdx >= 0){ V[cur].flat[onIdx].el.classList.add('on'); lastRow = null; }
+  }, 120);
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/INPUT|BUTTON/.test(e.target.tagName)){ e.preventDefault(); playing ? pause(true) : play(); }
+});
+
+rw = scoreEl.clientWidth;
+renderScore();
+</script>
+</body>
+</html>
