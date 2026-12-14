@@ -64,7 +64,10 @@
   }
   .prefix-tip b{color:var(--accent)}
 
-  /* 步骤 */
+  #osc52{margin-top:14px}
+  #osc52 h4{margin:14px 0 4px}
+  #osc52 .code{margin-top:8px;padding-right:72px}
+  #osc52 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
   /* 键 */
   kbd{
@@ -220,12 +223,30 @@
             <tr><td class="k">点击状态栏 window 名</td><td class="d">切换到这个 window</td></tr>
             <tr><td class="k">拖动 pane 边框</td><td class="d">调整 pane 大小</td></tr>
             <tr><td class="k">滚轮向上</td><td class="d">进入复制模式翻历史，滚回底部自动退出</td></tr>
-            <tr><td class="k">拖动选择文字</td><td class="d">松开就复制（只在 tmux 里），再按 <span class="combo" data-keys="P ]"></span> 粘贴</td></tr>
-            <tr><td class="k">复制到系统剪贴板</td><td class="d">Mac 自带终端：按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 关掉鼠标报告，正常拖动选择，按 <kbd>⌘</kbd><span class="plus">+</span><kbd>C</kbd> 复制，再按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 恢复<small>⌘R 就是菜单「显示 → 允许鼠标报告」。Mac 笔记本键盘也可以按住 Fn 拖动，外接键盘的 Fn 通常不行；iTerm2 按住 Option 拖动，Linux 终端按住 Shift 拖动。有分屏时先按 <span class="combo" data-keys="P z"></span> 放大当前 pane，免得选到旁边的内容。</small></td></tr>
+            <tr><td class="k">拖动选择文字</td><td class="d">松开就复制到 tmux，再按 <span class="combo" data-keys="P ]"></span> 粘贴。Mac 自带终端可按下方说明<a href="#osc52">配置 osc52pty，同步到系统剪贴板</a>。</td></tr>
+            <tr><td class="k">手动复制到系统剪贴板</td><td class="d">Mac 自带终端：按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 关掉鼠标报告，正常拖动选择，按 <kbd>⌘</kbd><span class="plus">+</span><kbd>C</kbd> 复制，再按 <kbd>⌘</kbd><span class="plus">+</span><kbd>R</kbd> 恢复<small>⌘R 就是菜单「显示 → 允许鼠标报告」。Mac 笔记本键盘也可以按住 Fn 拖动，外接键盘的 Fn 通常不行；iTerm2 按住 Option 拖动，Linux 终端按住 Shift 拖动。有分屏时先按 <span class="combo" data-keys="P z"></span> 放大当前 pane，免得选到旁边的内容。</small></td></tr>
           </tbody></table>
         </div>
       </div>
       <div class="card"><h3>常用快捷键</h3><table class="keys"><tbody id="quickKeys"></tbody></table></div>
+    </div>
+    <div class="card" id="osc52">
+      <h3>Mac 自带终端：拖选即复制到系统剪贴板（可选）</h3>
+      <p>在远端 tmux 里拖选文字，松开鼠标后就能在 Mac 上按 <kbd>⌘</kbd><span class="plus">+</span><kbd>V</kbd> 粘贴。滚轮和分屏操作不变。</p>
+
+      <h4>1. Mac 本地：安装 osc52pty</h4>
+      <p>在连接 SSH 前执行。安装需要 Go；如果已装 Homebrew 但没有 Go，先运行 <code>brew install go</code>。</p>
+      <div class="code"><button class="copy-btn" type="button">复制</button><pre>GOBIN="$HOME/.local/bin" go install github.com/roy2220/osc52pty@v0.2.0</pre></div>
+      <p>把下面这行加入 Mac 的 <code>~/.zshrc</code>，再运行 <code>source ~/.zshrc</code>：</p>
+      <div class="code"><button class="copy-btn" type="button">复制</button><pre>alias cssh="$HOME/.local/bin/osc52pty ssh"</pre></div>
+
+      <h4>2. Mac 本地：用 cssh 连接可信服务器</h4>
+      <p>把平时的 <code>ssh 服务器别名</code> 换成 <code>cssh 服务器别名</code>。已有 SSH 连接需要重连。osc52pty 会把远端发来的 OSC 52 内容写入 Mac 剪贴板，因此只对可信连接使用。</p>
+
+      <h4>3. Linux 服务器：配置拖选复制</h4>
+      <p>先使用<a href="#conf">推荐配置</a>中的鼠标模式和 vi 键位。若拖选后仍只能在 tmux 内粘贴，把下面这行加入服务器的 <code>~/.tmux.conf</code>，再运行 <code>tmux source-file ~/.tmux.conf</code>：</p>
+      <div class="code"><button class="copy-btn" type="button">复制</button><pre><span class="kw">bind-key</span> -T copy-mode-vi MouseDragEnd1Pane send-keys -X -F copy-pipe-and-cancel 'printf "\033]52;;%s\007" "$(base64 -w0)" &gt; "#{client_tty}"'</pre></div>
+      <p class="note">这条绑定使用 GNU <code>base64</code>，绕过部分 ncurses 版本无法生成 OSC 52 指令的问题。在 tmux 中拖选一段文字，再到 Mac 备忘录按 ⌘V 验证。</p>
     </div>
   </section>
 
