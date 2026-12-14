@@ -15,6 +15,7 @@
 - [划桨板安全小课堂](https://lhtin.github.io/html/%E6%A1%A8%E6%9D%BF%E5%AE%89%E5%85%A8%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [海底伏击高手：博比特虫](https://lhtin.github.io/html/%E5%8D%9A%E6%AF%94%E7%89%B9%E8%99%AB%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 - [露营小课堂](https://lhtin.github.io/html/%E9%9C%B2%E8%90%A5%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
+- [人智学与华德福](https://lhtin.github.io/html/%E4%BA%BA%E6%99%BA%E5%AD%A6%E4%B8%8E%E5%8D%8E%E5%BE%B7%E7%A6%8F%E5%B0%8F%E8%AF%BE%E5%A0%82.html)
 
 ## 实用工具
 
