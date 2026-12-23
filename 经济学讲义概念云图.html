@@ -321,13 +321,10 @@
     width: 100%; height: auto; display: block;
     min-height: 480px;
   }
-  .wc-word {
-    cursor: pointer;
-    transition: opacity .18s ease, transform .18s ease;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .wc-word:hover { opacity: 1 !important; transform: scale(1.09); }
+  .wc-word { cursor: pointer; }
+  /* 外层 g 负责定位，里层负责放大；CSS transform 会覆盖定位属性，不能写在外层 */
+  .wc-inner { transition: transform .18s ease; transform-box: fill-box; transform-origin: center; }
+  .wc-word:hover .wc-inner { transform: scale(1.09); }
   .wc-word text {
     font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     text-anchor: middle; dominant-baseline: central;
@@ -1503,8 +1500,8 @@ function renderWordCloud() {
       opacity: (0.76 + norm * 0.24).toFixed(2)
     });
     txt.textContent = display;
-    svg.appendChild(g);
-    g.appendChild(txt);
+    const inner = svgEl('g', { class: 'wc-inner' });
+    svg.appendChild(g); g.appendChild(inner); inner.appendChild(txt);
 
     let measuredW = textWidth(display, fs) * 1.06;
     let measuredH = fs * 1.15;
@@ -1543,7 +1540,7 @@ function renderWordCloud() {
       rx: th / 2, fill: dom.bg, 'fill-opacity': norm > 0.6 ? '0.88' : '0.46',
       stroke: norm > 0.68 ? dom.color : 'transparent', 'stroke-width': '1.2', 'stroke-opacity': '0.36'
     });
-    g.insertBefore(bg, txt);
+    inner.insertBefore(bg, txt);
     g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
 
     g.addEventListener('pointerenter', ev => showTooltip(c, ev));
