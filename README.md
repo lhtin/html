@@ -26,6 +26,13 @@
 
 - [天空之城 · 尤克里里谱](https://lhtin.github.io/html/%E5%A4%A9%E7%A9%BA%E4%B9%8B%E5%9F%8E%E5%B0%A4%E5%85%8B%E9%87%8C%E9%87%8C%E8%B0%B1.html)
 
+## 读书笔记
+
+- [经济学讲义 · 重要概念云图](https://lhtin.github.io/html/%E7%BB%8F%E6%B5%8E%E5%AD%A6%E8%AE%B2%E4%B9%89%E6%A6%82%E5%BF%B5%E4%BA%91%E5%9B%BE.html)
+- [经济解释五卷本 · 重要概念云图](https://lhtin.github.io/html/%E7%BB%8F%E6%B5%8E%E8%A7%A3%E9%87%8A%E6%A6%82%E5%BF%B5%E4%BA%91%E5%9B%BE.html)
+- [贸易的真相 · 重要概念云图](https://lhtin.github.io/html/%E8%B4%B8%E6%98%93%E7%9A%84%E7%9C%9F%E7%9B%B8%E6%A6%82%E5%BF%B5%E4%BA%91%E5%9B%BE.html)
+- [李俊慧的经济学课（1-3季）· 重要概念云图](https://lhtin.github.io/html/%E6%9D%8E%E4%BF%8A%E6%85%A7%E7%BB%8F%E6%B5%8E%E5%AD%A6%E8%AF%BE%E6%A6%82%E5%BF%B5%E4%BA%91%E5%9B%BE.html)
+
 ## 技术文档
 
 - [Chez Scheme 代码导读：以 RV64G 后端为例](https://lhtin.github.io/html/ChezScheme%E4%BB%A3%E7%A0%81%E5%AF%BC%E8%AF%BB.html)（配套脚本见 [`chezscheme-lab/`](chezscheme-lab/)）

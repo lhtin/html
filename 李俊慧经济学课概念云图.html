@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>李俊慧的经济学课（1-3季）· 重要概念云图</title>
+<style>
+  :root {
+    --ink: #2C2620;
+    --ink-soft: #5C534A;
+    --ink-muted: #8E8276;
+    --paper: #FFFDF7;
+    --paper-warm: #FAF4E8;
+    --card: #FFFFFF;
+    --line: #E8DFD0;
+    --line-strong: #D6C9B4;
+    --orange: #C46E1C;
+    --orange-soft: #FDF0E0;
+    --gold: #C88A1E;
+    --gold-soft: #FDF5DF;
+    --shadow-sm: 0 2px 8px rgba(44, 38, 32, .06);
+    --shadow-md: 0 8px 26px rgba(44, 38, 32, .11);
+    --shadow-lg: 0 18px 50px rgba(44, 38, 32, .18);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.topbar {
+    background: linear-gradient(155deg, #FBF0E2 0%, #FFFDF7 62%);
+    border-bottom: 2.5px solid var(--orange);
+    padding: 12px 20px 10px;
+    position: sticky; top: 0; z-index: 40;
+    box-shadow: 0 2px 14px rgba(44, 38, 32, .06);
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 18px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; min-width: 240px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand h1 {
+    margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .5px;
+    color: var(--ink);
+  }
+  .brand h1 span.accent { color: var(--orange); }
+  .back-link {
+    font-size: 12px; color: var(--ink-muted); text-decoration: none;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.7); transition: .15s;
+  }
+  .back-link:hover { color: var(--orange); border-color: var(--orange); }
+  .brand .sub { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+  .stats-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .stat-pill {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,.85); border: 1px solid var(--line);
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  .stat-pill b { color: var(--orange); font-weight: 700; }
+
+  .tabs {
+    display: inline-flex; background: #EFE6D6; border-radius: 999px;
+    padding: 3px; gap: 2px; border: 1px solid var(--line-strong);
+  }
+  .tab-btn {
+    border: 0; background: transparent; color: var(--ink-soft);
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .18s ease; white-space: nowrap; font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    background: var(--orange); color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(44, 38, 32, .22);
+  }
+
+  .toolbar {
+    background: #FFFBF2;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 20px;
+  }
+  .toolbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .search-wrap { position: relative; flex: 1 1 220px; max-width: 300px; min-width: 180px; }
+  .search-wrap input {
+    width: 100%; padding: 6px 30px 6px 30px;
+    border: 1.5px solid var(--line-strong); border-radius: 999px;
+    background: #fff; color: var(--ink); font-size: 13px; font-family: inherit;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(44, 38, 32, .08);
+  }
+  .search-ico {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    font-size: 13px; color: var(--ink-muted); pointer-events: none;
+  }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--ink-muted); cursor: pointer;
+    font-size: 14px; display: none; padding: 2px 4px;
+  }
+  .seg-group {
+    display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px;
+    overflow: hidden; background: #fff;
+  }
+  .seg-btn {
+    border: 0; border-right: 1px solid var(--line); background: transparent;
+    padding: 5px 11px; font-size: 12px; color: var(--ink-soft); cursor: pointer;
+    font-family: inherit; white-space: nowrap; transition: .14s;
+  }
+  .seg-btn:last-child { border-right: 0; }
+  .seg-btn:hover { background: var(--paper-warm); color: var(--ink); }
+  .seg-btn.active { background: var(--ink); color: #FFFDF7; font-weight: 600; }
+
+  .chip-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    cursor: pointer; transition: .15s; font-family: inherit; white-space: nowrap;
+  }
+  .chip-toggle:hover { border-color: var(--gold); color: var(--ink); }
+  .chip-toggle.active {
+    background: var(--gold-soft); border-color: var(--gold); color: #8A5B06;
+  }
+  .ctrl-spacer { flex: 1 1 auto; }
+  .edge-sel { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+  .edge-sel select {
+    border: 1px solid var(--line-strong); border-radius: 999px; background: #fff;
+    padding: 4px 10px; font-size: 12px; color: var(--ink); font-family: inherit; cursor: pointer; outline: none;
+  }
+  .match-badge { font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+  .match-badge b { color: var(--orange); }
+
+  .domain-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .dom-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink-soft);
+    cursor: pointer; transition: all .15s; font-family: inherit; white-space: nowrap;
+  }
+  .dom-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dom-pill .cnt { font-size: 11px; color: var(--ink-muted); font-weight: 500; }
+  .dom-pill:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .dom-pill.active {
+    color: #fff; border-color: transparent; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(44,38,32,.14);
+  }
+  .dom-pill.active .dot { background: rgba(255,255,255,.9) !important; }
+  .dom-pill.active .cnt { color: rgba(255,255,255,.85); }
+
+  main { position: relative; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  #graphStage {
+    position: relative; width: 100%; height: calc(100vh - 186px); min-height: 480px;
+    background: radial-gradient(circle at 50% 48%, rgba(255, 246, 229, .65) 0%, rgba(255, 253, 247, 1) 70%);
+    overflow: hidden; touch-action: none; user-select: none;
+  }
+  #graphSvg { width: 100%; height: 100%; display: block; cursor: grab; }
+  #graphSvg.dragging-bg { cursor: grabbing; }
+
+  .edge-path { fill: none; stroke-linecap: round; transition: opacity .2s ease, stroke-width .2s ease, stroke .2s ease; }
+  .edge-label-g { pointer-events: none; transition: opacity .2s ease; }
+  .edge-label-bg { fill: rgba(255, 253, 247, .95); stroke-width: 1; }
+  .edge-label-txt { font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+
+  .cluster-halo { pointer-events: none; transition: opacity .25s ease; }
+  .cluster-title {
+    pointer-events: none; font-weight: 800; letter-spacing: 1.2px; text-anchor: middle;
+    opacity: .94; paint-order: stroke; stroke: rgba(255, 253, 247, .92); stroke-width: 5px; stroke-linejoin: round;
+    transition: opacity .25s ease;
+  }
+
+  .node-g { cursor: pointer; transition: opacity .22s ease; }
+  .node-g rect.bubble { transition: stroke-width .15s ease, filter .18s ease, fill .18s ease; }
+  .node-g:hover rect.bubble { filter: drop-shadow(0 5px 12px rgba(44, 38, 32, .22)); }
+  .node-g.selected rect.bubble { stroke-width: 3.5 !important; filter: drop-shadow(0 6px 18px rgba(44, 38, 32, .28)); }
+  .node-g text.label {
+    pointer-events: none; text-anchor: middle; dominant-baseline: central;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .node-g .star-dot { pointer-events: none; }
+
+  .graph-hud-br { position: absolute; right: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
+  .hud-group {
+    display: flex; flex-direction: column;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong); border-radius: 12px;
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .hud-btn {
+    width: 36px; height: 34px; border: 0; border-bottom: 1px solid var(--line);
+    background: transparent; color: var(--ink); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background .14s, color .14s;
+  }
+  .hud-btn:last-child { border-bottom: 0; }
+  .hud-btn:hover { background: var(--orange-soft); color: var(--orange); }
+  .hud-btn.sm { font-size: 13px; }
+
+  .graph-legend {
+    position: absolute; left: 16px; bottom: 16px; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 7px 12px; font-size: 11.5px; color: var(--ink-soft);
+    box-shadow: var(--shadow-sm); max-width: calc(100% - 90px);
+  }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .lg-solid { width: 16px; height: 11px; border-radius: 99px; background: var(--orange); display: inline-block; }
+  .lg-outline { width: 16px; height: 11px; border-radius: 99px; background: #fff; border: 1.8px solid #2F5D8A; display: inline-block; }
+  .lg-star { color: var(--gold); font-size: 13px; line-height: 1; }
+  .hint-tip { color: var(--ink-muted); font-size: 11px; }
+
+  #cloudView { max-width: 1380px; margin: 0 auto; padding: 18px 20px 60px; }
+  .cloud-card {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow-sm); padding: 16px;
+    background-image: radial-gradient(circle at 50% 50%, #FFF9EE 0%, #FFFFFF 70%);
+  }
+  #cloudSvg { width: 100%; height: auto; display: block; min-height: 480px; }
+  .wc-word { cursor: pointer; transition: opacity .18s ease, transform .18s ease; transform-box: fill-box; transform-origin: center; }
+  .wc-word:hover { opacity: 1 !important; transform: scale(1.08); }
+  .wc-word text { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .wc-note { margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink-muted); padding: 0 4px; }
+
+  #roadmapView { max-width: 1320px; margin: 0 auto; padding: 18px 22px 80px; }
+  .part-block { margin-bottom: 32px; }
+  .part-header {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    margin: 6px 0 14px; padding: 0 0 8px 14px;
+    border-left: 5px solid var(--orange);
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .part-header h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); }
+  .part-header span { font-size: 12.5px; color: var(--ink-muted); }
+  .lec-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .lec-card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+  }
+  .lec-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+  .lec-card.flash {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 4px var(--orange-soft), var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .lec-top { display: flex; align-items: flex-start; gap: 9px; }
+  .lec-num {
+    flex: none; font-size: 11.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--orange-soft); color: var(--orange);
+    margin-top: 2px; white-space: nowrap;
+  }
+  .lec-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .lec-sum { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+  .lec-samples { margin: 2px 0 0; font-size: 11.5px; color: var(--ink-muted); line-height: 1.55; }
+  .lec-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 4px; }
+  .l-chip {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid; background: #fff; cursor: pointer;
+    transition: transform .12s, background .14s; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .l-chip:hover { transform: translateY(-1px); color: #fff !important; }
+  .l-chip.dimmed { opacity: .28; }
+
+  #tooltip {
+    position: fixed; z-index: 90; pointer-events: none;
+    max-width: 295px; background: rgba(44, 38, 32, .95);
+    color: #FFFDF7; border-radius: 12px; padding: 10px 13px;
+    box-shadow: var(--shadow-lg); font-size: 12px; line-height: 1.55;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s;
+  }
+  #tooltip.show { opacity: 1; transform: translateY(0); }
+  #tooltip .tt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  #tooltip .tt-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  #tooltip .tt-name { font-size: 13.5px; font-weight: 700; }
+  #tooltip .tt-meta { font-size: 11px; color: #D7CBBA; margin-bottom: 4px; }
+  #tooltip .tt-desc { color: #F5EFE4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  #tooltip .tt-hint { font-size: 10.5px; color: #E5A978; margin-top: 4px; }
+
+  #drawerBackdrop {
+    position: fixed; inset: 0; background: rgba(44, 38, 32, .16);
+    z-index: 59; opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  #drawerBackdrop.show { opacity: 1; pointer-events: auto; }
+
+  #drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 410px; max-width: 100vw;
+    background: var(--paper); border-left: 1.5px solid var(--line-strong);
+    box-shadow: -10px 0 36px rgba(44, 38, 32, .14);
+    z-index: 60; transform: translateX(104%);
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+    display: flex; flex-direction: column;
+  }
+  #drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(160deg, #FBF0E2 0%, #FFFDF7 80%);
+    position: relative;
+  }
+  .drawer-top-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .drawer-back {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer;
+    font-family: inherit; visibility: hidden;
+  }
+  .drawer-back.show { visibility: visible; }
+  .drawer-back:hover { border-color: var(--orange); color: var(--orange); }
+  .drawer-close {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+    background: #fff; color: var(--ink-soft); font-size: 18px; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .drawer-close:hover { background: var(--orange-soft); color: var(--orange); border-color: var(--orange); }
+  .drawer-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .d-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .d-badge.tier { background: #F0E8DA; color: var(--ink-soft); }
+  .d-badge.subv { background: var(--gold-soft); color: #8A5B06; border: 1px solid #EBD08E; }
+  .drawer-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+  .drawer-en { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-muted); font-style: italic; }
+
+  .drawer-body { padding: 16px 20px 28px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; }
+  .meter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .meter-box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .meter-lbl { font-size: 11px; color: var(--ink-muted); }
+  .meter-val { font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.25; margin: 2px 0 6px; }
+  .meter-val span { font-size: 12px; font-weight: 500; color: var(--ink-muted); margin-left: 2px; }
+  .meter-bar { height: 5px; border-radius: 99px; background: #EFE7D8; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+
+  .d-sec h3 { margin: 0 0 6px; font-size: 12.5px; font-weight: 800; letter-spacing: .5px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px; }
+  .d-sec p { margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.7; }
+  .callout-compare { background: #FFF6E3; border: 1px solid #F0D9A3; border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 12px; }
+  .callout-compare p { font-size: 13px; color: #543D12; line-height: 1.65; }
+  .callout-example { background: #F4F8F6; border: 1px solid #D3E4DD; border-left: 4px solid #1F7A74; border-radius: 10px; padding: 10px 12px; }
+  .callout-example p { font-size: 13px; color: #1E4441; line-height: 1.65; }
+
+  .lec-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lec-tag {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer;
+    font-family: inherit; transition: .14s;
+  }
+  .lec-tag.primary { border-color: var(--orange); background: var(--orange-soft); color: var(--orange); font-weight: 700; }
+  .lec-tag:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-1px); }
+
+  .rel-list { display: flex; flex-direction: column; gap: 6px; }
+  .rel-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff;
+    cursor: pointer; transition: .15s; text-align: left; font-family: inherit; width: 100%;
+  }
+  .rel-item:hover { border-color: var(--orange); background: #FFF8F1; transform: translateX(2px); }
+  .rel-dir { font-size: 11px; color: var(--ink-muted); width: 16px; text-align: center; flex: none; }
+  .rel-tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #F4EDE0; color: var(--ink-soft); white-space: nowrap; flex: none; }
+  .rel-name { font-size: 13px; font-weight: 600; color: var(--ink); flex: 1 1 auto; }
+  .rel-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+  .drawer-footer { padding: 12px 20px; border-top: 1px solid var(--line); background: #FFFBF2; }
+  .focus-cta {
+    width: 100%; padding: 9px 14px; border-radius: 10px; border: 0;
+    background: var(--orange); color: #fff; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; font-family: inherit; transition: filter .15s;
+  }
+  .focus-cta:hover { filter: brightness(1.06); }
+
+  @media (max-width: 780px) {
+    header.topbar { padding: 12px 14px; }
+    .brand h1 { font-size: 17px; }
+    .toolbar { padding: 8px 14px; }
+    #graphStage { height: calc(100vh - 220px); min-height: 460px; }
+    .graph-legend { left: 10px; bottom: 10px; padding: 6px 9px; font-size: 11px; }
+    .hint-tip { display: none; }
+    .graph-hud-br { right: 10px; bottom: 10px; }
+    #drawer {
+      top: auto; left: 0; right: 0; bottom: 0;
+      width: 100vw; height: 78vh; border-left: 0;
+      border-top: 2px solid var(--orange); border-radius: 18px 18px 0 0;
+      transform: translateY(105%);
+    }
+    #drawer.open { transform: translateY(0); }
+    #cloudView, #roadmapView { padding: 12px 12px 60px; }
+    .cloud-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #cloudSvg { width: 1360px; height: 760px; }
+  }
+  @media print {
+    header.topbar { position: static; }
+    .toolbar, .graph-hud-br, #drawer, #drawerBackdrop, #tooltip { display: none !important; }
+    #graphStage { height: 680px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-row">
+        <h1>李俊慧的经济学课 · <span class="accent">重要概念云图</span></h1>
+        <a class="back-link" href="index.html">← 索引</a>
+      </div>
+      <p class="sub">第一至三季（300 讲 · ~120 万字）· 真实词频权重、商业实战与现象解剖图谱</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-view="graph">🕸️ 星团云图</button>
+      <button class="tab-btn" data-view="cloud">☁️ 词云视图</button>
+      <button class="tab-btn" data-view="roadmap">📚 3 季 300 讲脉络</button>
+    </div>
+
+    <div class="stats-pills" id="statsPills"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="ctrl-row">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="searchInput" type="search" placeholder="搜索概念、英文、章节、关键词…" autocomplete="off">
+        <button class="search-clear" id="searchClear" title="清空">×</button>
+      </div>
+
+      <div class="seg-group" id="tierGroup" title="按重要度筛选显示概念层级">
+        <button class="seg-btn" data-tier="1">核心</button>
+        <button class="seg-btn" data-tier="2">进阶</button>
+        <button class="seg-btn active" data-tier="3">全部</button>
+      </div>
+
+      <button class="chip-toggle" id="subvBtn" title="仅显示/高亮课程中极具颠覆性与实战穿透力的核心观点">
+        ★ 颠覆/实战洞见 <span id="subvCnt">0</span>
+      </button>
+
+      <div class="ctrl-spacer"></div>
+
+      <span class="edge-sel" id="edgeCtrl">
+        连线
+        <select id="edgeMode">
+          <option value="all" selected>淡显全部</option>
+          <option value="focus">仅悬停/选中</option>
+          <option value="none">隐藏</option>
+        </select>
+      </span>
+
+      <span class="match-badge" id="matchBadge"></span>
+    </div>
+
+    <div class="domain-row" id="domainRow"></div>
+  </div>
+</div>
+
+<main>
+  <section class="view active" id="view-graph">
+    <div id="graphStage">
+      <svg id="graphSvg" viewBox="-960 -620 1920 1240" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="dotGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+            <circle cx="22" cy="22" r="1.1" fill="#DDD2BE" opacity="0.55"></circle>
+          </pattern>
+        </defs>
+        <g id="panGroup">
+          <rect x="-2800" y="-2000" width="5600" height="4000" fill="url(#dotGrid)"></rect>
+          <g id="haloLayer"></g>
+          <g id="edgeLayer"></g>
+          <g id="nodeLayer"></g>
+          <g id="edgeLabelLayer"></g>
+        </g>
+      </svg>
+
+      <div class="graph-legend">
+        <span class="lg-item"><span class="lg-solid"></span>核心支柱</span>
+        <span class="lg-item"><span class="lg-outline"></span>进阶/延伸</span>
+        <span class="lg-item"><span class="lg-star">★</span>颠覆/实战洞见</span>
+        <span class="lg-item" style="color:#8E8276;">泡泡大小 ∝ 书内词频 × 覆盖广度</span>
+        <span class="hint-tip">· 拖拽空白平移 · 滚轮缩放 · 悬停高亮关系 · 点击看解读</span>
+      </div>
+
+      <div class="graph-hud-br">
+        <div class="hud-group">
+          <button class="hud-btn" id="zoomIn" title="放大">+</button>
+          <button class="hud-btn" id="zoomOut" title="缩小">−</button>
+          <button class="hud-btn sm" id="zoomReset" title="重置视图">↺</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-cloud">
+    <div id="cloudView">
+      <div class="cloud-card">
+        <svg id="cloudSvg" viewBox="0 0 1360 760" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="wc-note">
+        <span>字号依据本书真实提及次数与覆盖章节数对数加权计算 · 颜色代表所属主题域 · 螺旋测宽排版确保零重叠</span>
+        <span>点击任意概念查看详细解读与关联网络</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-roadmap">
+    <div id="roadmapView"></div>
+  </section>
+</main>
+
+<div id="tooltip">
+  <div class="tt-head">
+    <span class="tt-dot" id="ttDot"></span>
+    <span class="tt-name" id="ttName"></span>
+  </div>
+  <div class="tt-meta" id="ttMeta"></div>
+  <div class="tt-desc" id="ttDesc"></div>
+  <div class="tt-hint">点击查看完整解读与关系链 →</div>
+</div>
+
+<div id="drawerBackdrop"></div>
+<aside id="drawer" aria-label="概念详情">
+  <div class="drawer-head">
+    <div class="drawer-top-actions">
+      <button class="drawer-back" id="drawerBack">← 返回上一个</button>
+      <button class="drawer-close" id="drawerClose" title="关闭">×</button>
+    </div>
+    <div class="drawer-badges" id="drawerBadges"></div>
+    <h2 class="drawer-title" id="drawerTitle"></h2>
+    <p class="drawer-en" id="drawerEn"></p>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer">
+    <button class="focus-cta" id="focusCta">在星团云图中聚焦此概念</button>
+  </div>
+</aside>
+
+<script>
+const DATA = {"meta":{"pageTitle":"李俊慧的经济学课（1-3季）· 重要概念云图","h1Prefix":"李俊慧的经济学课","subtitle":"第一至三季（300 讲 · ~120 万字）· 真实词频权重、商业实战与现象解剖图谱","roadmapTab":"3 季 300 讲脉络","accent":"#C46E1C","accentSoft":"#FDF0E0","headerGrad":"#FBF0E2","starLabel":"颠覆/实战洞见","starTitle":"仅显示/高亮课程中极具颠覆性与实战穿透力的核心观点","compareTitle":"颠覆常见误解 / 实战真知","unitWord":"单元","totalUnits":18,"seed":20200301,"stats":[["3","季"],["300","讲"],["~120万","字"],["47","概念"],["62","关系"]]},"domains":[{"id":"method","name":"科学方法与需求公理","color":"#C45A28","bg":"#FDF0E8","anchor":[-555,-315]},{"id":"ctrl","name":"价格管制与民生案例","color":"#D97706","bg":"#FEF5E4","anchor":[0,-345]},{"id":"cost","name":"成本、租值与商业实战","color":"#2F5D8A","bg":"#EAF1F8","anchor":[555,-245]},{"id":"comp","name":"垄断、定价与博弈批判","color":"#1F7A74","bg":"#E6F4F2","anchor":[555,220]},{"id":"info","name":"信息费用、共用品与保险","color":"#7A4B78","bg":"#F5EDF5","anchor":[5,15]},{"id":"tx","name":"交易费用、合约与制度","color":"#567532","bg":"#EFF5E7","anchor":[-550,210]},{"id":"labor","name":"利息、仓库与劳动失业","color":"#4A4F87","bg":"#ECEDF7","anchor":[5,420]}],"parts":[{"id":1,"title":"第一季：方法论、需求定律与价格管制应用（100 讲）","sub":"~40.6 万字 · 科学三部曲、自私假设、价格管制全场景解剖与消费者理论批判"},{"id":2,"title":"第二季：生产者理论、交易费用与垄断定价（100 讲）","sub":"~41.0 万字 · 成本/租值/上头成本、交易费用、零利润、生产扎堆、反垄断与消除死角损失"},{"id":3,"title":"第三季：卡特尔、信息费用、利息与劳动失业（100 讲）","sub":"~38.8 万字 · 博弈论大批判、信息费用第一定理、保险与养老、折现仓库、工资合约与失业"}],"units":[{"id":"s1m1","part":1,"label":"S1 · 01–14","title":"科学方法论与自私假设","summary":"确立科学三部曲与可证伪性，从《自私的基因》力挺自私假设，批判行为经济学与“投资者非理性”。","samples":"发刊词、牛奶可乐经济学、牛刀房价赌局、性善恶之争、跟风是否非理性"},{"id":"s1m2","part":1,"label":"S1 · 15–27","title":"稀缺竞争、实证规范与大萧条","summary":"建立竞争准则与租值消散基础，划清实证与规范界线，用价格/货币二分法还原大萧条真相。","samples":"仇富心理解释、价格准则交易费用、马歇尔与凯恩斯、比窦娥还冤的市场"},{"id":"s1m3","part":1,"label":"S1 · 28–50","title":"均衡边际与需求定律公理","summary":"批判物理式“均衡”与非均衡谬误，用边际相等与奥克姆剃刀确立需求定律公理，剖析“以价定质”与追涨杀跌。","samples":"任正非名言、企业文化、以价定质、实验经济学、价值投资与图表派、大数据"},{"id":"s1m4","part":1,"label":"S1 · 51–72","title":"价格管制：医疗、教育与娱乐","summary":"全课程最接地气的现实剖析：用签约费、互补品加价剖析医疗红包、以药养医、学区房、春运、三聚氰胺与限广令。","samples":"房租管制、免费医疗神话、学区房与房产税、快乐教育、校园欺凌、小鲜肉片酬"},{"id":"s1m5","part":1,"label":"S1 · 73–82","title":"最低工资、劳动法与农产品支持","summary":"把价格下限逻辑一路打通至最低工资、劳动法、产假延长、歧视现象以及棉花粮食收储与耕地红线。","samples":"西方最低工资虚伪、德国为何无硅谷、非货币福利、耕地红线"},{"id":"s1m6","part":1,"label":"S1 · 83–100","title":"消费者理论批判与科学量度","summary":"用奥克姆剃刀解剖多此一举的效用论，确立科学量度第三要点，收尾于弹性批判、因果跳跃与中医双盲验证。","samples":"收入房价比统计、丈母娘刚需、吉芬物品、奢侈品炫耀、公平非客观、中医科学性"},{"id":"s2m1","part":2,"label":"S2 · 01–17","title":"历史成本不是成本与租值本义","summary":"开启最硬核的生产者理论：以非典、古董与会计原则阐明成本向前看，再从地租一般化至租值与“守株待兔”盈利。","samples":"炒股历史成本大错、伽利略、猫王与土地、自有资本利息、意外盈利"},{"id":"s2m2","part":2,"label":"S2 · 18–40","title":"上头成本、商业实战与租值搭配","summary":"以培训班彻底拆解固定成本谬误，把上头成本实战应用于共享经济、华为战略、京东万科、价值投资与“租值搭配原理”。","samples":"致命毒师、Airbnb与共享电钻、刘强东事件、数码淘汰胶卷、好地段盖大户型"},{"id":"s2m3","part":2,"label":"S2 · 41–58","title":"交易费用、制度费用与科学第四要点","summary":"以淘宝、秘书服务与《鲁宾逊漂流记》定义交易费用，批驳“特殊理论”毒鸡汤，从重力到万有引力推广至制度费用。","samples":"农民赶驴子、失控毒鸡汤、恐龙灭绝非科学、分成与固定工资、市场合约"},{"id":"s2m4","part":2,"label":"S2 · 59–75","title":"零利润定理、生产扎堆与盈余","summary":"把极限思维“推到尽”：重估被低估的零利润定理，剖析中国工业扎堆竞争力、水钻之谜与消费者/生产者盈余。","samples":"二八定律、福特T型车、三个和尚、腾讯风投、家具公路、底特律死因"},{"id":"s2m5","part":2,"label":"S2 · 76–95","title":"垄断护城河、反垄断与第三种竞争","summary":"剖析天生垄断（茅台）与行政垄断（医药/准入），平反洛克菲勒与微软，并提出互联网时代突破垄断的“第三种竞争”。","samples":"空调价格战、广州限牌、巴菲特护城河、质量监管害穷人、高薪养廉、拼多多"},{"id":"s2m6","part":2,"label":"S2 · 96–100","title":"消除死角损失的高阶定价术","summary":"打破“垄断必有死角损失”教条，系统讲解千量千价、分批定价、入场会员费、全部或零及手机套餐定价。","samples":"死角损失屠龙之技、千量千价、会员费、全部或零、手机套餐"},{"id":"s3m1","part":3,"label":"S3 · 00–15","title":"卡特尔本质与博弈论十讲大批判","summary":"揭露欧佩克假象与“西方工会是最成功卡特尔”，随后用整整 10 讲逐一击碎囚徒困境、情侣博弈、智猪博弈与霍特林博弈。","samples":"三文治大战、欧佩克三个转折、冷战与美苏、商业囚徒困境、麦当劳肯德基"},{"id":"s3m2","part":3,"label":"S3 · 16–34","title":"信息费用、共用品收费与营销广告","summary":"系统建立信息费用框架：信息是共用品与间接收费，提出信息费用第一定理、秦池教训、韦小宝炮灰理论与千人千价。","samples":"知识付费、苹果饥渴营销、京东价格战、产品与营销KPI、艺术品造假、漫天开价"},{"id":"s3m3","part":3,"label":"S3 · 35–48","title":"替代风险、保险与社会养老剖析","summary":"用信息费用量度风险，击碎柠檬市场神话，深度剖析医保道德风险、《我不是药神》、养老保险庞氏特征与以房养老。","samples":"霸王条款控道德风险、按病种付费、药价非市场因素、美联储与养老基金"},{"id":"s3m4","part":3,"label":"S3 · 49–69","title":"利息折现、仓库理论与泡沫","summary":"银行赚差价与余额宝成功原因、费雪财富方程、资产型 vs 收藏品型仓库、房地产属性及大企业病与内部赛马。","samples":"P2P高风险、复利杀伤力、股债区别、孝道隐性借贷、互联网泡沫、内部赛马"},{"id":"s3m5","part":3,"label":"S3 · 70–80","title":"收入分配、工资合约与委托量","summary":"打破产品与要素市场割裂，剖析计件到时间工资的质变、纤夫拉船典故，提出不同于委托-代理的“委托量”与华为持股。","samples":"工业革命本质、增加工资反减工时、纤夫拉船、KPI之争、华为全员持股"},{"id":"s3m6","part":3,"label":"S3 · 81–100","title":"失业成因、自然失业率与经济改革","summary":"阐明只有时间工资才造成失业，剖析租值蚕食、效率工资谬误、编制户籍、菲利普斯曲线批判及英美德中去失业改革。","samples":"王者100个月年终奖、公务员刚性、97香港危机、温和通胀、改革消灭失业"}],"concepts":[{"id":"falsifiable","name":"科学三部曲与可证伪性","en":"Scientific Method & Falsifiability","domain":"method","tier":1,"star":false,"coreUnits":["s1m1"],"desc":"课程开宗明义：科学分“基本假设—逻辑推理—事实验证”三步。数学只是辅助逻辑推理的工具而非科学；可能被事实推翻却尚未被推翻的，才是科学理论。","compare":"批驳《牛奶可乐经济学》等畅销科普的随意编故事，以及把定量回归误当科学的伪学术。","example":"专门用两讲剖析中医验证：双盲测试为何未必适用于辨证论治，以及中医传承中断带来的非科学混杂。","count":96,"units":["s1m1","s1m2","s1m3","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m2","s3m4","s3m6"],"unitCount":13,"weight":66.8},{"id":"selfish","name":"自私假设与基因印证","en":"Self-Interest & Selfish Gene","domain":"method","tier":1,"star":false,"coreUnits":["s1m1"],"desc":"自私不是损人利己，而是在局限条件下最大化自身利益（含非货币利益）。课程援引《自私的基因》指出，哪怕利他协作也深植于自私演化逻辑之中。","compare":"狠批行为经济学“假设人有时理性有时非理性”——破坏假设一致性就会让理论彻底失灵。","example":"股市里的“跟风”或“追涨杀跌”并非非理性，而是信息费用与预期剧变下的自私反应。","count":728,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":18,"weight":94.6},{"id":"occam","name":"奥克姆剃刀原则","en":"Occam's Razor","domain":"method","tier":2,"star":false,"coreUnits":["s1m3","s1m6"],"desc":"如无必要，勿增实体。选定“其他因素不变”时只保留关键变量；甚至指出传统冗长繁琐的“消费者理论”若只是为了推出需求定律，本身就违背了奥克姆剃刀。","compare":"直接用公理化的需求定律搭配边际分析法，砍掉大量空洞的效用函数推导。","example":"分析房价波动别一口气塞进 50 个因素，先抓住供给管制、利率预期与人口流入等决定性局限。","count":16,"units":["s1m2","s1m3","s1m6","s2m1","s2m3","s2m4","s3m1"],"unitCount":7,"weight":30.0},{"id":"measurement","name":"科学量度（序数 vs 基数）","en":"Ordinal vs Cardinal","domain":"method","tier":2,"star":true,"coreUnits":["s1m6"],"desc":"科学方法论第三要点：偏好只能序数排序不可四则运算，许多社会统计口径暗藏陷阱（如盲目套用的“收入房价比”）。","compare":"严防“因果跳跃”与“公平非客观标准”等日常讨论中的常见逻辑病。","example":"拆解“丈母娘刚需”“外国人不啃老”等流行心灵鸡汤，还原背后真实的收入与制度约束。","count":522,"units":["s1m3","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":14,"weight":77.5},{"id":"demand_law","name":"需求定律公理","en":"Law of Demand","domain":"method","tier":1,"star":false,"coreUnits":["s1m3","s1m6"],"desc":"贯穿 300 讲的总纲：其他因素不变时价格与需求量反向变动。课程特别用“处理吉芬物品的三种方式”阐明为什么数学对不等于事实对，并坚守需求定律的公理地位。","compare":"严格区分需求量（沿线移动）与需求（整线平移），一眼看破金融图表派与大数据迷思。","example":"价值投资看基本面预期，图表派看历史走势——两者本质上都是在猜测未来需求曲线的移动。","count":292,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":17,"weight":84.0},{"id":"price_quality","name":"以价定质","en":"Judging Quality by Price","domain":"method","tier":2,"star":true,"coreUnits":["s1m3"],"desc":"课程极具洞察力的概念：在信息费用高昂时，买家常把价格本身当作质量信号（贵=好）。看似“贵反而更抢手”违反需求定律，实则是“质量预期”这一其他因素变了。","compare":"借医疗市场上常见的“以价定质”猛烈抨击实验室环境失真的实验经济学。","example":"普通患者看不懂手术方案优劣，往往更信赖挂号费更高的专家号或更贵的三甲医院。","count":45,"units":["s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m5","s3m2","s3m3","s3m4"],"unitCount":10,"weight":46.1},{"id":"equilibrium","name":"均衡概念与边际相等","en":"Equilibrium & Equimarginal","domain":"method","tier":1,"star":true,"coreUnits":["s1m3"],"desc":"均衡是物理学借来检验局限的分析工具，绝非“换衣服”就能观察到的客观状态。真正无坚不摧的实战武器是“边际相等原则”——教个人与政府都不被表面收益忽悠。","compare":"反复提醒“不能拿理想乌托邦跟真实局限世界对比，指责现实为‘非均衡’”。","example":"用边际相等原则瞬间剖析为何影视圈天价片酬背后频现“小鲜肉”流量逻辑。","count":663,"units":["s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":17,"weight":92.3},{"id":"micro_macro_div","name":"价格理论 vs 货币理论","en":"Price vs Monetary Theory","domain":"method","tier":2,"star":true,"coreUnits":["s1m2"],"desc":"大萧条把经济学撕裂成微观与宏观纯属历史误会；课程主张回归更清晰的“价格理论（相对价格）”与“货币理论（物价水平）”二分法，为大萧条中的市场平反。","compare":"“大萧条里比窦娥还冤的就是自由市场”，真凶是货币供应剧烈收缩与错误干预。","example":"用这两把尺子切分现实新闻，能立刻看清哪些涨价是真稀缺、哪些是货币超发。","count":296,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s3m1","s3m3","s3m4","s3m5","s3m6"],"unitCount":15,"weight":73.3},{"id":"causal_leap","name":"因果跳跃与实验批判","en":"Causal Leap & Lab Critique","domain":"method","tier":3,"star":true,"coreUnits":["s1m6","s2m1"],"desc":"警惕把相关性当因果、把实验室里几名大学生的玩具实验推广至复杂真实社会的错误方法。","compare":"社会科学无法像物理一样封闭可控变量，“实验经济学”常忽略最关键的产权与重复交易局限。","example":"对中医效果做验证，若机械照搬西药单一成分的双盲流程，很可能得出失真结论。","count":50,"units":["s1m1","s1m3","s1m6","s2m1","s2m2","s2m3"],"unitCount":6,"weight":34.3},{"id":"price_control","name":"价格管制全场景","en":"Price Controls in Practice","domain":"ctrl","tier":1,"star":true,"coreUnits":["s1m4"],"desc":"第一季最重磅的应用模块：把政府压低或抬高价格的本质剖开——侵犯收入权，使差额变无主租值，必然触发黑市、排队、质量缩水与隐蔽回收手段。","compare":"法治的真谛不是多立管制严法，而是清晰界定并克制地保护私有产权。","example":"春运一票难求、房租管制乱象、限广令导致电视剧注水插广告，全都是价格管制的副产品。","count":564,"units":["s1m1","s1m2","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m6"],"unitCount":15,"weight":87.7},{"id":"tie_in_fee","name":"签约费与互补品加价","en":"Key Money & Complementary Pricing","domain":"ctrl","tier":1,"star":true,"coreUnits":["s1m4"],"desc":"当主商品被政府限价时，自私的市场会迅速发明两大“合法绕行回收通道”：一次性收取签约费/顶手费，或者给不受限价的互补品大幅加价！","compare":"彻底颠覆道德指责视角：红包与以药养医并非医生普遍道德堕落，而是医疗挂号限价下的必然经济反应。","example":"买不到高价挂号费的医院只能靠多开高价药与检查（互补品）回收医生人力租值。","count":311,"units":["s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m5","s3m1","s3m2","s3m3","s3m4"],"unitCount":11,"weight":75.1},{"id":"healthcare","name":"医疗管制与免费医疗神话","en":"Healthcare Regulation","domain":"ctrl","tier":2,"star":true,"coreUnits":["s1m4","s2m5"],"desc":"对比中外医疗体系：所谓“外国免费医疗”往往是用漫长排队等待（时间成本）替代货币付费；美国则受制于医生执照、禁止跨州行医等严苛进入管制而天价高昂。","compare":"打破“医疗不能市场化”的直觉口号——行政准入与限价往往既贵又难。","example":"以非价格排队筛选病人，最终受害最深的往往是时间更紧迫或无门路关系的普通患者。","count":63,"units":["s1m3","s1m4","s2m5","s3m1","s3m3"],"unitCount":5,"weight":38.5},{"id":"school_zone","name":"学区房与房产税","en":"School Districts & Property Tax","domain":"ctrl","tier":2,"star":true,"coreUnits":["s1m4"],"desc":"公立名校学费被管制压近为零，但优质教育供给极其稀缺，于是被管制的教育租值立刻“资本化”转移到周边房子上，造就天价学区房！而房产税按价计征亦会引发多重扭曲。","compare":"课程更犀利指出：“快乐教育”“素质教育”有时掩盖了公立体系缺乏竞争导致的质量下滑。","example":"花数百万买一间老破小学区房，本质上就是一次性预付了被限价掩盖的多年昂贵学费（签约费）。","count":113,"units":["s1m4","s2m5","s3m6"],"unitCount":3,"weight":38.3},{"id":"quality_reg","name":"质量监管与三聚氰胺","en":"Quality Regulation Paradox","domain":"ctrl","tier":3,"star":true,"coreUnits":["s1m4","s2m5"],"desc":"剖析看似保护消费者的严苛质量监管与进入管制：一方面压制价格/品牌自发筛选机制，另一方面把低收入人群本可负担的平价安全选项踢出市场，“质量监管有时反而害了穷人”。","compare":"追溯三聚氰胺事件背后的奶价扭曲、行政许可与信息费用盲区。","example":"过度提高行业准入门槛会减少竞争者，让已有巨头躺赢而低端消费者无货可选。","count":101,"units":["s1m4","s2m2","s2m5","s3m1","s3m3","s3m6"],"unitCount":6,"weight":41.3},{"id":"min_wage_law","name":"最低工资与劳动法","en":"Minimum Wage & Labor Law","domain":"ctrl","tier":1,"star":true,"coreUnits":["s1m5"],"desc":"把价格下限分析推演至整个劳动力市场：强制提高雇佣成本（最低工资、僵化解雇限制、强制长产假）会迫使企业减少招聘、转嫁给女性或弱势群体，并压抑创新活力。","compare":"课程以尖锐问题发问：“为什么僵化高福利的德国很难诞生美国的硅谷？”","example":"女性产假强制大幅延长却由企业独自承担成本时，企业招聘中便会出现理性规避。","count":491,"units":["s1m2","s1m3","s1m4","s1m5","s1m6","s2m2","s2m3","s2m4","s2m5","s3m1","s3m6"],"unitCount":11,"weight":79.7},{"id":"agri_redline","name":"价格支持与耕地红线","en":"Agri Support & Farmland Redline","domain":"ctrl","tier":3,"star":false,"coreUnits":["s1m5"],"desc":"托市收储粮食棉花制造库存积压与财政负担；而机械划定耕地红线则人为压制建设用地供给、推高城市房价与制造业地租。","compare":"用统一的价格管制工具剖析农村政策与城市土地供给的隐蔽联动。","example":"用低价买粮补贴农民，往往不如开放土地转让权与国际市场分散风险更有效。","count":68,"units":["s1m4","s1m5","s2m4","s3m1","s3m6"],"unitCount":5,"weight":34.9},{"id":"hist_cost","name":"历史成本不是成本","en":"Historical Cost ≠ Cost","domain":"cost","tier":1,"star":true,"coreUnits":["s2m1"],"desc":"第二季开门第一斧：成本永远是放弃的未来最高机会价值。炒股紧盯买入价“回本才卖”、企业按历史投入定价，全都是被会计历史成本误导的大错。","compare":"课程详解会计为何偏爱历史成本（客观可核查、防舞弊），但决策者绝不能拿它当经济成本。","example":"非典期间或古董交易中，决定价格的从来是买家当下的预期用值，绝非当初造价或买入价。","count":207,"units":["s1m3","s2m1","s2m2","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":11,"weight":71.0},{"id":"rent","name":"租值（收入都是成本）","en":"Rent & Opportunity Value","domain":"cost","tier":1,"star":true,"coreUnits":["s2m1","s2m2"],"desc":"系统梳理马歇尔把地租推广至“租值”的演变，强调“收入都是成本，没有不是成本的收入”：自有资本要算利息，老板自己干活要算市场工资。","compare":"从“收入变动是否改变供给”看租值，清晰区分租值与预期外的“盈利（守株待兔）”。","example":"猫王独一无二的嗓音与陆家嘴黄金地块在经济学本质上如出一辙，都在赚取稀缺租值。","count":1281,"units":["s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":17,"weight":98.9},{"id":"overhead","name":"上头成本实战法则","en":"Overhead Cost Strategy","domain":"cost","tier":1,"star":true,"coreUnits":["s2m2"],"desc":"全书最具商业穿透力的核心工具！放弃大错特错的“固定成本”，以“收入 − 直接成本 = 上头成本（资产租值）”透视商业兴衰、并购狙击与股价暴跌。","compare":"投资真诀：买股票不是买账面利润涨，而是买“未来预期上头成本”提升的企业！","example":"剖析任正非“活下去”、刘强东事件冲击京东估值、万科野蛮人狙击，以及数码相机如何击碎胶卷上头成本。","count":813,"units":["s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m5","s3m6"],"unitCount":12,"weight":86.5},{"id":"rent_matching","name":"租值搭配原理","en":"Rent Matching Principle","domain":"cost","tier":2,"star":true,"coreUnits":["s2m2"],"desc":"管理学鼓吹“木桶短板理论”却忽略了优质要素搭配的乘数效应：高租值的稀缺资源（黄金地段、顶尖人才）必须搭配同样高租值的互补要素，否则浪费珍贵租值。","compare":"用“好马配好鞍”的严谨经济学逻辑纠偏流行管理学鸡汤。","example":"为什么顶级楼盘最好地段上全盖大户型豪宅而非刚需小户型？正是租值搭配原理！","count":64,"units":["s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":11,"weight":51.4},{"id":"sharing_econ","name":"共享经济本质","en":"Economics of Sharing","domain":"cost","tier":3,"star":false,"coreUnits":["s2m2"],"desc":"从生产者理论与上头成本看共享经济：关键在于盘活已有高上头成本资产的闲置时间（如 Airbnb 空房），而非盲目重资产铺设低频物品（如共享电钻）制造损耗与交易费用。","compare":"一眼区分“真节省闲置租值的轻共享”与“靠烧钱补贴堆出来的伪共享”。","example":"电钻一年只用十分钟且易损难管，租赁的交易与检修费用远高于直接买一把。","count":62,"units":["s1m6","s2m2","s3m1","s3m2"],"unitCount":4,"weight":31.1},{"id":"zero_profit","name":"零利润定理（屠龙刀）","en":"Zero Profit Theorem","domain":"cost","tier":2,"star":true,"coreUnits":["s2m4"],"desc":"课程盛赞“被严重低估的屠龙宝刀”：算清全部要素机会成本且无行政准入壁垒时，竞争市场超额利润必归零。看到某公司暴利，不是找漏洞而是追查它独有的垄断壁垒或隐性成本。","compare":"结合数学极限思维“推到尽”，立刻洞察一切商业模式是否可持续。","example":"凡是无门槛就能赚大钱的生意（如街头奶茶店），潮水般涌入的竞争者很快会把利润抹平。","count":61,"units":["s2m2","s2m4","s2m5","s3m1","s3m3","s3m4","s3m6"],"unitCount":7,"weight":43.0},{"id":"clustering","name":"生产扎堆（集群优势）","en":"Industrial Clustering","domain":"cost","tier":2,"star":true,"coreUnits":["s2m4"],"desc":"解释中国制造业无敌竞争力的秘密武器：上下游与同行高度扎堆，使搜寻、比价、物流、打样、挖人与协作交易费用骤降，外部规模效益远超单打独斗。","compare":"对照单一巨头封闭死守导致衰败的底特律，凸显弹性产业集群的强大生命力。","example":"东莞电子镇、佛山家具公路让中小工厂能在几公里内瞬间配齐全部零件与熟练工。","count":158,"units":["s1m4","s1m5","s2m2","s2m4","s2m5","s3m1","s3m6"],"unitCount":7,"weight":52.5},{"id":"surplus_tools","name":"消费者与生产者盈余","en":"Consumer & Producer Surplus","domain":"cost","tier":3,"star":false,"coreUnits":["s2m4"],"desc":"课程誉为“被误用的倚天剑”：清晰破解斯密“水钻之谜”（水总使用价值高但边际使用价值低，钻石反之），打通“生产者盈余 = 上头成本 = 租值”。","compare":"不要停留在静态三角面积，而要看市场定价如何在动态中做大并分配双方盈余。","example":"大胃王比赛演示的正是边际使用价值递减定律，每多吃一口带来的满足急剧下降。","count":108,"units":["s2m1","s2m4","s2m5","s2m6","s3m4"],"unitCount":5,"weight":39.5},{"id":"moat_mono","name":"护城河与天生垄断","en":"Moat & Natural Monopoly","domain":"comp","tier":1,"star":true,"coreUnits":["s2m5"],"desc":"打通巴菲特投资学与价格理论：“核心竞争力/护城河”其实就是经济学里能挡住竞争者的进入门槛与天生垄断能力（品牌、规模、网络效应、稀缺资源）。","compare":"严格区别靠效率与创新赢来的市场垄断（如茅台、早期腾讯）与靠政府禁止他人进入的行政垄断。","example":"广州突然限制汽车上牌，瞬间把一块铁皮变成了高额行政垄断租值（上头成本）。","count":1243,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":18,"weight":100.0},{"id":"antitrust","name":"反垄断法平反战","en":"Antitrust Critique","domain":"comp","tier":2,"star":true,"coreUnits":["s2m5"],"desc":"连讲数课为被冤枉的商业巨头平反：洛克菲勒大幅拉低油价、IBM 纸卡捆绑按量计费、微软系统整合浏览器、“二选一”与京东图书战，大多不是“店大欺客”，而是激烈竞争与效率改进。","compare":"所谓“以本伤人”挤垮对手再提价大赚多是商业神话，因为高价会立刻引来新对手。","example":"茅台曾被反垄断处罚，实则其稀缺产能根本无需也不靠强迫渠道涨价。","count":178,"units":["s2m1","s2m4","s2m5","s2m6","s3m1","s3m2","s3m5"],"unitCount":7,"weight":53.7},{"id":"third_comp","name":"第三种竞争（弯道超车）","en":"Third Kind of Competition","domain":"comp","tier":2,"star":true,"coreUnits":["s2m5"],"desc":"课程极具原创力的商业洞察：突破高度垄断巨头封锁靠的往往不是正面打价格战或抄同款功能，而是切换交易维度、重构商业合约与目标人群的“弯道超车”。","compare":"打破“后来者绝无可能撼动网络效应巨头”的悲观宿命论。","example":"在电商看似大局已定时，淘宝颠覆传统零售、拼多多以拼团下沉重构供给侧，正是第三种竞争。","count":68,"units":["s2m5","s2m6","s3m1","s3m2","s3m4"],"unitCount":5,"weight":39.2},{"id":"elim_dwl","name":"消除死角损失的定价术","en":"Pricing Away Deadweight Loss","domain":"comp","tier":1,"star":true,"coreUnits":["s2m6"],"desc":"用 5 讲把高阶觅价术讲透：现实垄断者绝不会傻收单一高价留着“死角损失”，而是靠千量千价、分批阶梯价、入场/会员费（两部收费）、全部或零与套餐组合把消费者盈余收归囊中并扩大产出！","compare":"传统“死角损失”批评实属纸上屠龙之技。","example":"电信运营商推出琳琅满目的流量语音套餐，正是为了区分不同弹性客群、尽可能填满边际交易。","count":206,"units":["s2m5","s2m6","s3m2","s3m4"],"unitCount":4,"weight":55.4},{"id":"cartel_union","name":"卡特尔与西方工会","en":"Cartels & Labor Unions","domain":"comp","tier":2,"star":true,"coreUnits":["s3m1"],"desc":"以美国航空“三文治大战”与欧佩克三个历史转折撕开卡特尔神话：没有政府强制力，限产联盟必因成员偷跑与高监督成本瓦解；真正最成功的卡特尔反而是受法律特权保护的西方工会！","compare":"看穿 OPEC 似乎能控油价的表象——全球原油波动主要还是供求基本面使然。","example":"西欧与美国部分受法律保护的行业工会强行抬高工资门槛，挤出非工会低技能劳动者。","count":314,"units":["s1m3","s1m5","s2m2","s2m4","s2m5","s3m1","s3m3","s3m5","s3m6"],"unitCount":9,"weight":63.6},{"id":"game_crit","name":"博弈论十讲大批判","en":"10-Lecture Critique of Game Theory","domain":"comp","tier":1,"star":true,"coreUnits":["s3m1"],"desc":"第三季招牌连载：用整整 10 讲逐个击破博弈论四大经典——囚徒困境漏算了合作与惩罚的交易费用、情侣博弈忽视后发优势、智猪博弈弄错关键局限、霍特林博弈被麦当劳/肯德基扎堆现实推翻！","compare":"名不符实的博弈论常把生动的制度演化压缩成僵死无趣的数字矩阵。","example":"现实社会靠“武力规则 + 文化声誉”软硬兼施轻松化解了纸面上的囚徒困境。","count":271,"units":["s1m6","s2m2","s2m4","s3m1","s3m2","s3m3","s3m4","s3m5"],"unitCount":8,"weight":68.0},{"id":"info_cost","name":"信息费用第一定理","en":"Info Cost & First Theorem","domain":"info","tier":1,"star":true,"coreUnits":["s3m2"],"desc":"第三季核心引擎：信息费用是交易费用的重要分支。广告、品牌、营销、秦池标王成败、产品与营销 KPI 之争，全都可以从信息费用的边际投入与回报看穿。","compare":"让原本充斥心灵鸡汤的广告学和营销学彻底回归可证伪的科学分析。","example":"苹果与可口可乐用高昂持续的品牌投入当“信誉抵押品”，大幅压低全球消费者的挑选信息费用。","count":883,"units":["s1m1","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":17,"weight":95.1},{"id":"public_good","name":"信息共用品与间接收费","en":"Info as Public Good","domain":"info","tier":1,"star":true,"coreUnits":["s3m2"],"desc":"信息与知识多一人看不会少一份，是典型的“共用品”。因此商业变现常需采用“线上+线下结合”“捆绑销售”“广告赞助”等间接收费策略，化解搭便车难题。","compare":"从底层透视“知识付费”为何必须靠社群服务、IP 信用与持续更新才能留住付费意愿。","example":"免费门户网站、搜索引擎与短视频平台几乎全靠免费吸引流量再向广告主间接收费。","count":119,"units":["s1m3","s1m4","s1m5","s2m5","s3m1","s3m2","s3m3","s3m6"],"unitCount":8,"weight":59.7},{"id":"price_war_ads","name":"品牌、广告与精准营销","en":"Branding & Advertising","domain":"info","tier":2,"star":false,"coreUnits":["s3m2"],"desc":"区分广告的两类交易费用：传递信息之费与建立可信信号之费。广告砸钱必须匹配产品的真实品质与产能交付，否则“秦池标王”式的曝光只会加速崩盘。","compare":"打破“广告纯属洗脑浪费”的狭隘观点；高性价比信息传递实则大幅提升市场效率。","example":"麦当劳强调欢乐体验、真功夫突出营养蒸制，一句好广告语就是在瞬间压缩消费者的理解成本。","count":702,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":17,"weight":84.9},{"id":"cannon_fodder","name":"增加信息费用（炮灰理论）","en":"Raising Info Cost","domain":"info","tier":3,"star":true,"coreUnits":["s3m2"],"desc":"不仅有人努力降信息费用，也有人刻意制造噪音、增加信息费用以谋利（如韦小宝的虚实混杂、艺术品造假、“漫天开价，就地还钱”以及诱发信息雾霾的“反囚徒困境”炮灰理论）。","compare":"揭示现实讨价还价与“千人千价”并非无知低效，而是信息不完全下的觅价筛选机制。","example":"景区与古玩行缺乏统一标价，商家借由试探性开价摸清每位买家的真实支付意愿。","count":47,"units":["s2m6","s3m2","s3m3","s3m4"],"unitCount":4,"weight":28.4},{"id":"insurance_risk","name":"信息费用量度风险与保险","en":"Risk, Info Cost & Insurance","domain":"info","tier":1,"star":true,"coreUnits":["s3m3"],"desc":"用可观察边际变化的“信息费用”取代玄虚的“风险”。盛赞借助大数定律运作的商业保险；以真实二手车检验与质保市场推翻“柠檬市场必萎缩”神话，并为保险公司“霸王条款”正名（控制道德风险）。","compare":"揭示“信息不对称”不会自动毁灭市场，企业自会发明第三方检验、质保与免赔额来补齐信任。","example":"重疾险设等待期与既往症免责，不是存心坑客户，而是防范带病投保导致的保费池崩溃。","count":1241,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":17,"weight":98.6},{"id":"social_ins","name":"社会医保与养老庞氏批判","en":"Social Insurance Critique","domain":"info","tier":2,"star":true,"coreUnits":["s3m3"],"desc":"尖锐解剖公共医保与养老：“按病种付费”难根治道德风险；现收现付统筹养老本质不是保险而是代际转移的储蓄/庞氏结构，受老龄化冲击严峻；电影《我不是药神》亦隐含两处关键经济学盲区。","compare":"更点出欧美养老基金甚至反过来“劫持”央行货币政策，不敢轻言加息刺破资产泡沫。","example":"倡导产权清晰、市场竞争驱动的私人养老储蓄与规范化“以房养老”。","count":264,"units":["s1m5","s3m3","s3m4","s3m6"],"unitCount":4,"weight":50.0},{"id":"tx_cost","name":"广义交易费用（制度费用）","en":"Institution Costs","domain":"tx","tier":1,"star":true,"coreUnits":["s2m3"],"desc":"从《鲁宾逊漂流记》单人世界零交易费用出发，经淘宝降交易费用、秘书不走市场、农民赶驴子（劳动力管理费用），效法牛顿推广为涵盖一切社会组织与规则的“制度费用”。","compare":"借此痛批《失控》等只谈局部现象的“特殊理论”毒鸡汤与正反都有理的非科学管理学。","example":"用交易费用的升降变化，即可打通中西历史制度演进与现代互联网平台崛起的底层逻辑。","count":1212,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s2m6","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":18,"weight":99.7},{"id":"special_theory","name":"反对特殊理论","en":"Against Ad Hoc Theories","domain":"tx","tier":2,"star":true,"coreUnits":["s2m3"],"desc":"科学方法论第四要点：既警惕内容空洞的套套逻辑，也警惕只贴合单个案例的“特殊理论”。同时以恐龙灭绝剖析生物与商业语境里滥用“优胜劣汰”的非科学性。","compare":"终结所谓“演绎法 vs 归纳法”的哲学口水仗，回归可证伪、具一般性的科学假说。","example":"把“互联网去中心化”绝对化套用到一切小企业，往往害得创业者丢掉本该有的协调纪律。","count":134,"units":["s1m1","s1m2","s1m3","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":15,"weight":65.4},{"id":"contract_form","name":"合约形式与租值激励","en":"Contracts & Incentives","domain":"tx","tier":1,"star":false,"coreUnits":["s2m3","s3m5"],"desc":"同样卖服装，有的店用分成工资、有的店用固定工资；同样保险推销，全提成无底薪能激发出惊人动能。合约选择直接影响上头成本、信息传递与执行效率。","compare":"从市场合约（水果、洗衣机也有使用条款）无缝衔接到企业内部员工合约。","example":"剖析“纤夫拉船”百年典故：为何团队拉纤时宁愿雇人挥鞭督促而非按时间发固定工资？","count":683,"units":["s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m5","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":14,"weight":88.0},{"id":"delegation","name":"委托量（非委托-代理）","en":"Delegation vs Principal-Agent","domain":"tx","tier":2,"star":true,"coreUnits":["s3m5"],"desc":"区别于主流“委托-代理理论”的静态博弈套路，从授权与量度成本切入剖析“委托量”——为何要放权、如何设计激励以兼容个人私利与组织租值最大化。","compare":"揭秘华为“全员持股”并非浪漫共产主义，而是应对高智力研发难以按件计酬的精妙分成合约！","example":"产品人员与营销人员的 KPI 冲突，本质是难以精确拆解各环节边际贡献时的委托量难题。","count":21,"units":["s3m5","s3m6"],"unitCount":2,"weight":18.0},{"id":"corruption_rule","name":"反贪、高薪养廉与制度","en":"Governance & Rule of Law","domain":"tx","tier":3,"star":false,"coreUnits":["s1m4","s2m5"],"desc":"用自私假设与交易费用对比朱元璋严刑峻法反贪与新加坡“高薪养廉”：若仅靠道德或酷刑而不压缩行政审批创造的寻租差价，腐败仍会顽强复发。","compare":"真正降低腐败的治本之道是削减不必要管制、界定清晰产权与提高违约失权成本。","example":"高薪养廉能奏效的前提是配套透明严厉的监督与丧失退休金的高额惩罚，缺一不可。","count":129,"units":["s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m5","s3m1","s3m2","s3m3","s3m5","s3m6"],"unitCount":12,"weight":55.8},{"id":"interest_disc","name":"利息、复利与折现","en":"Interest, Compounding & PV","domain":"labor","tier":1,"star":false,"coreUnits":["s3m4"],"desc":"利息是推迟消费的价格，折现公式则把股票、债券、房产乃至孝道统统翻译为“未来现金流现值”！剖析银行赚差价、余额宝横扫市场与 P2P 互联网技术为何消不掉高风险。","compare":"承接费雪名言“利息是收入的全部”，强调复利的恐怖杀伤力与现值规则高于收益率规则。","example":"把传统“孝道”解读为父母与子女之间跨越数十年的隐性跨期借贷与养老保险合约。","count":734,"units":["s1m1","s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m5","s3m6"],"unitCount":16,"weight":91.8},{"id":"warehouse_bubble","name":"仓库理论与泡沫辨析","en":"Warehouse Theory & Bubbles","domain":"labor","tier":1,"star":true,"coreUnits":["s3m4"],"desc":"借张五常“仓库理论”辨析“资产型仓库”（生息股权/厂房）与“收藏品型仓库”（需靠稀缺共识维持），剖析房地产双重属性及“泡沫”往往只是事后马后炮的模糊词。","compare":"顺势延伸到互联网泡沫、如何破除“大企业病”以及“内部赛马”为何并非万灵金丹。","example":"没有持续租金或使用价值支撑、仅靠“博傻接盘”的所谓仓库，一旦预期逆转便瞬间塌方。","count":323,"units":["s1m2","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m2","s3m3","s3m4","s3m6"],"unitCount":14,"weight":80.5},{"id":"piece_time_wage","name":"计件 vs 时间工资与失业","en":"Piece vs Time Wage & Joblessness","domain":"labor","tier":1,"star":true,"coreUnits":["s3m5","s3m6"],"desc":"第三季收官重锤：计件工资随产随结不存在失业，**只有时间工资才会造成失业**！产品市场与生产要素市场本质不可分割，工业革命大幅催生了时间工资合约。","compare":"同时用边际分析法狠狠推翻流行宏观教材里的“效率工资理论”。","example":"剖析《王者荣耀》团队为何能拿 100 个月年终奖——正是高波动高回报的事后分成激励机制。","count":828,"units":["s1m2","s1m3","s1m4","s1m5","s1m6","s2m2","s2m3","s2m4","s2m5","s3m1","s3m4","s3m5","s3m6"],"unitCount":13,"weight":88.4},{"id":"rent_encroach_u","name":"租值蚕食与救济金","en":"Rent Encroachment","domain":"labor","tier":2,"star":true,"coreUnits":["s3m6"],"desc":"人为抬高时间工资（或发放高额失业救济）的本质是让部分人获得高于贡献的收入，间接蚕食企业上头成本或广大纳税人的租值，并与租值消散互为表里。","compare":"戳破“政府比市场更能低信息费用匹配岗位”的幻想。","example":"1997 年东南亚金融危机重创香港，重要原因之一便是高昂名义工资与房租粘性难以下调。","count":127,"units":["s1m4","s1m5","s1m6","s2m1","s2m2","s2m4","s3m6"],"unitCount":7,"weight":50.3},{"id":"hukou_rigid","name":"编制、户籍与工资刚性","en":"Tenure, Hukou & Rigidity","domain":"labor","tier":2,"star":true,"coreUnits":["s3m6"],"desc":"剖析体制内编制与户籍制度在限制要素自由流动上的相通之处：部分受保护群体（如公务员）工资刚性拒不下降，反而会把调整重担压给其他自由部门劳动者，使其工资跌得更惨。","compare":"引入“一价定理”与“工资方差”解释为何人爱攀比、以及工资差距拉大为何推高搜寻信息费用。","example":"一旦市场景气下滑而铁饭碗薪水纹丝不动，私企与灵活就业者的收入波动便会剧烈放大。","count":153,"units":["s1m3","s1m4","s3m3","s3m4","s3m6"],"unitCount":5,"weight":47.3},{"id":"phillips_reform","name":"菲利普斯曲线与去失业改革","en":"Phillips Curve & Reforms","domain":"labor","tier":2,"star":true,"coreUnits":["s3m6"],"desc":"课程以宏观压轴收尾：“温和通胀是经济润滑剂”是危险错觉，靠搞通胀压低失业终究失灵（菲利普斯曲线批判）。真正消灭自然失业率的治本之道，是像英美德中历史改革那样松绑管制、恢复市场弹性！","compare":"用货币制度守稳币值，用产权与市场化改革释放就业，远胜于印钞灌水。","example":"对比撒切尔英国改革、里根美国改革、德国哈茨改革与中国改革开放释放的惊人就业活力。","count":205,"units":["s1m2","s1m3","s1m4","s1m5","s1m6","s2m1","s2m2","s2m3","s2m4","s2m5","s3m1","s3m3","s3m4","s3m5","s3m6"],"unitCount":15,"weight":69.6}],"edges":[{"s":"falsifiable","t":"selfish","label":"基石假设"},{"s":"falsifiable","t":"occam","label":"准则配合"},{"s":"falsifiable","t":"measurement","label":"量度要求"},{"s":"falsifiable","t":"causal_leap","label":"警示"},{"s":"selfish","t":"demand_law","label":"推导"},{"s":"selfish","t":"price_control","label":"解释绕行"},{"s":"selfish","t":"tx_cost","label":"制度权衡"},{"s":"occam","t":"demand_law","label":"精简"},{"s":"measurement","t":"causal_leap","label":"防伪"},{"s":"demand_law","t":"price_quality","label":"表象解释"},{"s":"demand_law","t":"equilibrium","label":"工具搭档"},{"s":"demand_law","t":"micro_macro_div","label":"主干"},{"s":"demand_law","t":"price_control","label":"推演工具"},{"s":"price_quality","t":"info_cost","label":"成因"},{"s":"equilibrium","t":"elim_dwl","label":"边际应用"},{"s":"micro_macro_div","t":"phillips_reform","label":"批判基础"},{"s":"price_control","t":"tie_in_fee","label":"催生绕行"},{"s":"price_control","t":"healthcare","label":"典型领域"},{"s":"price_control","t":"school_zone","label":"典型领域"},{"s":"price_control","t":"quality_reg","label":"延伸管制"},{"s":"price_control","t":"min_wage_law","label":"价格下限"},{"s":"price_control","t":"agri_redline","label":"托市/红线"},{"s":"tie_in_fee","t":"healthcare","label":"以药养医"},{"s":"tie_in_fee","t":"school_zone","label":"资本化房价"},{"s":"min_wage_law","t":"piece_time_wage","label":"造成失业"},{"s":"min_wage_law","t":"rent_encroach_u","label":"蚕食"},{"s":"hist_cost","t":"rent","label":"辨析"},{"s":"hist_cost","t":"overhead","label":"替代固定成本"},{"s":"rent","t":"overhead","label":"本质等同"},{"s":"rent","t":"rent_matching","label":"延伸原理"},{"s":"rent","t":"surplus_tools","label":"打通"},{"s":"overhead","t":"sharing_econ","label":"分析工具"},{"s":"overhead","t":"moat_mono","label":"估值核心"},{"s":"overhead","t":"warehouse_bubble","label":"资产评估"},{"s":"zero_profit","t":"moat_mono","label":"反证护城河"},{"s":"zero_profit","t":"clustering","label":"规模降费"},{"s":"clustering","t":"tx_cost","label":"大幅降低"},{"s":"moat_mono","t":"antitrust","label":"政策对象"},{"s":"moat_mono","t":"third_comp","label":"被突破"},{"s":"moat_mono","t":"elim_dwl","label":"高阶定价"},{"s":"moat_mono","t":"cartel_union","label":"合谋形式"},{"s":"cartel_union","t":"game_crit","label":"彻底批判"},{"s":"cartel_union","t":"tx_cost","label":"难维持因"},{"s":"info_cost","t":"public_good","label":"核心属性"},{"s":"info_cost","t":"price_war_ads","label":"降低工具"},{"s":"info_cost","t":"cannon_fodder","label":"反向制造"},{"s":"info_cost","t":"insurance_risk","label":"替代风险"},{"s":"info_cost","t":"delegation","label":"影响授权"},{"s":"public_good","t":"third_comp","label":"互联网模式"},{"s":"insurance_risk","t":"social_ins","label":"对照批判"},{"s":"tx_cost","t":"special_theory","label":"方法论推广"},{"s":"tx_cost","t":"contract_form","label":"决定选择"},{"s":"tx_cost","t":"corruption_rule","label":"制度根源"},{"s":"contract_form","t":"delegation","label":"深化"},{"s":"contract_form","t":"piece_time_wage","label":"核心分类"},{"s":"interest_disc","t":"warehouse_bubble","label":"折现基础"},{"s":"interest_disc","t":"overhead","label":"跨期估值"},{"s":"warehouse_bubble","t":"social_ins","label":"资产泡沫关联"},{"s":"piece_time_wage","t":"rent_encroach_u","label":"干预后果"},{"s":"piece_time_wage","t":"hukou_rigid","label":"调整阻力"},{"s":"hukou_rigid","t":"phillips_reform","label":"需改革破除"},{"s":"rent_encroach_u","t":"phillips_reform","label":"治理对照"}]};
+const META = DATA.meta;
+
+const DOMAIN_MAP = Object.fromEntries(DATA.domains.map(d => [d.id, d]));
+const CONCEPT_MAP = Object.fromEntries(DATA.concepts.map(c => [c.id, c]));
+const UNIT_MAP = Object.fromEntries(DATA.units.map(l => [l.id, l]));
+const MAX_COUNT = Math.max(...DATA.concepts.map(c => c.count), 1);
+const MAX_UNIT = Math.max(META.totalUnits, 1);
+
+const ADJ = {};
+DATA.concepts.forEach(c => ADJ[c.id] = []);
+DATA.edges.forEach((e, idx) => {
+  ADJ[e.s].push({ other: e.t, dir: 'out', label: e.label, idx });
+  ADJ[e.t].push({ other: e.s, dir: 'in', label: e.label, idx });
+});
+
+const state = {
+  view: 'graph',
+  domain: 'all',
+  maxTier: 3,
+  subvOnly: false,
+  search: '',
+  edgeMode: 'all',
+  selectedId: null,
+  hoverId: null,
+  history: [],
+  tx: 0, ty: 0, scale: 1
+};
+
+function textWidth(str, fontSize) {
+  let w = 0;
+  for (const ch of str) {
+    const code = ch.codePointAt(0);
+    w += code > 255 ? fontSize * 1.02 : fontSize * 0.56;
+  }
+  return w;
+}
+
+function computeNodeDims() {
+  DATA.concepts.forEach(c => {
+    const fs = c.tier === 1
+      ? 14.5 + (c.weight - 50) * 0.09
+      : c.tier === 2
+        ? 12.2 + (c.weight - 30) * 0.04
+        : 11.2;
+    c.fontSize = Math.round(Math.max(11, Math.min(20, fs)) * 10) / 10;
+    const starPad = c.star ? 13 : 0;
+    const tw = textWidth(c.name, c.fontSize);
+    const padX = c.tier === 1 ? 26 : 20;
+    const padY = c.tier === 1 ? 18 : 13;
+    c.w = Math.round(tw + padX + starPad);
+    c.h = Math.round(c.fontSize + padY);
+  });
+}
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function layoutGraph() {
+  const rand = mulberry32(META.seed || 20261222);
+  const anchors = Object.fromEntries(DATA.domains.map(d => [d.id, d.anchor]));
+  const byDom = {};
+  DATA.concepts.forEach(c => (byDom[c.domain] = byDom[c.domain] || []).push(c));
+
+  Object.entries(byDom).forEach(([dom, list]) => {
+    list.sort((a, b) => b.weight - a.weight);
+    const [ax, ay] = anchors[dom];
+    list.forEach((c, i) => {
+      if (i === 0) {
+        c.x = ax; c.y = ay;
+      } else {
+        const ang = i * 2.39996 + rand() * 0.35;
+        const dist = 56 * Math.sqrt(i);
+        c.x = ax + Math.cos(ang) * dist * 1.25;
+        c.y = ay + Math.sin(ang) * dist * 0.92;
+      }
+      c.vx = 0; c.vy = 0;
+    });
+  });
+
+  const nodes = DATA.concepts;
+  const edges = DATA.edges;
+  const iters = 240;
+
+  for (let iter = 0; iter < iters; iter++) {
+    const cool = 1 - iter / iters;
+    const step = 0.25 + 0.55 * cool;
+
+    for (const c of nodes) {
+      const [ax, ay] = anchors[c.domain];
+      const pull = c.tier === 1 ? 0.044 : 0.029;
+      c.vx += (ax - c.x) * pull;
+      c.vy += (ay - c.y) * pull;
+    }
+
+    for (const e of edges) {
+      const a = CONCEPT_MAP[e.s], b = CONCEPT_MAP[e.t];
+      const sameDom = a.domain === b.domain;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const target = sameDom ? (a.w + b.w) * 0.55 + 32 : 260;
+      const k = sameDom ? 0.016 : 0.0028;
+      const f = (d - target) * k;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      a.vx += fx; a.vy += fy;
+      b.vx -= fx; b.vy -= fy;
+    }
+
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const padX = (a.w + b.w) * 0.5 + (a.domain === b.domain ? 14 : 38);
+        const padY = (a.h + b.h) * 0.5 + (a.domain === b.domain ? 14 : 36);
+        const ox = padX - Math.abs(dx);
+        const oy = padY - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) { dx = 1; dy = 0.5; }
+          if (ox < oy) {
+            const push = ox * 0.52 * (dx >= 0 ? 1 : -1);
+            a.x -= push; b.x += push;
+          } else {
+            const push = oy * 0.52 * (dy >= 0 ? 1 : -1);
+            a.y -= push; b.y += push;
+          }
+        }
+      }
+    }
+
+    for (const c of nodes) {
+      c.x += c.vx * step; c.y += c.vy * step;
+      c.vx *= 0.62; c.vy *= 0.62;
+      c.x = Math.max(-940 + c.w * 0.5, Math.min(940 - c.w * 0.5, c.x));
+      c.y = Math.max(-620 + c.h * 0.5, Math.min(620 - c.h * 0.5, c.y));
+    }
+  }
+
+  // Guaranteed non-overlap polish pass
+  for (let pass = 0; pass < 70; pass++) {
+    let moved = false;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const padX = (a.w + b.w) * 0.5 + 10;
+        const padY = (a.h + b.h) * 0.5 + 10;
+        const ox = padX - Math.abs(dx);
+        const oy = padY - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          moved = true;
+          if (ox * 0.85 < oy) {
+            const p = ox * 0.55 * (dx >= 0 ? 1 : -1);
+            a.x -= p; b.x += p;
+          } else {
+            const p = oy * 0.55 * (dy >= 0 ? 1 : -1);
+            a.y -= p; b.y += p;
+          }
+        }
+      }
+    }
+    if (!moved) break;
+  }
+}
+
+function matchesFilter(c) {
+  if (c.tier > state.maxTier) return false;
+  if (state.domain !== 'all' && c.domain !== state.domain) return false;
+  if (state.subvOnly && !c.star) return false;
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    const unitStr = c.units.map(uid => UNIT_MAP[uid] ? UNIT_MAP[uid].label + ' ' + UNIT_MAP[uid].title : '').join(' ');
+    const hay = `${c.name} ${c.en || ''} ${c.desc} ${c.compare || ''} ${c.example || ''} ${unitStr} ${DOMAIN_MAP[c.domain].name}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function initChrome() {
+  document.getElementById('statsPills').innerHTML = META.stats.map(
+    ([b, lbl]) => `<span class="stat-pill"><b>${b}</b> ${lbl}</span>`
+  ).join('');
+
+  const t1 = DATA.concepts.filter(c => c.tier <= 1).length;
+  const t2 = DATA.concepts.filter(c => c.tier <= 2).length;
+  const t3 = DATA.concepts.length;
+  const tierBtns = document.querySelectorAll('#tierGroup .seg-btn');
+  tierBtns[0].textContent = `核心 ${t1}`;
+  tierBtns[1].textContent = `进阶 ${t2}`;
+  tierBtns[2].textContent = `全部 ${t3}`;
+  document.getElementById('subvCnt').textContent = DATA.concepts.filter(c => c.star).length;
+
+  const dRow = document.getElementById('domainRow');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'dom-pill active';
+  allBtn.dataset.dom = 'all';
+  allBtn.style.background = '#2C2620';
+  allBtn.innerHTML = `<span>全部领域</span><span class="cnt">${DATA.concepts.length}</span>`;
+  dRow.appendChild(allBtn);
+
+  DATA.domains.forEach(d => {
+    const cnt = DATA.concepts.filter(c => c.domain === d.id).length;
+    const btn = document.createElement('button');
+    btn.className = 'dom-pill';
+    btn.dataset.dom = d.id;
+    btn.innerHTML = `<span class="dot" style="background:${d.color}"></span><span>${d.name}</span><span class="cnt">${cnt}</span>`;
+    dRow.appendChild(btn);
+  });
+
+  dRow.addEventListener('click', e => {
+    const btn = e.target.closest('.dom-pill');
+    if (!btn) return;
+    state.domain = btn.dataset.dom;
+    dRow.querySelectorAll('.dom-pill').forEach(b => {
+      const isAct = b === btn;
+      b.classList.toggle('active', isAct);
+      b.style.background = isAct ? (b.dataset.dom === 'all' ? '#2C2620' : DOMAIN_MAP[b.dataset.dom].color) : '#fff';
+    });
+    applyFilters();
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  const sIn = document.getElementById('searchInput');
+  const sClr = document.getElementById('searchClear');
+  sIn.addEventListener('input', () => {
+    state.search = sIn.value.trim();
+    sClr.style.display = state.search ? 'block' : 'none';
+    applyFilters();
+  });
+  sClr.addEventListener('click', () => {
+    sIn.value = ''; state.search = ''; sClr.style.display = 'none';
+    applyFilters(); sIn.focus();
+  });
+
+  document.querySelectorAll('#tierGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.maxTier = Number(btn.dataset.tier);
+      document.querySelectorAll('#tierGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      applyFilters();
+    });
+  });
+
+  const subvBtn = document.getElementById('subvBtn');
+  subvBtn.addEventListener('click', () => {
+    state.subvOnly = !state.subvOnly;
+    subvBtn.classList.toggle('active', state.subvOnly);
+    applyFilters();
+  });
+
+  document.getElementById('edgeMode').addEventListener('change', e => {
+    state.edgeMode = e.target.value;
+    updateGraphVisualState();
+  });
+}
+
+function switchView(v) {
+  state.view = v;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === `view-${v}`));
+  document.getElementById('edgeCtrl').style.display = v === 'graph' ? 'inline-flex' : 'none';
+  if (v === 'cloud') renderWordCloud();
+  if (v === 'graph') fitGraphStageHeight();
+}
+
+function edgePath(a, b) {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const curve = Math.min(32, d * 0.11);
+  const nx = -dy / d, ny = dx / d;
+  const cx = mx + nx * curve, cy = my + ny * curve;
+
+  let t0 = 0.0, t1 = 1.0;
+  const qx = t => (1-t)*(1-t)*a.x + 2*(1-t)*t*cx + t*t*b.x;
+  const qy = t => (1-t)*(1-t)*a.y + 2*(1-t)*t*cy + t*t*b.y;
+  const inside = (node, x, y) => Math.abs(x - node.x) <= node.w * 0.5 + 6 && Math.abs(y - node.y) <= node.h * 0.5 + 6;
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    if (inside(a, qx(t), qy(t))) t0 = t;
+  }
+  for (let i = 24; i >= 0; i--) {
+    const t = i / 24;
+    if (inside(b, qx(t), qy(t))) t1 = t;
+  }
+  const tm = t0 < t1 ? (t0 + t1) / 2 : 0.5;
+  return {
+    d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+    lx: qx(tm), ly: qy(tm)
+  };
+}
+
+const haloEls = {};
+const edgeEls = [];
+const nodeEls = {};
+
+function renderGraph() {
+  const haloLayer = document.getElementById('haloLayer');
+  const edgeLayer = document.getElementById('edgeLayer');
+  const nodeLayer = document.getElementById('nodeLayer');
+  const edgeLabelLayer = document.getElementById('edgeLabelLayer');
+  haloLayer.innerHTML = ''; edgeLayer.innerHTML = ''; nodeLayer.innerHTML = ''; edgeLabelLayer.innerHTML = '';
+  edgeEls.length = 0;
+
+  DATA.domains.forEach(dom => {
+    const list = DATA.concepts.filter(c => c.domain === dom.id);
+    const minX = Math.min(...list.map(c => c.x - c.w * 0.5)) - 34;
+    const maxX = Math.max(...list.map(c => c.x + c.w * 0.5)) + 34;
+    const minY = Math.min(...list.map(c => c.y - c.h * 0.5)) - 42;
+    const maxY = Math.max(...list.map(c => c.y + c.h * 0.5)) + 34;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
+
+    const g = svgEl('g');
+    const ellipse = svgEl('ellipse', {
+      cx, cy, rx, ry,
+      fill: dom.bg, 'fill-opacity': '0.68',
+      stroke: dom.color, 'stroke-opacity': '0.24',
+      'stroke-width': '1.8', 'stroke-dasharray': '6 5',
+      class: 'cluster-halo'
+    });
+    const title = svgEl('text', {
+      x: cx, y: minY + 22,
+      fill: dom.color, 'font-size': '18.5',
+      class: 'cluster-title'
+    });
+    title.textContent = dom.name;
+    g.appendChild(ellipse); g.appendChild(title);
+    haloLayer.appendChild(g);
+    haloEls[dom.id] = { g, ellipse, title };
+  });
+
+  const allMinX = Math.min(...DATA.concepts.map(c => c.x - c.w * 0.5)) - 68;
+  const allMaxX = Math.max(...DATA.concepts.map(c => c.x + c.w * 0.5)) + 68;
+  const allMinY = Math.min(...DATA.concepts.map(c => c.y - c.h * 0.5)) - 76;
+  const allMaxY = Math.max(...DATA.concepts.map(c => c.y + c.h * 0.5)) + 165;
+  graphSvg.setAttribute('viewBox', `${Math.round(allMinX)} ${Math.round(allMinY)} ${Math.round(allMaxX - allMinX)} ${Math.round(allMaxY - allMinY)}`);
+
+  DATA.edges.forEach((e, idx) => {
+    const a = CONCEPT_MAP[e.s], b = CONCEPT_MAP[e.t];
+    const p = edgePath(a, b);
+    const sameDom = a.domain === b.domain;
+    const stroke = sameDom ? DOMAIN_MAP[a.domain].color : '#B3A48E';
+    const pathEl = svgEl('path', {
+      d: p.d, stroke,
+      'stroke-width': sameDom ? '1.35' : '1.05',
+      opacity: sameDom ? '0.35' : '0.19',
+      class: 'edge-path', 'data-idx': idx
+    });
+    edgeLayer.appendChild(pathEl);
+
+    const lblG = svgEl('g', { class: 'edge-label-g', opacity: '0', 'data-idx': idx });
+    const lw = textWidth(e.label, 10) + 12;
+    const bg = svgEl('rect', {
+      x: p.lx - lw / 2, y: p.ly - 8.5, width: lw, height: 17, rx: 8.5,
+      stroke, class: 'edge-label-bg'
+    });
+    const txt = svgEl('text', { x: p.lx, y: p.ly, fill: '#3E362E', class: 'edge-label-txt' });
+    txt.textContent = e.label;
+    lblG.appendChild(bg); lblG.appendChild(txt);
+    edgeLabelLayer.appendChild(lblG);
+
+    edgeEls.push({ e, pathEl, lblG, bg, txt, baseColor: stroke, sameDom });
+  });
+
+  const sorted = [...DATA.concepts].sort((a, b) => b.tier - a.tier);
+  sorted.forEach(c => {
+    const dom = DOMAIN_MAP[c.domain];
+    const g = svgEl('g', {
+      class: 'node-g',
+      transform: `translate(${c.x.toFixed(1)}, ${c.y.toFixed(1)})`,
+      'data-id': c.id
+    });
+    const isCore = c.tier === 1;
+    const rect = svgEl('rect', {
+      x: -c.w / 2, y: -c.h / 2, width: c.w, height: c.h, rx: c.h / 2, ry: c.h / 2,
+      fill: isCore ? dom.color : '#FFFFFF', stroke: dom.color,
+      'stroke-width': isCore ? '2' : (c.tier === 2 ? '1.6' : '1.25'),
+      'stroke-opacity': isCore ? '1' : (c.tier === 2 ? '0.88' : '0.68'),
+      class: 'bubble'
+    });
+    g.appendChild(rect);
+
+    const txt = svgEl('text', {
+      x: c.star ? -5 : 0, y: 0.5,
+      fill: isCore ? '#FFFFFF' : '#2C2620',
+      'font-size': c.fontSize,
+      'font-weight': isCore ? '700' : (c.tier === 2 ? '600' : '500'),
+      class: 'label'
+    });
+    txt.textContent = c.name;
+    g.appendChild(txt);
+
+    if (c.star) {
+      const star = svgEl('text', {
+        x: c.w / 2 - 12, y: 0.5,
+        fill: isCore ? '#FFE39C' : '#D0921B',
+        'font-size': isCore ? '12' : '10.5',
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+        class: 'star-dot'
+      });
+      star.textContent = '★';
+      g.appendChild(star);
+    }
+
+    g.addEventListener('pointerenter', ev => {
+      if (draggingNode || draggingBg) return;
+      state.hoverId = c.id;
+      updateGraphVisualState();
+      showTooltip(c, ev);
+    });
+    g.addEventListener('pointermove', ev => {
+      if (draggingNode || draggingBg) return;
+      moveTooltip(ev);
+    });
+    g.addEventListener('pointerleave', () => {
+      if (draggingNode) return;
+      state.hoverId = null;
+      updateGraphVisualState();
+      hideTooltip();
+    });
+    g.addEventListener('pointerdown', ev => startNodeDrag(ev, c));
+    nodeLayer.appendChild(g);
+    nodeEls[c.id] = { g, rect, txt, c };
+  });
+
+  updateGraphVisualState();
+}
+
+function updateHaloBounds(domId) {
+  const list = DATA.concepts.filter(c => c.domain === domId);
+  const minX = Math.min(...list.map(c => c.x - c.w * 0.5)) - 34;
+  const maxX = Math.max(...list.map(c => c.x + c.w * 0.5)) + 34;
+  const minY = Math.min(...list.map(c => c.y - c.h * 0.5)) - 42;
+  const maxY = Math.max(...list.map(c => c.y + c.h * 0.5)) + 34;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const h = haloEls[domId];
+  h.ellipse.setAttribute('cx', cx); h.ellipse.setAttribute('cy', cy);
+  h.ellipse.setAttribute('rx', (maxX - minX) / 2); h.ellipse.setAttribute('ry', (maxY - minY) / 2);
+  h.title.setAttribute('x', cx); h.title.setAttribute('y', minY + 22);
+}
+
+function updateGraphVisualState() {
+  const activeId = state.hoverId || state.selectedId;
+  const matched = new Set(DATA.concepts.filter(matchesFilter).map(c => c.id));
+  const neighborSet = new Set();
+  if (activeId) {
+    neighborSet.add(activeId);
+    (ADJ[activeId] || []).forEach(rel => {
+      if (matched.has(rel.other)) neighborSet.add(rel.other);
+    });
+  }
+
+  DATA.domains.forEach(d => {
+    const h = haloEls[d.id];
+    if (!h) return;
+    const domVisible = state.domain === 'all' || state.domain === d.id;
+    h.ellipse.setAttribute('opacity', !domVisible ? 0.14 : (activeId ? 0.48 : 0.72));
+    h.title.setAttribute('opacity', !domVisible ? 0.18 : (activeId ? 0.45 : 0.94));
+  });
+
+  DATA.concepts.forEach(c => {
+    const n = nodeEls[c.id];
+    if (!n) return;
+    const isMatched = matched.has(c.id);
+    n.g.classList.toggle('selected', c.id === state.selectedId);
+    n.g.style.display = c.tier <= state.maxTier ? '' : 'none';
+    if (!isMatched) n.g.style.opacity = '0.13';
+    else if (activeId) n.g.style.opacity = neighborSet.has(c.id) ? '1' : '0.18';
+    else n.g.style.opacity = '1';
+  });
+
+  edgeEls.forEach(item => {
+    const { e, pathEl, lblG, baseColor, sameDom } = item;
+    const bothInTier = CONCEPT_MAP[e.s].tier <= state.maxTier && CONCEPT_MAP[e.t].tier <= state.maxTier;
+    const bothMatched = matched.has(e.s) && matched.has(e.t);
+    const isIncident = activeId && (e.s === activeId || e.t === activeId) && bothMatched;
+
+    if (!bothInTier || state.edgeMode === 'none') {
+      pathEl.style.opacity = isIncident && state.edgeMode !== 'none' ? '0.94' : '0';
+      lblG.style.opacity = '0';
+      return;
+    }
+    if (isIncident) {
+      const domColor = DOMAIN_MAP[CONCEPT_MAP[activeId].domain].color;
+      pathEl.setAttribute('stroke', domColor);
+      pathEl.setAttribute('stroke-width', '2.6');
+      pathEl.style.opacity = '0.94';
+      lblG.style.opacity = '1';
+    } else {
+      pathEl.setAttribute('stroke', baseColor);
+      pathEl.setAttribute('stroke-width', sameDom ? '1.35' : '1.05');
+      lblG.style.opacity = '0';
+      if (state.edgeMode === 'focus' || activeId) pathEl.style.opacity = activeId ? '0.045' : '0';
+      else pathEl.style.opacity = bothMatched ? (sameDom ? '0.35' : '0.19') : '0.03';
+    }
+  });
+}
+
+const graphSvg = document.getElementById('graphSvg');
+const panGroup = document.getElementById('panGroup');
+let draggingBg = false, dragStart = null, draggingNode = null;
+
+function applyTransform() {
+  panGroup.setAttribute('transform', `translate(${state.tx.toFixed(1)} ${state.ty.toFixed(1)}) scale(${state.scale.toFixed(3)})`);
+}
+function clientToSvg(clientX, clientY) {
+  const pt = graphSvg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  const ctm = graphSvg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(ctm.inverse());
+  return { x: p.x, y: p.y };
+}
+function startNodeDrag(ev, c) {
+  ev.stopPropagation(); hideTooltip();
+  const p = clientToSvg(ev.clientX, ev.clientY);
+  draggingNode = { c, startX: p.x, startY: p.y, origX: c.x, origY: c.y, moved: false };
+  window.addEventListener('pointermove', onWindowMove);
+  window.addEventListener('pointerup', onWindowUp);
+}
+graphSvg.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+  const p = clientToSvg(ev.clientX, ev.clientY);
+  draggingBg = true;
+  dragStart = { x: p.x, y: p.y, tx: state.tx, ty: state.ty, moved: false };
+  graphSvg.classList.add('dragging-bg');
+  window.addEventListener('pointermove', onWindowMove);
+  window.addEventListener('pointerup', onWindowUp);
+});
+function onWindowMove(ev) {
+  if (draggingNode) {
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    const dx = (p.x - draggingNode.startX) / state.scale;
+    const dy = (p.y - draggingNode.startY) / state.scale;
+    if (Math.hypot(dx, dy) > 4) draggingNode.moved = true;
+    if (draggingNode.moved) {
+      const c = draggingNode.c;
+      c.x = draggingNode.origX + dx; c.y = draggingNode.origY + dy;
+      nodeEls[c.id].g.setAttribute('transform', `translate(${c.x.toFixed(1)}, ${c.y.toFixed(1)})`);
+      edgeEls.forEach(item => {
+        if (item.e.s === c.id || item.e.t === c.id) {
+          const path = edgePath(CONCEPT_MAP[item.e.s], CONCEPT_MAP[item.e.t]);
+          item.pathEl.setAttribute('d', path.d);
+          const lw = textWidth(item.e.label, 10) + 12;
+          item.bg.setAttribute('x', path.lx - lw / 2);
+          item.bg.setAttribute('y', path.ly - 8.5);
+          item.txt.setAttribute('x', path.lx);
+          item.txt.setAttribute('y', path.ly);
+        }
+      });
+      updateHaloBounds(c.domain);
+    }
+  } else if (draggingBg) {
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    const dx = p.x - dragStart.x, dy = p.y - dragStart.y;
+    if (Math.hypot(dx, dy) > 4) dragStart.moved = true;
+    state.tx = dragStart.tx + dx; state.ty = dragStart.ty + dy;
+    applyTransform();
+  }
+}
+function onWindowUp() {
+  window.removeEventListener('pointermove', onWindowMove);
+  window.removeEventListener('pointerup', onWindowUp);
+  if (draggingNode) {
+    const c = draggingNode.c, wasClick = !draggingNode.moved;
+    draggingNode = null;
+    if (wasClick) openConcept(c.id, true);
+  }
+  if (draggingBg) {
+    const wasClick = !dragStart.moved;
+    draggingBg = false;
+    graphSvg.classList.remove('dragging-bg');
+    if (wasClick && state.selectedId) closeDrawer();
+  }
+}
+graphSvg.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+  const newScale = Math.max(0.45, Math.min(2.8, state.scale * factor));
+  const p = clientToSvg(ev.clientX, ev.clientY);
+  const ratio = newScale / state.scale;
+  state.tx = p.x - (p.x - state.tx) * ratio;
+  state.ty = p.y - (p.y - state.ty) * ratio;
+  state.scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById('zoomIn').addEventListener('click', () => zoomBy(1.22));
+document.getElementById('zoomOut').addEventListener('click', () => zoomBy(1 / 1.22));
+document.getElementById('zoomReset').addEventListener('click', () => animateTransform(0, 0, 1));
+function zoomBy(factor) {
+  const ns = Math.max(0.45, Math.min(2.8, state.scale * factor));
+  const ratio = ns / state.scale;
+  animateTransform(state.tx * ratio, state.ty * ratio, ns);
+}
+let animFrame = null;
+function animateTransform(tx, ty, scale) {
+  if (animFrame) cancelAnimationFrame(animFrame);
+  const sx = state.tx, sy = state.ty, ss = state.scale;
+  const t0 = performance.now(), dur = 360;
+  function tick(now) {
+    const u = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - u, 3);
+    state.tx = sx + (tx - sx) * e; state.ty = sy + (ty - sy) * e; state.scale = ss + (scale - ss) * e;
+    applyTransform();
+    if (u < 1) animFrame = requestAnimationFrame(tick);
+  }
+  animFrame = requestAnimationFrame(tick);
+}
+
+function focusNodeOnGraph(id) {
+  const c = CONCEPT_MAP[id];
+  if (!c) return;
+  if (c.tier > state.maxTier) {
+    state.maxTier = c.tier;
+    document.querySelectorAll('#tierGroup .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tier) === state.maxTier));
+  }
+  switchView('graph');
+  applyFilters();
+  const vb = graphSvg.viewBox.baseVal;
+  const stageW = document.getElementById('graphStage').clientWidth || window.innerWidth;
+  const targetScale = Math.max(state.scale, 1.35);
+  const drawerShiftSvg = window.innerWidth > 780 ? -(205 * (vb.width / stageW)) : 0;
+  const vcx = vb.x + vb.width / 2, vcy = vb.y + vb.height / 2;
+  animateTransform(vcx - c.x * targetScale + drawerShiftSvg, vcy - c.y * targetScale, targetScale);
+}
+
+function renderWordCloud() {
+  const svg = document.getElementById('cloudSvg');
+  svg.innerHTML = '';
+  const W = 1360, H = 760, CX = W / 2, CY = H / 2;
+  const card = svg.parentElement;
+  card.scrollLeft = (card.scrollWidth - card.clientWidth) / 2; // 手机上可横向滑动，默认居中
+
+  const list = DATA.concepts.filter(matchesFilter).sort((a, b) => b.weight - a.weight);
+  if (!list.length) {
+    const t = svgEl('text', { x: CX, y: CY, 'text-anchor': 'middle', fill: '#8E8276', 'font-size': 18 });
+    t.textContent = '没有符合当前筛选条件的概念';
+    svg.appendChild(t);
+    return;
+  }
+
+  const minW = Math.min(...list.map(c => c.weight));
+  const maxW = Math.max(...list.map(c => c.weight));
+  const span = Math.max(1, maxW - minW);
+  const fMin = list.length <= 32 ? 16 : (list.length <= 75 ? 12 : 11.5);
+  const fMax = list.length <= 32 ? 44 : (list.length <= 75 ? 34 : 33);
+
+  const placed = [];
+  const rand = mulberry32((META.seed || 4219) + 7);
+  const gap = 5;
+
+  function collides(box) {
+    for (const p of placed) {
+      if (box.x1 - gap < p.x2 && box.x2 + gap > p.x1 && box.y1 - gap < p.y2 && box.y2 + gap > p.y1) return true;
+    }
+    return false;
+  }
+
+  list.forEach(c => {
+    const norm = (c.weight - minW) / span;
+    const fs = Math.round(fMin + Math.pow(norm, 0.9) * (fMax - fMin));
+    const fw = norm > 0.55 ? '800' : (norm > 0.25 ? '700' : '600');
+    const display = c.star ? `${c.name} ★` : c.name;
+    const dom = DOMAIN_MAP[c.domain];
+
+    const g = svgEl('g', { class: 'wc-word' });
+    const txt = svgEl('text', {
+      fill: dom.color, 'font-size': fs, 'font-weight': fw,
+      opacity: (0.76 + norm * 0.24).toFixed(2)
+    });
+    txt.textContent = display;
+    svg.appendChild(g); g.appendChild(txt);
+
+    let measuredW = textWidth(display, fs) * 1.06, measuredH = fs * 1.15;
+    try {
+      const bb = txt.getBBox();
+      if (bb.width > 0) measuredW = bb.width;
+      if (bb.height > 0) measuredH = bb.height;
+    } catch (_) {}
+
+    const padX = fs >= 24 ? 16 : 10, padY = fs >= 24 ? 8 : 5;
+    const tw = Math.ceil(measuredW + padX), th = Math.ceil(measuredH + padY);
+
+    let x = CX, y = CY, found = false;
+    const startAng = rand() * Math.PI * 2;
+    for (let step = 0; step < 7000; step++) {
+      const ang = startAng + step * 0.26;
+      const rad = Math.sqrt(step) * 7.6;
+      const px = CX + Math.cos(ang) * rad * 1.78;
+      const py = CY + Math.sin(ang) * rad * 0.96;
+      const box = { x1: px - tw / 2, y1: py - th / 2, x2: px + tw / 2, y2: py + th / 2 };
+      if (box.x1 < 14 || box.x2 > W - 14 || box.y1 < 14 || box.y2 > H - 14) continue;
+      if (!collides(box)) { placed.push(box); x = px; y = py; found = true; break; }
+    }
+    if (!found) { svg.removeChild(g); return; }
+
+    const bg = svgEl('rect', {
+      x: -tw / 2, y: -th / 2, width: tw, height: th, rx: th / 2,
+      fill: dom.bg, 'fill-opacity': norm > 0.6 ? '0.88' : '0.46',
+      stroke: norm > 0.68 ? dom.color : 'transparent', 'stroke-width': '1.2', 'stroke-opacity': '0.36'
+    });
+    g.insertBefore(bg, txt);
+    g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+
+    g.addEventListener('pointerenter', ev => showTooltip(c, ev));
+    g.addEventListener('pointermove', moveTooltip);
+    g.addEventListener('pointerleave', hideTooltip);
+    g.addEventListener('click', () => openConcept(c.id, true));
+  });
+}
+
+function renderRoadmap() {
+  const wrap = document.getElementById('roadmapView');
+  wrap.innerHTML = '';
+
+  DATA.parts.forEach(part => {
+    const block = document.createElement('div');
+    block.className = 'part-block';
+    block.innerHTML = `<div class="part-header"><h2>${part.title}</h2><span>${part.sub}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'lec-grid';
+
+    DATA.units.filter(u => u.part === part.id).forEach(unit => {
+      const card = document.createElement('div');
+      card.className = 'lec-card';
+      card.id = `unit-card-${unit.id}`;
+
+      const chips = DATA.concepts.filter(c => (c.coreUnits || []).includes(unit.id));
+      const fallbackChips = chips.length ? chips : DATA.concepts.filter(c => (c.units || []).includes(unit.id)).slice(0, 5);
+
+      card.innerHTML = `
+        <div class="lec-top">
+          <span class="lec-num">${unit.label}</span>
+          <h3 class="lec-title">${unit.title}</h3>
+        </div>
+        <p class="lec-sum">${unit.summary}</p>
+        ${unit.samples ? `<p class="lec-samples">代表篇目：${unit.samples}</p>` : ''}
+        <div class="lec-chips"></div>
+      `;
+      const chipWrap = card.querySelector('.lec-chips');
+      fallbackChips.forEach(c => {
+        const dom = DOMAIN_MAP[c.domain];
+        const btn = document.createElement('button');
+        btn.className = 'l-chip';
+        btn.dataset.cid = c.id;
+        btn.style.borderColor = dom.color;
+        btn.style.color = dom.color;
+        btn.textContent = (c.star ? '★ ' : '') + c.name;
+        btn.addEventListener('mouseenter', () => { btn.style.background = dom.color; });
+        btn.addEventListener('mouseleave', () => { btn.style.background = '#fff'; });
+        btn.addEventListener('click', () => openConcept(c.id, true));
+        chipWrap.appendChild(btn);
+      });
+      grid.appendChild(card);
+    });
+    block.appendChild(grid);
+    wrap.appendChild(block);
+  });
+}
+
+function updateRoadmapFilters() {
+  const matched = new Set(DATA.concepts.filter(matchesFilter).map(c => c.id));
+  document.querySelectorAll('#roadmapView .l-chip').forEach(btn => {
+    btn.classList.toggle('dimmed', !matched.has(btn.dataset.cid));
+  });
+}
+
+function applyFilters() {
+  const matchedCount = DATA.concepts.filter(matchesFilter).length;
+  document.getElementById('matchBadge').innerHTML = `当前显示 <b>${matchedCount}</b> / ${DATA.concepts.length}`;
+  updateGraphVisualState();
+  updateRoadmapFilters();
+  if (state.view === 'cloud') renderWordCloud();
+}
+
+const tt = document.getElementById('tooltip');
+function showTooltip(c, ev) {
+  const dom = DOMAIN_MAP[c.domain];
+  document.getElementById('ttDot').style.background = dom.color;
+  document.getElementById('ttName').textContent = (c.star ? '★ ' : '') + c.name;
+  document.getElementById('ttMeta').textContent = `${dom.name} · 提及 ${c.count} 次 · 跨 ${c.unitCount} ${META.unitWord}`;
+  document.getElementById('ttDesc').textContent = c.desc;
+  moveTooltip(ev);
+  tt.classList.add('show');
+}
+function moveTooltip(ev) {
+  const pad = 16;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  const rect = tt.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 12) x = ev.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 12) y = ev.clientY - rect.height - pad;
+  tt.style.left = Math.max(8, x) + 'px';
+  tt.style.top = Math.max(8, y) + 'px';
+}
+function hideTooltip() { tt.classList.remove('show'); }
+
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('drawerBackdrop');
+const backBtn = document.getElementById('drawerBack');
+
+function openConcept(id, pushHistory = false) {
+  const c = CONCEPT_MAP[id];
+  if (!c) return;
+  hideTooltip();
+
+  if (pushHistory && state.selectedId && state.selectedId !== id) {
+    state.history.push(state.selectedId);
+    if (state.history.length > 20) state.history.shift();
+  }
+  state.selectedId = id;
+  backBtn.classList.toggle('show', state.history.length > 0);
+
+  const dom = DOMAIN_MAP[c.domain];
+  const tierName = c.tier === 1 ? '核心支柱' : (c.tier === 2 ? '重要概念' : '延伸概念');
+
+  document.getElementById('drawerBadges').innerHTML = `
+    <span class="d-badge" style="background:${dom.bg};color:${dom.color};border:1px solid ${dom.color}40">${dom.name}</span>
+    <span class="d-badge tier">${tierName}</span>
+    ${c.star ? `<span class="d-badge subv">★ ${META.starLabel}</span>` : ''}
+  `;
+  document.getElementById('drawerTitle').textContent = c.name;
+  document.getElementById('drawerEn').textContent = c.en || '';
+
+  const cntPct = Math.min(100, Math.round(Math.log1p(c.count) / Math.log1p(MAX_COUNT) * 100));
+  const unitPct = Math.min(100, Math.round(c.unitCount / MAX_UNIT * 100));
+
+  const unitChipsHtml = c.units.map(uid => {
+    const u = UNIT_MAP[uid];
+    if (!u) return '';
+    const isCore = (c.coreUnits || []).includes(uid);
+    return `<button class="lec-tag ${isCore ? 'primary' : ''}" data-jump-unit="${uid}" title="${u.title}">${u.label}${isCore ? ' · 核心' : ''}</button>`;
+  }).join('');
+
+  const rels = (ADJ[c.id] || []).map(rel => {
+    const other = CONCEPT_MAP[rel.other];
+    const odom = DOMAIN_MAP[other.domain];
+    return `
+      <button class="rel-item" data-jump-cid="${other.id}">
+        <span class="rel-dir">${rel.dir === 'out' ? '→' : '←'}</span>
+        <span class="rel-tag">${rel.label}</span>
+        <span class="rel-dot" style="background:${odom.color}"></span>
+        <span class="rel-name">${other.star ? '★ ' : ''}${other.name}</span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="meter-grid">
+      <div class="meter-box">
+        <div class="meter-lbl">全书提及频次（实测）</div>
+        <div class="meter-val">${c.count}<span>次</span></div>
+        <div class="meter-bar"><div class="meter-fill" style="width:${cntPct}%;background:${dom.color}"></div></div>
+      </div>
+      <div class="meter-box">
+        <div class="meter-lbl">横跨${META.unitWord}数</div>
+        <div class="meter-val">${c.unitCount}<span>/ ${META.totalUnits} ${META.unitWord}</span></div>
+        <div class="meter-bar"><div class="meter-fill" style="width:${unitPct}%;background:${dom.color}"></div></div>
+      </div>
+    </div>
+
+    <div class="d-sec">
+      <h3>📖 核心解读</h3>
+      <p>${c.desc}</p>
+    </div>
+
+    ${c.compare ? `
+    <div class="d-sec">
+      <h3>⚡ ${META.compareTitle}</h3>
+      <div class="callout-compare"><p>${c.compare}</p></div>
+    </div>` : ''}
+
+    ${c.example ? `
+    <div class="d-sec">
+      <h3>💡 经典例证</h3>
+      <div class="callout-example"><p>${c.example}</p></div>
+    </div>` : ''}
+
+    <div class="d-sec">
+      <h3>📚 相关${META.unitWord}（点击跳转脉络卡片）</h3>
+      <div class="lec-tag-list">${unitChipsHtml}</div>
+    </div>
+
+    <div class="d-sec">
+      <h3>🔗 关联概念网络（${(ADJ[c.id] || []).length} 条）</h3>
+      <div class="rel-list">${rels}</div>
+    </div>
+  `;
+
+  document.querySelectorAll('#drawerBody [data-jump-cid]').forEach(b => {
+    b.addEventListener('click', () => {
+      const targetId = b.dataset.jumpCid;
+      openConcept(targetId, true);
+      if (state.view === 'graph') focusNodeOnGraph(targetId);
+    });
+  });
+  document.querySelectorAll('#drawerBody [data-jump-unit]').forEach(b => {
+    b.addEventListener('click', () => {
+      const uid = b.dataset.jumpUnit;
+      switchView('roadmap');
+      if (window.innerWidth <= 780) closeDrawer();
+      setTimeout(() => {
+        const el = document.getElementById(`unit-card-${uid}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('flash');
+          setTimeout(() => el.classList.remove('flash'), 1800);
+        }
+      }, 60);
+    });
+  });
+
+  drawer.classList.add('open');
+  backdrop.classList.toggle('show', window.innerWidth <= 780);
+  updateGraphVisualState();
+}
+
+function closeDrawer() {
+  state.selectedId = null;
+  drawer.classList.remove('open');
+  backdrop.classList.remove('show');
+  updateGraphVisualState();
+}
+
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+backBtn.addEventListener('click', () => {
+  if (!state.history.length) return;
+  const prev = state.history.pop();
+  openConcept(prev, false);
+  if (state.view === 'graph') focusNodeOnGraph(prev);
+});
+document.getElementById('focusCta').addEventListener('click', () => {
+  if (state.selectedId) focusNodeOnGraph(state.selectedId);
+});
+window.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && state.selectedId) closeDrawer();
+});
+
+function fitGraphStageHeight() {
+  const topbar = document.querySelector('header.topbar');
+  const toolbar = document.querySelector('.toolbar');
+  const stage = document.getElementById('graphStage');
+  if (!topbar || !toolbar || !stage) return;
+  const h = window.innerHeight - topbar.offsetHeight - toolbar.offsetHeight;
+  stage.style.height = Math.max(460, h) + 'px';
+}
+
+computeNodeDims();
+layoutGraph();
+initChrome();
+renderGraph();
+renderRoadmap();
+applyFilters();
+fitGraphStageHeight();
+window.addEventListener('resize', fitGraphStageHeight);
+</script>
+</body>
+</html>

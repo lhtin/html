@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>经济学讲义 · 重要概念云图</title>
+<style>
+  :root {
+    --ink: #2C2620;
+    --ink-soft: #5C534A;
+    --ink-muted: #8E8276;
+    --paper: #FFFDF7;
+    --paper-warm: #FAF4E8;
+    --card: #FFFFFF;
+    --line: #E8DFD0;
+    --line-strong: #D6C9B4;
+    --orange: #E0703C;
+    --orange-soft: #FDEEE4;
+    --gold: #C88A1E;
+    --gold-soft: #FDF5DF;
+    --shadow-sm: 0 2px 8px rgba(44, 38, 32, .06);
+    --shadow-md: 0 8px 26px rgba(44, 38, 32, .11);
+    --shadow-lg: 0 18px 50px rgba(44, 38, 32, .18);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.drawer-open { overflow-x: hidden; }
+
+  /* Header */
+  header.topbar {
+    background: linear-gradient(155deg, #FFF2E2 0%, #FFFDF7 62%);
+    border-bottom: 2.5px solid var(--orange);
+    padding: 12px 20px 10px;
+    position: sticky; top: 0; z-index: 40;
+    box-shadow: 0 2px 14px rgba(224, 112, 60, .07);
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px 18px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; min-width: 240px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand h1 {
+    margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .5px;
+    color: var(--ink);
+  }
+  .brand h1 span.accent { color: var(--orange); }
+  .back-link {
+    font-size: 12px; color: var(--ink-muted); text-decoration: none;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.7); transition: .15s;
+  }
+  .back-link:hover { color: var(--orange); border-color: var(--orange); }
+  .brand .sub {
+    margin: 0; font-size: 12.5px; color: var(--ink-soft);
+  }
+  .stats-pills {
+    display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .stat-pill {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,.85); border: 1px solid var(--line);
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  .stat-pill b { color: var(--orange); font-weight: 700; }
+
+  /* View Tabs */
+  .tabs {
+    display: inline-flex; background: #EFE6D6; border-radius: 999px;
+    padding: 3px; gap: 2px; border: 1px solid var(--line-strong);
+  }
+  .tab-btn {
+    border: 0; background: transparent; color: var(--ink-soft);
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .18s ease; white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    background: var(--orange); color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(224, 112, 60, .28);
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: #FFFBF2;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 20px;
+  }
+  .toolbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  }
+  .search-wrap {
+    position: relative; flex: 1 1 220px; max-width: 300px; min-width: 180px;
+  }
+  .search-wrap input {
+    width: 100%; padding: 6px 30px 6px 30px;
+    border: 1.5px solid var(--line-strong); border-radius: 999px;
+    background: #fff; color: var(--ink); font-size: 13px; font-family: inherit;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(224,112,60,.12);
+  }
+  .search-ico {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    font-size: 13px; color: var(--ink-muted); pointer-events: none;
+  }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--ink-muted); cursor: pointer;
+    font-size: 14px; display: none; padding: 2px 4px;
+  }
+  .seg-group {
+    display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px;
+    overflow: hidden; background: #fff;
+  }
+  .seg-btn {
+    border: 0; border-right: 1px solid var(--line); background: transparent;
+    padding: 5px 11px; font-size: 12px; color: var(--ink-soft); cursor: pointer;
+    font-family: inherit; white-space: nowrap; transition: .14s;
+  }
+  .seg-btn:last-child { border-right: 0; }
+  .seg-btn:hover { background: var(--paper-warm); color: var(--ink); }
+  .seg-btn.active { background: var(--ink); color: #FFFDF7; font-weight: 600; }
+
+  .chip-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    cursor: pointer; transition: .15s; font-family: inherit; white-space: nowrap;
+  }
+  .chip-toggle:hover { border-color: var(--gold); color: var(--ink); }
+  .chip-toggle.active {
+    background: var(--gold-soft); border-color: var(--gold); color: #8A5B06;
+  }
+  .ctrl-spacer { flex: 1 1 auto; }
+  .edge-sel {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft);
+  }
+  .edge-sel select {
+    border: 1px solid var(--line-strong); border-radius: 999px; background: #fff;
+    padding: 4px 10px; font-size: 12px; color: var(--ink); font-family: inherit; cursor: pointer;
+    outline: none;
+  }
+  .match-badge {
+    font-size: 12px; color: var(--ink-muted); white-space: nowrap;
+  }
+  .match-badge b { color: var(--orange); }
+
+  /* Domain Filter Row */
+  .domain-row {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .dom-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink-soft);
+    cursor: pointer; transition: all .15s; font-family: inherit; white-space: nowrap;
+  }
+  .dom-pill .dot {
+    width: 8px; height: 8px; border-radius: 50%; flex: none;
+  }
+  .dom-pill .cnt {
+    font-size: 11px; color: var(--ink-muted); font-weight: 500;
+  }
+  .dom-pill:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .dom-pill.active {
+    color: #fff; border-color: transparent; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(44,38,32,.14);
+  }
+  .dom-pill.active .dot { background: rgba(255,255,255,.9) !important; }
+  .dom-pill.active .cnt { color: rgba(255,255,255,.85); }
+
+  /* Stage wrapper */
+  main { position: relative; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* GRAPH VIEW */
+  #graphStage {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 186px);
+    min-height: 540px;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(255, 246, 229, .65) 0%, rgba(255, 253, 247, 1) 70%);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+  }
+  #graphSvg {
+    width: 100%; height: 100%; display: block; cursor: grab;
+  }
+  #graphSvg.dragging-bg { cursor: grabbing; }
+
+  .edge-path {
+    fill: none;
+    stroke-linecap: round;
+    transition: opacity .2s ease, stroke-width .2s ease, stroke .2s ease;
+  }
+  .edge-label-g {
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .edge-label-bg {
+    fill: rgba(255, 253, 247, .94);
+    stroke-width: 1;
+  }
+  .edge-label-txt {
+    font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
+  }
+
+  .cluster-halo {
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .cluster-title {
+    pointer-events: none;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-anchor: middle;
+    opacity: .94;
+    paint-order: stroke;
+    stroke: rgba(255, 253, 247, .9);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    transition: opacity .25s ease;
+  }
+
+  .node-g {
+    cursor: pointer;
+    transition: opacity .22s ease;
+  }
+  .node-g rect.bubble {
+    transition: stroke-width .15s ease, filter .18s ease, fill .18s ease;
+  }
+  .node-g:hover rect.bubble {
+    filter: drop-shadow(0 5px 12px rgba(44, 38, 32, .22));
+  }
+  .node-g.selected rect.bubble {
+    stroke-width: 3.5 !important;
+    filter: drop-shadow(0 6px 18px rgba(44, 38, 32, .28));
+  }
+  .node-g text.label {
+    pointer-events: none;
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .node-g .star-dot {
+    pointer-events: none;
+  }
+
+  /* Graph Floating Controls */
+  .graph-hud-br {
+    position: absolute; right: 16px; bottom: 16px; z-index: 10;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .hud-group {
+    display: flex; flex-direction: column;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong); border-radius: 12px;
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .hud-btn {
+    width: 36px; height: 34px; border: 0; border-bottom: 1px solid var(--line);
+    background: transparent; color: var(--ink); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .14s, color .14s;
+  }
+  .hud-btn:last-child { border-bottom: 0; }
+  .hud-btn:hover { background: var(--orange-soft); color: var(--orange); }
+  .hud-btn.sm { font-size: 13px; }
+
+  .graph-legend {
+    position: absolute; left: 16px; bottom: 16px; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 7px 12px; font-size: 11.5px; color: var(--ink-soft);
+    box-shadow: var(--shadow-sm); max-width: calc(100% - 90px);
+  }
+  .lg-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .lg-solid {
+    width: 16px; height: 11px; border-radius: 99px; background: var(--orange); display: inline-block;
+  }
+  .lg-outline {
+    width: 16px; height: 11px; border-radius: 99px; background: #fff;
+    border: 1.8px solid #2F5D8A; display: inline-block;
+  }
+  .lg-star { color: var(--gold); font-size: 13px; line-height: 1; }
+  .hint-tip {
+    color: var(--ink-muted); font-size: 11px;
+  }
+
+  /* WORD CLOUD VIEW */
+  #cloudView {
+    max-width: 1360px; margin: 0 auto; padding: 18px 20px 60px;
+  }
+  .cloud-card {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow-sm); padding: 16px;
+    background-image: radial-gradient(circle at 50% 50%, #FFF9EE 0%, #FFFFFF 70%);
+  }
+  #cloudSvg {
+    width: 100%; height: auto; display: block;
+    min-height: 480px;
+  }
+  .wc-word {
+    cursor: pointer;
+    transition: opacity .18s ease, transform .18s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .wc-word:hover { opacity: 1 !important; transform: scale(1.09); }
+  .wc-word text {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    text-anchor: middle; dominant-baseline: central;
+  }
+  .wc-note {
+    margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px; font-size: 12px; color: var(--ink-muted); padding: 0 4px;
+  }
+
+  /* LECTURE ROADMAP VIEW */
+  #roadmapView {
+    max-width: 1320px; margin: 0 auto; padding: 18px 22px 80px;
+  }
+  .part-block { margin-bottom: 32px; }
+  .part-header {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    margin: 6px 0 14px; padding: 0 0 8px 14px;
+    border-left: 5px solid var(--orange);
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .part-header h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); }
+  .part-header span { font-size: 12.5px; color: var(--ink-muted); }
+  .lec-grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .lec-card {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+  }
+  .lec-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+  .lec-card.flash {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 4px rgba(224,112,60,.18), var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .lec-top { display: flex; align-items: flex-start; gap: 9px; }
+  .lec-num {
+    flex: none; font-size: 11.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--orange-soft); color: var(--orange);
+    margin-top: 2px; white-space: nowrap;
+  }
+  .lec-title { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .lec-sum { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
+  .lec-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 4px; }
+  .l-chip {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid; background: #fff; cursor: pointer;
+    transition: transform .12s, background .14s; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .l-chip:hover { transform: translateY(-1px); color: #fff !important; }
+  .l-chip.dimmed { opacity: .28; }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed; z-index: 90; pointer-events: none;
+    max-width: 290px; background: rgba(44, 38, 32, .95);
+    color: #FFFDF7; border-radius: 12px; padding: 10px 13px;
+    box-shadow: var(--shadow-lg); font-size: 12px; line-height: 1.55;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s;
+  }
+  #tooltip.show { opacity: 1; transform: translateY(0); }
+  #tooltip .tt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  #tooltip .tt-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  #tooltip .tt-name { font-size: 13.5px; font-weight: 700; }
+  #tooltip .tt-meta { font-size: 11px; color: #D7CBBA; margin-bottom: 4px; }
+  #tooltip .tt-desc { color: #F5EFE4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  #tooltip .tt-hint { font-size: 10.5px; color: #E5A978; margin-top: 4px; }
+
+  /* Detail Drawer */
+  #drawerBackdrop {
+    position: fixed; inset: 0; background: rgba(44, 38, 32, .16);
+    z-index: 59; opacity: 0; pointer-events: none; transition: opacity .22s;
+  }
+  #drawerBackdrop.show { opacity: 1; pointer-events: auto; }
+
+  #drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 410px; max-width: 100vw;
+    background: var(--paper); border-left: 1.5px solid var(--line-strong);
+    box-shadow: -10px 0 36px rgba(44, 38, 32, .14);
+    z-index: 60; transform: translateX(104%);
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1);
+    display: flex; flex-direction: column;
+  }
+  #drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 18px 20px 14px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(160deg, #FFF5E8 0%, #FFFDF7 80%);
+    position: relative;
+  }
+  .drawer-top-actions {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .drawer-back {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer;
+    font-family: inherit; visibility: hidden;
+  }
+  .drawer-back.show { visibility: visible; }
+  .drawer-back:hover { border-color: var(--orange); color: var(--orange); }
+  .drawer-close {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+    background: #fff; color: var(--ink-soft); font-size: 18px; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .drawer-close:hover { background: var(--orange-soft); color: var(--orange); border-color: var(--orange); }
+  .drawer-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .d-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .d-badge.tier { background: #F0E8DA; color: var(--ink-soft); }
+  .d-badge.subv { background: var(--gold-soft); color: #8A5B06; border: 1px solid #EBD08E; }
+  .drawer-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+  .drawer-en { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-muted); font-style: italic; }
+
+  .drawer-body {
+    padding: 16px 20px 28px; overflow-y: auto; flex: 1 1 auto;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .meter-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .meter-box {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .meter-lbl { font-size: 11px; color: var(--ink-muted); }
+  .meter-val { font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.25; margin: 2px 0 6px; }
+  .meter-val span { font-size: 12px; font-weight: 500; color: var(--ink-muted); margin-left: 2px; }
+  .meter-bar { height: 5px; border-radius: 99px; background: #EFE7D8; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+
+  .d-sec h3 {
+    margin: 0 0 6px; font-size: 12.5px; font-weight: 800; letter-spacing: .5px;
+    color: var(--ink-muted); display: flex; align-items: center; gap: 6px;
+  }
+  .d-sec p {
+    margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.7;
+  }
+  .callout-compare {
+    background: #FFF6E3; border: 1px solid #F0D9A3; border-left: 4px solid var(--gold);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .callout-compare p { font-size: 13px; color: #543D12; line-height: 1.65; }
+  .callout-example {
+    background: #F4F8F6; border: 1px solid #D3E4DD; border-left: 4px solid #1F7A74;
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .callout-example p { font-size: 13px; color: #1E4441; line-height: 1.65; }
+
+  .lec-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lec-tag {
+    border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+    border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer;
+    font-family: inherit; transition: .14s;
+  }
+  .lec-tag.primary {
+    border-color: var(--orange); background: var(--orange-soft); color: #B84D1F; font-weight: 600;
+  }
+  .lec-tag:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-1px); }
+
+  .rel-list { display: flex; flex-direction: column; gap: 6px; }
+  .rel-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff;
+    cursor: pointer; transition: .15s; text-align: left; font-family: inherit; width: 100%;
+  }
+  .rel-item:hover {
+    border-color: var(--orange); background: #FFF8F1; transform: translateX(2px);
+  }
+  .rel-dir { font-size: 11px; color: var(--ink-muted); width: 16px; text-align: center; flex: none; }
+  .rel-tag {
+    font-size: 11px; padding: 1px 7px; border-radius: 99px;
+    background: #F4EDE0; color: var(--ink-soft); white-space: nowrap; flex: none;
+  }
+  .rel-name { font-size: 13px; font-weight: 600; color: var(--ink); flex: 1 1 auto; }
+  .rel-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+  .drawer-footer {
+    padding: 12px 20px; border-top: 1px solid var(--line); background: #FFFBF2;
+  }
+  .focus-cta {
+    width: 100%; padding: 9px 14px; border-radius: 10px; border: 0;
+    background: var(--orange); color: #fff; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; font-family: inherit; transition: filter .15s;
+  }
+  .focus-cta:hover { filter: brightness(1.06); }
+
+  /* Responsive */
+  @media (max-width: 780px) {
+    header.topbar { padding: 12px 14px; }
+    .brand h1 { font-size: 17px; }
+    .toolbar { padding: 8px 14px; }
+    #graphStage { height: calc(100vh - 220px); min-height: 460px; }
+    .graph-legend { left: 10px; bottom: 10px; padding: 6px 9px; font-size: 11px; }
+    .hint-tip { display: none; }
+    .graph-hud-br { right: 10px; bottom: 10px; }
+    #drawer {
+      top: auto; left: 0; right: 0; bottom: 0;
+      width: 100vw; height: 78vh; border-left: 0;
+      border-top: 2px solid var(--orange); border-radius: 18px 18px 0 0;
+      transform: translateY(105%);
+    }
+    #drawer.open { transform: translateY(0); }
+    #cloudView, #roadmapView { padding: 12px 12px 60px; }
+    .cloud-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #cloudSvg { width: 1360px; height: 760px; }
+  }
+
+  /* Print */
+  @media print {
+    header.topbar { position: static; }
+    .toolbar, .graph-hud-br, #drawer, #drawerBackdrop, #tooltip { display: none !important; }
+    #graphStage { height: 680px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-row">
+        <h1>经济学讲义 · <span class="accent">重要概念云图</span></h1>
+        <a class="back-link" href="index.html">← 索引</a>
+      </div>
+      <p class="sub">李俊慧《颠覆传统经济学 26 讲（第二版）》· 基于全书约 39 万字真实词频与理论脉络</p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-view="graph">🕸️ 星团云图</button>
+      <button class="tab-btn" data-view="cloud">☁️ 词云视图</button>
+      <button class="tab-btn" data-view="roadmap">📚 26 讲脉络</button>
+    </div>
+
+    <div class="stats-pills" id="statsPills"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="ctrl-row">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="searchInput" type="search" placeholder="搜索概念、英文、讲次、关键词…" autocomplete="off">
+        <button class="search-clear" id="searchClear" title="清空">×</button>
+      </div>
+
+      <div class="seg-group" id="tierGroup" title="按重要度筛选显示概念层级">
+        <button class="seg-btn" data-tier="1">核心 28</button>
+        <button class="seg-btn" data-tier="2">进阶 73</button>
+        <button class="seg-btn active" data-tier="3">全部 99</button>
+      </div>
+
+      <button class="chip-toggle" id="subvBtn" title="仅显示/高亮本书颠覆传统教科书的关键观点">
+        ★ 颠覆传统 <span id="subvCnt">36</span>
+      </button>
+
+      <div class="ctrl-spacer"></div>
+
+      <span class="edge-sel" id="edgeCtrl">
+        连线
+        <select id="edgeMode">
+          <option value="all" selected>淡显全部</option>
+          <option value="focus">仅悬停/选中</option>
+          <option value="none">隐藏</option>
+        </select>
+      </span>
+
+      <span class="match-badge" id="matchBadge"></span>
+    </div>
+
+    <div class="domain-row" id="domainRow"></div>
+  </div>
+</div>
+
+<main>
+  <!-- VIEW 1: INTERACTIVE CLUSTER GRAPH -->
+  <section class="view active" id="view-graph">
+    <div id="graphStage">
+      <svg id="graphSvg" viewBox="-960 -620 1920 1240" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="dotGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+            <circle cx="22" cy="22" r="1.1" fill="#DDD2BE" opacity="0.55"></circle>
+          </pattern>
+        </defs>
+        <g id="panGroup">
+          <rect x="-2600" y="-1800" width="5200" height="3600" fill="url(#dotGrid)"></rect>
+          <g id="haloLayer"></g>
+          <g id="edgeLayer"></g>
+          <g id="nodeLayer"></g>
+          <g id="edgeLabelLayer"></g>
+        </g>
+      </svg>
+
+      <div class="graph-legend">
+        <span class="lg-item"><span class="lg-solid"></span>核心支柱</span>
+        <span class="lg-item"><span class="lg-outline"></span>进阶/延伸</span>
+        <span class="lg-item"><span class="lg-star">★</span>颠覆传统</span>
+        <span class="lg-item" style="color:#8E8276;">泡泡大小 ∝ 书内词频 × 跨讲广度</span>
+        <span class="hint-tip">· 拖拽空白平移 · 滚轮缩放 · 悬停高亮关系 · 点击看解读</span>
+      </div>
+
+      <div class="graph-hud-br">
+        <div class="hud-group">
+          <button class="hud-btn" id="zoomIn" title="放大">+</button>
+          <button class="hud-btn" id="zoomOut" title="缩小">−</button>
+          <button class="hud-btn sm" id="zoomReset" title="重置视图">↺</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: WEIGHTED WORD CLOUD -->
+  <section class="view" id="view-cloud">
+    <div id="cloudView">
+      <div class="cloud-card">
+        <svg id="cloudSvg" viewBox="0 0 1360 760" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="wc-note">
+        <span>字号依据本书真实提及次数与覆盖讲数对数加权计算 · 颜色代表所属知识域 · 螺旋布局确保零重叠</span>
+        <span>点击任意概念查看详细解读与关联网络</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: 26 LECTURES ROADMAP -->
+  <section class="view" id="view-roadmap">
+    <div id="roadmapView"></div>
+  </section>
+</main>
+
+<!-- Floating Tooltip -->
+<div id="tooltip">
+  <div class="tt-head">
+    <span class="tt-dot" id="ttDot"></span>
+    <span class="tt-name" id="ttName"></span>
+  </div>
+  <div class="tt-meta" id="ttMeta"></div>
+  <div class="tt-desc" id="ttDesc"></div>
+  <div class="tt-hint">点击查看完整解读与关系链 →</div>
+</div>
+
+<!-- Detail Drawer -->
+<div id="drawerBackdrop"></div>
+<aside id="drawer" aria-label="概念详情">
+  <div class="drawer-head">
+    <div class="drawer-top-actions">
+      <button class="drawer-back" id="drawerBack">← 返回上一个</button>
+      <button class="drawer-close" id="drawerClose" title="关闭">×</button>
+    </div>
+    <div class="drawer-badges" id="drawerBadges"></div>
+    <h2 class="drawer-title" id="drawerTitle"></h2>
+    <p class="drawer-en" id="drawerEn"></p>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer">
+    <button class="focus-cta" id="focusCta">在星团云图中聚焦此概念</button>
+  </div>
+</aside>
+
+<script>
+const DATA = {"domains":[{"id":"method","name":"方法论与公理","short":"方法论","color":"#C45A28","bg":"#FDF0E8","anchor":[-310,-250]},{"id":"market","name":"稀缺、竞争与市场","short":"竞争与市场","color":"#E0703C","bg":"#FFF1E6","anchor":[0,-280]},{"id":"demand","name":"需求供给与消费者","short":"需求与消费","color":"#1F7A74","bg":"#E6F4F2","anchor":[330,-190]},{"id":"cost","name":"成本、租值与生产","short":"成本与租值","color":"#2F5D8A","bg":"#EAF1F8","anchor":[330,140]},{"id":"tx","name":"交易费用与信息","short":"交易与信息","color":"#7A4B78","bg":"#F5EDF5","anchor":[0,30]},{"id":"inst","name":"产权、制度与政治","short":"产权与政治","color":"#567532","bg":"#EFF5E7","anchor":[-320,150]},{"id":"macro","name":"利息、货币与宏观","short":"货币与宏观","color":"#4A4F87","bg":"#ECEDF7","anchor":[20,310]}],"lectures":[{"n":0,"part":1,"label":"序言","title":"张五常序 · 初版周燕序","summary":"点明经济学为何失败的四个原因（缺乏真实世界观察、无从观察的术语、混淆均衡概念、盲目模仿复杂化），并提出“经济学整体只有一条需求定律”。"},{"n":1,"part":1,"label":"第1讲","title":"入门简介","summary":"勾勒全书学习路线：以科学方法论和价格理论为根基，贯穿微观、宏观与新制度经济学。"},{"n":2,"part":1,"label":"第2讲","title":"经济学是一门社会科学","summary":"确立科学方法论（之一）：可证伪性是区分科学与非科学的唯一标准，剖析套套逻辑与逻辑推理三步。"},{"n":3,"part":1,"label":"第3讲","title":"自私的假设","summary":"阐明经济学的基石假设：自私不等于坏，基础假设无需真实且不可违反，理性不等于结果正确。"},{"n":4,"part":1,"label":"第4讲","title":"稀缺·竞争·市场与非市场","summary":"有稀缺必有竞争，竞争需要决定胜负的竞争准则与背后的游戏规则；价高者得只是其中一种准则。"},{"n":5,"part":1,"label":"第5讲","title":"实证经济学与规范经济学","summary":"区分“是什么”与“应该是什么”，指出价值判断不可证伪，并批判福利经济学暗含的规范立场。"},{"n":6,"part":1,"label":"第6讲","title":"经济思想史：微观经济学与宏观经济学","summary":"梳理从古典到新古典与凯恩斯的演变，破除微观/宏观的割裂，还原大萧条背后的货币收缩真相。"},{"n":7,"part":2,"label":"第7讲","title":"均衡·最优·边际","summary":"均衡只是用来检验局限条件的分析概念而非事实；边际分析法是连接理论与现象的核心工具，警惕滥用数学。"},{"n":8,"part":2,"label":"第8讲","title":"需求定律","summary":"全书最核心的公理级定律：其他因素不变时价格与需求量反向变动；引入奥克姆剃刀筛选其他因素。"},{"n":9,"part":2,"label":"第9讲","title":"供给曲线·供求理论·政府对价格的干预","summary":"构建供求分析框架，剖析价格管制、最低工资法与农业价格支持如何抬高交易费用并造成短缺、失业或过剩。"},{"n":10,"part":2,"label":"第10讲","title":"消费者理论","summary":"用“使用价值”替代“效用”，阐明科学方法论（之三）的序数量度原则；讲解等优曲线、吉芬物品与弹性理论批判。"},{"n":11,"part":3,"label":"第11讲","title":"成本的概念","summary":"成本永远是面向未来的机会成本，已经支出的历史成本不是成本；真实世界是经济学唯一的实验室。"},{"n":12,"part":3,"label":"第12讲","title":"租值的概念","summary":"租值 = 预期收入 − 预期成本，比传统“经济利润”更准确深刻；而 profit 应译为预期之外的“盈利”。"},{"n":13,"part":3,"label":"第13讲","title":"直接成本与上头成本","summary":"拆解“固定成本”谬误，区分有产量才发生的直接成本与本质为资产租值的上头成本，揭示合约如何影响上头成本。"},{"n":14,"part":3,"label":"第14讲","title":"交易费用","summary":"引入交易费用这一核心局限，并用科学方法论（之四）反对“特殊理论”，把狭义交易费用推广为广义的制度费用。"},{"n":15,"part":3,"label":"第15讲","title":"市场结构——受价","summary":"价格接受者的最优产量决策、边际产量递减定律、平均成本、零利润定理与消费者/生产者盈余。"},{"n":16,"part":3,"label":"第16讲","title":"市场结构——觅价","summary":"剖析垄断成因与行政垄断，批判糊涂的反垄断法与博弈论谬误，揭示现实中消除死角损失的各类定价方式与质量竞争。"},{"n":17,"part":3,"label":"第17讲","title":"信息费用","summary":"探讨社会中的信息费用，主张用可观察变化的信息费用替代无法观察的“风险”，并剖析保险、逆向选择与养老保险制度。"},{"n":18,"part":4,"label":"第18讲","title":"利息理论","summary":"时间偏好与生产能力决定利息，通过折现公式把未来收入流化为现值/资产，阐明资本、年金与费雪分离定理。"},{"n":19,"part":4,"label":"第19讲","title":"货币理论","summary":"从货币职能、通胀通缩与货币历史出发，区分调控经济的货币政策与稳定币值的货币制度，提出以一篮子物价指数为锚。"},{"n":20,"part":4,"label":"第20讲","title":"收入分配·工资合约·失业","summary":"以边际生产力解释收入分配，对比不同工资合约，提出“租值蚕食”理论，剖析失业成因与自然失业率。"},{"n":21,"part":4,"label":"第21讲","title":"对凯恩斯的国民收入决定理论的批判","summary":"辨析 GDP 统计陷阱，逐层批判凯恩斯在储蓄投资、乘数、消费函数、财政赤字与政府支出挤出效应上的错误。"},{"n":22,"part":4,"label":"第22讲","title":"商业周期与经济增长","summary":"金融危机不毁灭真实生产能力；决定经济表现的四大因素包括实体生产能力、预期、虚拟与实体是否脱节及制度局限。"},{"n":23,"part":5,"label":"第23讲","title":"科斯定理","summary":"全面拆解科斯定理的三个版本（权利界定前提、最高资产价值、不变定理），详析使用权、收入权与转让权三权及“所有权不重要”。"},{"n":24,"part":5,"label":"第24讲","title":"外部性","summary":"批判“看不见市场就是外部性/市场失灵”，从合约与交易费用的角度重新审视所谓正负外部性。"},{"n":25,"part":5,"label":"第25讲","title":"租值消散","summary":"价格管制等非价格准则使部分收入变成无主之物，引致竞争性耗费；租值消散是贯穿价格管制理论的核心理念。"},{"n":26,"part":5,"label":"第26讲","title":"政治经济学","summary":"用经济学分析国家的本质、独裁与民主、多数人的暴政、阿罗不可能定理与中位投票者，最终归结为交易费用下的“三个乌托邦”。"}],"concepts":[{"id":"selfish","name":"自私的假设","en":"Self-Interest Assumption","domain":"method","tier":1,"subversive":false,"coreLec":[3],"desc":"经济学的基石假设：人在任何局限条件下都会追求自身利益（包括非货币利益）最大化。它不代表道德上的自私自利，也无需字面真实，只要能推出可验证的假说即可。","compare":"并非“人只爱钱”或“人不讲道德”；慈善、助人同样可以纳入非货币收入而在自私框架内解释。","example":"即使有人在道德上舍己为人，也满足其内心崇高感或名誉等非货币收入最大化；若行为违背自私假设，一定是漏掉了关键局限条件。","count":340,"lectures":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26],"lecCount":24,"weight":91.5},{"id":"falsifiable","name":"可证伪性","en":"Falsifiability","domain":"method","tier":1,"subversive":false,"coreLec":[2],"desc":"波普尔提出的科学划界标准：一个理论之所以科学，不在于它被证明“永远正确”，而在于它逻辑上允许被事实推翻，且在真实世界的检验中尚未被推翻。","compare":"把“正确”“定量”“数学化”当作科学是误解；无法被任何事实反驳的说法只是套套逻辑或信仰。","example":"“明天要么下雨，要么不下雨”永远正确却不可证伪，不是科学；“价格上升，需求量下降”可能被推翻，才是科学假说。","count":44,"lectures":[2,3,4,8,9,10,14,23],"lecCount":8,"weight":60.4},{"id":"constraints","name":"局限条件","en":"Constraints","domain":"method","tier":1,"subversive":false,"coreLec":[2,3,7,14],"desc":"约束人做出选择的客观现实条件（价格、收入、法律、产权、交易费用、信息费用等）。经济学从不靠猜测人的心理变化来解释现象，而是追踪客观局限条件的变化。","compare":"传统分析常诉诸“偏好改变”“动物精神”等不可观察心理；本书坚持“假定偏好不变，追查局限变化”。","example":"看到看似“不合理”或“非均衡”的行为时，不是放弃自私假设，而是继续追问是不是漏掉了某个交易费用或信息费用局限。","count":288,"lectures":[3,4,5,7,8,9,10,11,13,14,15,16,17,18,19,20,21,23,25,26],"lecCount":20,"weight":86.9},{"id":"tautology","name":"套套逻辑","en":"Tautology","domain":"method","tier":2,"subversive":false,"coreLec":[2,7,10,23],"desc":"内容空洞、在任何情况下都不会错、从而完全丧失可证伪性的同义反复。很多貌似高深的经济学命题（包括“效用最大化”“帕累托最优”）若不引入具体局限条件，就会沦为套套逻辑。","compare":"教科书常把抽象恒等式当作解释力；本书提醒，套套逻辑只适合作为整理逻辑的框架，必须填入可观察的局限才能变成科学理论。","example":"“他买这件衣服是因为这件衣服给他带来最大效用”——这就是典型的无法证伪的套套逻辑。","count":46,"lectures":[2,3,7,8,9,10,13,14,15,16,19,23],"lecCount":12,"weight":60.4},{"id":"adhoc","name":"特殊理论","en":"Ad Hoc Theory","domain":"method","tier":3,"subversive":true,"coreLec":[14],"desc":"科学方法论（之四）警示的另一极端：与套套逻辑相反，特殊理论内容过于狭窄，只能解释单一现象，条件稍一变化就失效。把市场费用叫“交易费用”、企业费用叫“管理费用”就是典型的特殊理论。","compare":"如物理学若造出“手机力”“杯子力”而非统一的“重力/万有引力”，理论就会丧失一般性。","example":"为避免特殊理论，张五常进一步把交易费用一般化为“制度费用”，统一解释市场、企业、家庭与国家。","count":14,"lectures":[14,16],"lecCount":2,"weight":32.6},{"id":"occam","name":"奥克姆剃刀","en":"Occam's Razor","domain":"method","tier":3,"subversive":false,"coreLec":[8],"desc":"科学方法论（之二）：“如无必要，勿增实体”。在选择“其他因素不变”的局限条件和构建理论时，应追求最简洁、包含因素最少而解释力最大的表达。","compare":"复杂模型并不更科学；如果一条简单的需求定律就能解释现象，就不必堆砌繁琐的假设和公式。","example":"分析价格变动时，只保留真正决定核心机制的关键局限，剔除无关枝节。","count":8,"lectures":[8,10],"lecCount":2,"weight":29.1},{"id":"rationality","name":"理性不等于正确","en":"Rationality ≠ Correctness","domain":"method","tier":2,"subversive":true,"coreLec":[3],"desc":"经济学说的“理性”与自私基本等价，是指人在当时掌握的信息与局限下做出他认为最优的选择；事后看决策失误或亏钱，是因为存在信息费用，并不意味着人不理性。","compare":"行为经济学常拿“人会犯错、会受骗”来否定传统理性人假设；本书认为那只是忽略了信息费用的局限。","example":"误买假货或炒股亏损不是“非理性”，而是事前的局限条件（信息费用高昂）下做出的理性选择。","count":66,"lectures":[3,5,6,7,11,14,16,18,19],"lecCount":9,"weight":59.1},{"id":"real_world","name":"真实世界是实验室","en":"Real World as Lab","domain":"method","tier":2,"subversive":false,"coreLec":[2,11],"desc":"社会科学无法像物理化学那样做封闭的可控实验，经济学的唯一可靠实验室就是真实世界的现象与制度变化，而非关在办公室里编造假设或盲信统计报表。","compare":"张五常在序言中尖锐指出，当代经济学失败的首要原因就是学者懒得去真实世界观察。","example":"通过观察不同国家、不同时期的价格管制、合约条款和制度变迁，就是在进行经济学“自然实验”。","count":49,"lectures":[2,7,8,9,10,11,13,15,16,17,20,22,23,24,25],"lecCount":15,"weight":64.2},{"id":"measurement","name":"序数量度 vs 基数量度","en":"Ordinal vs Cardinal Measure","domain":"method","tier":2,"subversive":true,"coreLec":[10],"desc":"科学方法论（之三）：序数只表示先后排序，不能加减乘除；基数才可做四则运算。涉及人的偏好的量度本质上是序数，强行当基数代入回归或打分加总，会得出“精确的错”。","compare":"流行学术研究常把“可计量/定量”偷换为“科学”，推崇“精确的错”；本书坚持“大致的对胜过精确的错”。","example":"香港小姐冠亚季军若打分 90、85、70 分，不能据此断言冠亚之差一定小于亚季之差。","count":125,"lectures":[10,11,14,15,16,17,18,19,20,21,22,24],"lecCount":12,"weight":67.3},{"id":"positive_norm","name":"实证 vs 规范经济学","en":"Positive vs Normative","domain":"method","tier":3,"subversive":false,"coreLec":[5],"desc":"实证经济学回答“是什么”“会怎样”，可被事实验证或证伪；规范经济学回答“好不好”“应该怎样”，必然掺杂主观价值判断，不属于科学范畴。","compare":"讨论问题最常犯的错误是把道德立场、情感同情伪装成客观的经济学结论。","example":"“最低工资法会增加失业”是实证判断；“最低工资法是好是坏、该不该废除”则涉及规范价值判断。","count":23,"lectures":[5,12,23],"lecCount":3,"weight":38.5},{"id":"welfare_crit","name":"福利经济学批判","en":"Critique of Welfare Economics","domain":"method","tier":2,"subversive":true,"coreLec":[5,23],"desc":"传统福利经济学用“效率/无浪费/市场失灵”评判社会好坏，但本书指出这既混杂了规范判断，又往往在忽略交易费用局限的前提下妄称“市场失灵”并呼唤政府干预。","compare":"教科书常在介绍“市场失灵”后引入政府补救；本书指出把交易费用算进来后并不存在无端浪费。","example":"不能因为某物品价格太高而你选择不买，就宣称“市场失灵”了。","count":30,"lectures":[5,14,15,23,24,25],"lecCount":6,"weight":49.2},{"id":"math_abuse","name":"警惕滥用数学","en":"Misuse of Mathematics","domain":"method","tier":3,"subversive":true,"coreLec":[7,10],"desc":"数学只是协助科学第二步（逻辑推理）的工具，既不是科学本身，也不是必需品，更不等同于统计学。把精力耗在繁复方程式里，容易掩盖概念空洞和错误前提。","compare":"现代论文常以数学炫技作为“科学性”的门面；马歇尔当年使用数学主要是为了定性分析而非基数计算。","example":"如果起点建立在错误的基数效用或不可观察变量之上，中间推导再严密无误也只是“精确的错”。","count":9,"lectures":[7,10,11,17],"lecCount":4,"weight":34.6},{"id":"scarcity","name":"稀缺","en":"Scarcity","domain":"market","tier":2,"subversive":false,"coreLec":[4],"desc":"人们想要的数量超过了可免费获取的数量。只要存在稀缺，就必然存在竞争；没有稀缺就没有经济学问题（如一般情况下的空气）。","compare":"稀缺不同于绝对数量“很少”；哪怕数量很大但人想要更多，它依然是稀缺物品。","example":"深海里某种没人想要的泥沙数量很少却不稀缺；土地、时间、优质医疗则高度稀缺。","count":44,"lectures":[4,8,9,12,14,17,18,25],"lecCount":8,"weight":54.9},{"id":"competition","name":"竞争与竞争准则","en":"Competition & Criteria","domain":"market","tier":1,"subversive":false,"coreLec":[4,25],"desc":"只要多于一个人争夺稀缺物品，竞争便不可避免。竞争必须有决定胜负的准则（如价高者得、先到先得、按资排辈、暴力强弱），废除一种准则只会换成另一种准则。","compare":"并非只有市场才存在竞争，消灭市场不会消灭竞争，只会把价格竞争变成排队、走后门或权力竞争。","example":"计划经济取消价格竞争后，竞争转向凭票配给、身份等级和通宵排队。","count":302,"lectures":[3,4,5,8,9,10,13,14,15,16,17,18,19,20,21,22,23,25,26],"lecCount":19,"weight":86.3},{"id":"rules","name":"游戏规则","en":"Rules of the Game","domain":"market","tier":3,"subversive":false,"coreLec":[4,23],"desc":"支撑竞争准则得以成立的制度安排。弱肉强食是无需规则的丛林准则，而其余竞争准则都必须依赖相应的法律、习惯或默契作为游戏规则。","compare":"价格准则之所以能运转，背后离不开明确界定并保护私有产权的游戏规则。","example":"“先到先得”需要大家默许排队秩序；“价高者得”需要保护私有产权的法律制度。","count":17,"lectures":[4,5,15,23,26],"lecCount":5,"weight":40.6},{"id":"price_criterion","name":"价格准则（价高者得）","en":"Price Criterion","domain":"market","tier":2,"subversive":false,"coreLec":[4,23,25],"desc":"所有竞争准则中唯一不会导致租值消散的准则：出价高者通常最能创造该资源的高价值，且买方付出的货币成为卖方的收入，资源与收入没有白白浪费。","compare":"很多人认为“价高者得不公平”，却忽略了其他非价格准则必然会带来排队、腐败等无谓损耗。","example":"一块土地或一个无线电频率通过竞价交易，会自动流向最擅长使用它的人手中。","count":97,"lectures":[4,5,6,9,13,14,17,19,23,25,26],"lecCount":11,"weight":64.4},{"id":"market","name":"市场","en":"Market","domain":"market","tier":1,"subversive":false,"coreLec":[4,14,23],"desc":"采用价格准则（价高者得）决定竞争胜负的制度安排。市场价格像灵敏的指示器，低成本地向全社会传递稀缺度、供求变化与质量信息，协调无数陌生人的分工。","compare":"市场绝非“无秩序的混乱”，而是高度依赖产权界定和交易费用约束的自发协调机制。","example":"只要货币政策稳定，价格变动会引导消费者与生产者自发朝均衡方向调整，无需中央指令。","count":1149,"lectures":[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"lecCount":24,"weight":100.0},{"id":"non_market","name":"非市场 / 非价格准则","en":"Non-Market Criteria","domain":"market","tier":2,"subversive":false,"coreLec":[4,14,25],"desc":"市场以外的组织或分配方式（如企业内部指令、家庭、政府行政配给、排队、暴力、抓阄等）。选择非市场制度，一定是因为在该场景下直接用市场的交易费用更高。","compare":"并非“非市场=落后/错误”，企业与家庭之所以广泛存在，正是为了节省直接交易费用。","example":"公司内部雇员服从经理指令而非每件事现场竞价；但非价格准则也常伴随着租值消散的风险。","count":47,"lectures":[4,5,9,13,14,17,19,21,24,25,26],"lecCount":11,"weight":59.4},{"id":"equilibrium","name":"均衡与非均衡","en":"Equilibrium","domain":"market","tier":1,"subversive":true,"coreLec":[7],"desc":"物理学里的均衡是可观察现象，但经济学的均衡只是一个分析概念，绝非真实世界可直接指认的事实。它用来检验理论：若现实看起来“非均衡”，说明漏看了关键局限条件。","compare":"张五常和本书严厉批评把“均衡/非均衡”当客观事实贴标签；假定世界总是处于均衡，才能倒逼研究者找齐局限。","example":"“看着窗外，你能判断今天的市场是更均衡还是更不均衡吗？”——答案是不能。","count":260,"lectures":[7,9,10,14,15,16,17,18,19,20,21,22,23,24,25],"lecCount":15,"weight":81.2},{"id":"optimum","name":"最优","en":"Optimum","domain":"market","tier":2,"subversive":false,"coreLec":[7,10,15],"desc":"在给定局限条件下，个人利益最大化（或租值最大化）的唯一结果。在自私假设下，个人的最优选择与“处于均衡”实际上是同一回事。","compare":"脱离具体局限条件空谈“最优”没有意义，因为任何改变条件后的结果都是新的最优。","example":"消费者在预算线与等优曲线相切处达到最优选择，也就是其个人均衡。","count":152,"lectures":[7,10,12,13,14,15,16,17,18,19,23,24,26],"lecCount":13,"weight":69.8},{"id":"marginal","name":"边际分析法","en":"Marginal Analysis","domain":"market","tier":1,"subversive":false,"coreLec":[7,10,15],"desc":"经济学最强有力的思维工具：决策只看“多增加一单位”所带来的增量变化（边际收益 vs 边际成本），在边际相等处达到最优。它使序数量度也能严谨地推导可验证结论。","compare":"决策不是看“总量”或“平均值”来决定去留，而是永远在边际上做权衡。","example":"边际收益等于边际成本（MR = MC）是贯穿消费者、受价者、觅价者乃至法律边界划分的统一法则。","count":286,"lectures":[7,8,10,13,14,15,16,17,18,20,21,22,23,24,25,26],"lecCount":16,"weight":82.9},{"id":"demand_law","name":"需求定律","en":"Law of Demand","domain":"demand","tier":1,"subversive":false,"coreLec":[8],"desc":"全书最核心、近乎公理的经济学定律：在其他因素不变的条件下，物品价格越高，需求量越低；价格越低，需求量越高。张五常说，经济学理论的整体归根到底只有这一条需求定律。","compare":"书中强调需求定律不是可轻易找反例推翻的经验统计，而是经由巧妙设定局限条件来解释万千现象的核心公理。","example":"看似“价涨量升”的茅台酒或名画，往往是混淆了“需求量沿线移动”与“需求曲线整体移动”。","count":100,"lectures":[2,7,8,9,10,11,15,17,20],"lecCount":9,"weight":67.4},{"id":"demand_curve","name":"需求曲线","en":"Demand Curve","domain":"demand","tier":1,"subversive":false,"coreLec":[8,10,15],"desc":"需求定律的几何表达：向右下方倾斜的曲线，本质上也是消费者的边际使用价值曲线。把需求曲线对着镜子看，就能衍生出边际成本曲线与供给曲线。","compare":"严格区分“价格变化引起沿着曲线移动”与“其他因素变化引起整条曲线平移”。","example":"个人需求曲线横向相加（按同一价格加总需求量）即得到市场需求曲线。","count":188,"lectures":[8,9,10,15,16,20],"lecCount":6,"weight":67.3},{"id":"ceteris","name":"其他因素不变","en":"Ceteris Paribus","domain":"demand","tier":3,"subversive":false,"coreLec":[8],"desc":"需求定律成立的关键限定条件：考察价格对需求量的影响时，必须把收入、其他物品价格、质量、预期、信息等可能同步变化的因素加以控制或厘清。","compare":"不能把所有因素塞进去变成套套逻辑，而应借助奥克姆剃刀选取最关键的少数因素。","example":"名牌包涨价后反而更畅销，因为“炫耀价值/身份信号”这一质量因素发生了变化。","count":14,"lectures":[8,10,11,13,15,20],"lecCount":6,"weight":41.1},{"id":"stock_chase","name":"追涨杀跌的解释","en":"Chasing Rises in Stocks","domain":"demand","tier":3,"subversive":false,"coreLec":[8],"desc":"股市里股价上涨时买盘涌入、下跌时抛售，看似违反需求定律，实则是“未来价格预期”这一其他因素剧变，导致整条需求曲线向右/向左移动。","compare":"破除“需求定律在金融市场失灵”的常见误解。","example":"投资者今天买高价股，不是偏好高价本身，而是预期明天它会卖得更高。","count":2,"lectures":[8],"lecCount":1,"weight":18.0},{"id":"supply_curve","name":"供给曲线","en":"Supply Curve","domain":"demand","tier":2,"subversive":false,"coreLec":[9,15],"desc":"在受价市场下，生产者愿意且能够提供的数量随价格同向变化，向右上方倾斜。从边际角度看，受价者的边际成本曲线在高于直接成本的部分就是其供给曲线。","compare":"觅价者（垄断者）面临整条需求曲线而非给定市价，因此不存在传统意义上的独立供给曲线。","example":"市场价格越高，原本边际成本较高的厂商也愿意加入生产，市场总供给量随价格上升。","count":53,"lectures":[9,10,15,16,20],"lecCount":5,"weight":51.4},{"id":"supply_demand","name":"供求理论","en":"Supply & Demand Theory","domain":"demand","tier":2,"subversive":false,"coreLec":[9,15],"desc":"需求曲线与供给曲线的交点决定均衡价格与均衡成交量；价格低于均衡价出现短缺，高于均衡价出现过剩，自由竞争会推动价格朝交点收敛。","compare":"本书先在无生产背景下讲解纯粹交换的供求，再在第15讲结合生产成本深化供求理论。","example":"分析任何政策或冲击时，先分清它移动的是需求曲线还是供给曲线，再推演价量变化。","count":54,"lectures":[6,7,8,9,10,14,15,19,20,21,25],"lecCount":11,"weight":60.3},{"id":"price_control","name":"价格管制","en":"Price Control","domain":"demand","tier":1,"subversive":true,"coreLec":[9,25],"desc":"政府强行规定高于或低于均衡水平的价格。其本质是侵犯产权中的收入权，使均衡价与管制价之间的差额变成无主收入，必然引发排队、黑市、质量下降等交易费用上升与租值消散。","compare":"传统分析往往只看到供求缺口三角；本书和张五常强调价格管制的核心后果是交易费用激增与租值消散。","example":"限价房、春运火车票限价或汽油限价，都会诱发黄牛、熬夜排队和搭售等非价格竞争。","count":81,"lectures":[2,8,9,12,14,16,17,18,19,23,25,26],"lecCount":12,"weight":69.8},{"id":"min_wage","name":"最低工资法","en":"Minimum Wage Law","domain":"demand","tier":2,"subversive":true,"coreLec":[9,20],"desc":"本质是把劳动力价格设定在均衡水平之上的价格下限管制。它会让边际贡献低于最低工资的低技能工人失去工作，推高失业或迫使企业转嫁、削减福利与培训。","compare":"很多人出于同情支持最低工资，实证分析却显示受伤害最深的恰恰是它本想保护的低收入弱势劳动者。","example":"最低工资上涨后，企业可能裁员、改用自动化设备，或要求员工无偿加班以抵消成本。","count":68,"lectures":[6,9,19,20,21,22,26],"lecCount":7,"weight":56.4},{"id":"agri_support","name":"农业价格支持","en":"Agricultural Price Support","domain":"demand","tier":3,"subversive":false,"coreLec":[9],"desc":"政府以高于均衡价的保护价收购农产品（另一种价格下限管制），导致大量过剩与仓储浪费，最终仍由纳税人埋单。","compare":"与最低工资法逻辑同构，都是人为扭曲价格信号造成资源错配。","example":"历史上部分国家为托住粮价，不得不巨资囤积乃至销毁多余农产品。","count":13,"lectures":[9],"lecCount":1,"weight":28.8},{"id":"use_value","name":"使用价值 vs 效用","en":"Use Value vs Utility","domain":"demand","tier":1,"subversive":true,"coreLec":[10],"desc":"本书主张摒弃容易沦为心理套套逻辑的“效用”，重新启用古典经济学的“使用价值”，但修正斯密认为其固定不变的错误：使用价值因人、因时、因地而变，且根植于客观条件。","compare":"现代教科书广泛用“效用”方便套数学，却易陷入基数误用与套套逻辑陷阱。","example":"一瓶水对口渴讲课的老师、安静听课的学生、沙漠中快渴死的人，使用价值截然不同。","count":80,"lectures":[10,11,15,16,18,19,20,21,23],"lecCount":9,"weight":65.9},{"id":"utility","name":"效用（批判）","en":"Utility (Critique)","domain":"demand","tier":2,"subversive":true,"coreLec":[10],"desc":"起源于边沁功利主义，后被用来衡量主观偏好。因为它直接指向心理意图而非客观事实，且学者常忘记它只是序数而非基数，极易制造不可证伪的“伪科学”。","compare":"全书明确建议用更扎实的“边际使用价值”替代“边际效用”。","example":"“拔一毛以利天下而不为”说明不同人的效用无法加总比较，所谓“社会总效用”无交换就无法计算。","count":35,"lectures":[10,15,18],"lecCount":3,"weight":44.4},{"id":"indiff","name":"等优曲线","en":"Indifference Curve","domain":"demand","tier":2,"subversive":false,"coreLec":[10],"desc":"本书对“无差异曲线”的精准译名。表示在消费者偏好下，能带来同等满足程度（等优）的两种物品组合的轨迹，通常向右下方倾斜且凸向原点，与预算线相切处即最优选择。","compare":"建立在比较公理与传递性公理之上，只需序数排序即可成立，避免误用基数概念。","example":"沿同一条等优曲线移动，两种物品可以互相替代，斜率即边际替代率。","count":76,"lectures":[10,18],"lecCount":2,"weight":47.1},{"id":"income_sub","name":"替代效应与收入效应","en":"Substitution & Income Effects","domain":"demand","tier":3,"subversive":false,"coreLec":[10],"desc":"价格变动可拆分为两种效应：替代效应（保持真实收入不变时，价格升则转向其他物品，必然反向变动）与收入效应（价升意味着真实购买力下降，对贫穷物品可能反向拉动）。","compare":"只有把两种效应分离，才能从理论上理解为何教科书会想象出“吉芬物品”这种怪胎。","example":"水价从 1 元涨到 2 元，对固定月薪的人来说相当于真实收入（可买水的总量）直接减半。","count":29,"lectures":[10],"lecCount":1,"weight":34.1},{"id":"giffen","name":"吉芬物品（批判）","en":"Giffen Goods (Critique)","domain":"demand","tier":3,"subversive":true,"coreLec":[10],"desc":"理论上若某贫穷物品的负向收入效应压倒替代效应，会出现价涨量升而违反需求定律。但本书指出，真实世界中从未被可靠证实过吉芬物品存在，教科书案例往往经不起检验。","compare":"传统教科书津津乐道“爱尔兰土豆饥荒”，本书从逻辑与事实层面质疑并维护需求定律的公理地位。","example":"马歇尔当年在书中提及土豆作为假设例证，但真实历史数据并不支持需求曲线向上倾斜。","count":30,"lectures":[10],"lecCount":1,"weight":34.3},{"id":"elasticity","name":"弹性理论（批判）","en":"Elasticity (Critique)","domain":"demand","tier":2,"subversive":true,"coreLec":[10],"desc":"从物理学照搬来衡量需求量对价格变动灵敏度的比率指标。本书指出它不仅严重依赖具体的基数计算与观测区间，而且现实中用“大致的对”定性分析替代率已足够，所谓“弹性理论”往往华而不实。","compare":"教科书把价格弹性、交叉弹性、收入弹性当作重要章节；本书反问：真的存在独立的“弹性理论”吗？","example":"同一条直线需求曲线上不同点的弹性数值天差地别，且受单位与区间极大影响。","count":96,"lectures":[10,16,18,19,21],"lecCount":5,"weight":55.4},{"id":"consumer_surplus","name":"消费者盈余","en":"Consumer Surplus","domain":"demand","tier":2,"subversive":false,"coreLec":[15,16],"desc":"消费者为某批物品愿意支付的最高总价（需求曲线下面积）与实际支付总价之差。这解释了“为什么成交对买方有利”，也是垄断者设计定价策略时争夺的对象。","compare":"觅价者通过两部收费、捆绑销售等方式把消费者盈余转化为自己的收入，反而可能消除死角损失。","example":"沙漠里快渴死的人愿出高价买水，但若在超市按 2 元买到，这巨大的差额就是消费者盈余。","count":58,"lectures":[13,15,16,20],"lecCount":4,"weight":50.0},{"id":"producer_surplus","name":"生产者盈余","en":"Producer Surplus","domain":"demand","tier":3,"subversive":false,"coreLec":[15],"desc":"生产者实际获得的总收入与其愿意接受的最低总价（边际成本曲线下面积）之差，即“总收入减去直接成本”，本质上就是上头成本或租值。","compare":"本书打通了“生产者盈余 = 租值 = 上头成本”的内在一致关系。","example":"高效率厂商的成本曲线更低，同一市价下获得的生产者盈余（租值）远高于边际厂商。","count":25,"lectures":[13,15,16],"lecCount":3,"weight":39.1},{"id":"opp_cost","name":"机会成本","en":"Opportunity Cost","domain":"cost","tier":1,"subversive":false,"coreLec":[11],"desc":"经济学里唯一正确的成本定义：为了获得某个选择而必须放弃的所有其他选择中价值最高的那个。成本永远面向未来，没有选择就没有成本。","compare":"经济学不说“成本”就默认指机会成本，“会计成本”其实只是历史记录，不能用于决策。","example":"读大学的成本不仅是学费，还包括四年不工作所放弃的最高工资收入。","count":75,"lectures":[4,11,12,13,15,16,18,19],"lecCount":8,"weight":64.1},{"id":"hist_cost","name":"历史成本不是成本","en":"Historical Cost ≠ Cost","domain":"cost","tier":1,"subversive":true,"coreLec":[11,13],"desc":"已经付出、覆水难收的支出（教科书常称沉没成本）。因为过去无法更改、不构成当下的选择，历史成本绝不是成本，不应干扰未来的理性决策。","compare":"人们常因“舍不得已花的钱”而继续错误投入；传统“固定成本”概念本质上混淆了历史成本与上头成本。","example":"买了难看的电影票，票钱已是历史成本；继续坐着受罪只会白白多付出两个小时的时间成本。","count":90,"lectures":[11,12,13,14,16,17,19],"lecCount":7,"weight":63.8},{"id":"rent","name":"租值","en":"Rent","domain":"cost","tier":1,"subversive":true,"coreLec":[12,13,25],"desc":"租值 = 预期收入 − 预期成本（机会成本），也是从另一角度看的整项资产带来的净收益流。在自私假设下，收入最大化、成本最小化与租值最大化完全是同一回事。","compare":"本书主张用含义博大精深的“租值”取代狭隘的“经济利润”，它是贯穿定价、上头成本与制度分析的枢纽。","example":"张五常最擅长从租值角度看世界；一个天赋异禀的歌手比普通歌手多赚的那部分正是稀缺才能的租值。","count":393,"lectures":[4,5,6,7,9,11,12,13,14,15,16,17,18,20,21,22,23,25,26],"lecCount":19,"weight":88.1},{"id":"profit_gain","name":"盈利（意外收入）","en":"Profit (Unexpected Gain)","domain":"cost","tier":2,"subversive":true,"coreLec":[12],"desc":"本书把 profit 严格定义为“实际收入 − 预期成本（即实际收入 − 预期收入）”，也就是预期之外的意外得失，可正可负。它的存在源于信息费用，但不影响已做出的选择。","compare":"传统教科书混用利润/盈利/租值三个词；本书明确区分：租值（预期）、会计利润（历史）、盈利（意外）。","example":"路上捡到钱包是正盈利，丢了钱包是负盈利；但不会因此天天专程去走同一条路等捡钱。","count":29,"lectures":[12,13,15,16,17,19,21,23],"lecCount":8,"weight":52.1},{"id":"direct_cost","name":"直接成本","en":"Direct Cost","domain":"cost","tier":2,"subversive":false,"coreLec":[13],"desc":"继续经营时，有产量才发生、且随产量变化而变化的预期成本（大致对应可变成本）。在进入市场（入局）之前，所有成本都可以避免，因而全是直接成本。","compare":"只要预期收入高于直接成本，继续经营就划算；一旦低于直接成本，就应立即停产止损。","example":"培训班开课才耗费的电费是直接成本；不开课时关灯即可节省下来。","count":113,"lectures":[13,14,15,16,17,20],"lecCount":6,"weight":58.3},{"id":"overhead_cost","name":"上头成本","en":"Overhead Cost","domain":"cost","tier":1,"subversive":true,"coreLec":[13,20],"desc":"继续经营时没有产量也要负担的预期成本，公式为“预期收入 − 直接成本”，本质就是整盘生意的资产价值（租值）。它永远跟随未来预期调整，而非取决于当初花了多少钱。","compare":"与传统“固定成本”仅在预期完全正确时数值碰巧相等，本质截然不同：固定成本是历史成本，上头成本是机会成本/租值。","example":"教室空闲一晚，理论上转租的预期收益就是上头成本；若市场变差，上头成本会随之缩水。","count":164,"lectures":[13,14,15,16,20],"lecCount":5,"weight":64.6},{"id":"fixed_cost","name":"固定成本的谬误","en":"Fallacy of Fixed Cost","domain":"cost","tier":2,"subversive":true,"coreLec":[13],"desc":"教科书依靠“短期/长期”划分定义“固定成本”，但现实中“短期”和“长期”没有客观边界。一旦入局，所谓固定成本实际上就是沉没的历史成本，不能用来解释生产者当下的行为。","compare":"本书主张摒弃“固定成本”及短期/长期的武断切分，改用更客观的直接成本与上头成本。","example":"不管当年装修教室花了 1 万还是 100 万，经营决策只看未来能收多少学费与需付多少电费。","count":23,"lectures":[13,15,16],"lecCount":3,"weight":41.6},{"id":"price_taker","name":"受价（完全竞争）","en":"Price Taker","domain":"cost","tier":2,"subversive":false,"coreLec":[15],"desc":"单个买卖方对市场价格毫无影响力的市场结构（传统称“完全竞争”）。受价者面临水平需求曲线（P = MR），最优产量决策满足价格等于边际成本（P = MC）。","compare":"本书用更贴切直观的“受价”与“觅价”来取代带有误导性的“完全竞争”与“不完全竞争”。","example":"千万家散户麦农面对国际粮价只能被动接受，各自按自身边际成本决定种多少。","count":70,"lectures":[13,14,15,16,17,18,20,23,24,25],"lecCount":10,"weight":60.9},{"id":"price_searcher","name":"觅价（垄断）","en":"Price Searcher","domain":"cost","tier":1,"subversive":false,"coreLec":[16,17],"desc":"面对向右下方倾斜需求曲线、可以主动搜寻定价方式的生产者。它要权衡提价多赚的钱与少卖丢的量，在 MR = MC 处定最优产量；现实中信息费用也会催生普遍的觅价行为。","compare":"觅价并不一定“邪恶低效”，现实中的商家几乎都在某种程度上觅价以收回上头成本。","example":"咖啡馆、软件公司、专利药企都需要自己寻找最合适的定价与套餐组合。","count":60,"lectures":[15,16,17,20,23,24],"lecCount":6,"weight":59.4},{"id":"monopoly","name":"垄断与天生垄断","en":"Monopoly","domain":"cost","tier":2,"subversive":false,"coreLec":[16],"desc":"市场结构中某项资源或产品只有单一供应者。除了政府特许外，天生垄断常来源于稀缺天赋、先发规模或独特专利——后者是竞争与创新带来的奖赏。","compare":"把所有“垄断”一律当成坏东西去打击，会扼杀创新激励和降低社会租值。","example":"某位顶尖歌手的嗓音是天生唯一，微软早期操作系统则受益于网络效应与高额研发。","count":274,"lectures":[4,6,13,14,15,16,17,19,20,22,23,24,25,26],"lecCount":14,"weight":75.1},{"id":"admin_monopoly","name":"行政垄断","en":"Administrative Monopoly","domain":"cost","tier":2,"subversive":false,"coreLec":[16],"desc":"借助政府公权力与准入管制人为排除竞争者而形成的垄断。它缺乏真实竞争压力，往往伴随寻租、服务低劣与社会效率受损，才是真正值得警惕的垄断。","compare":"本书明确区分“靠市场竞争/专利形成的垄断”与“靠行政禁令保护的垄断”，后者才是反垄断法本该针对却常回避的对象。","example":"若法律禁止民间进入电信、能源或烟草行业，由此产生的垄断利润来自权力壁垒而非效率。","count":40,"lectures":[15,16,17,20,22,26],"lecCount":6,"weight":51.2},{"id":"antitrust","name":"反垄断法（批判）","en":"Antitrust Critique","domain":"cost","tier":3,"subversive":true,"coreLec":[16],"desc":"许多反垄断诉讼把低价促销当成“掠夺性定价”、把创新领先当成“垄断”，反而惩优奖劣、成为落后者打击竞争对手的工具，甚至无视真正的行政垄断。","compare":"只要市场没有行政准入壁垒，高利润本身就会吸引潜在竞争者进场，远比法官裁决更有效。","example":"著名的微软反垄断案耗费巨额诉讼成本，却未必真正保护了消费者。","count":11,"lectures":[16],"lecCount":1,"weight":27.7},{"id":"diminishing","name":"边际产量递减定律","en":"Law of Diminishing Returns","domain":"cost","tier":2,"subversive":false,"coreLec":[15,22],"desc":"在其他生产要素固定不变时，连续增加某一种生产要素的投入，其新增产量（边际产量）最终必然递减。这正是生产边际成本递增、供给曲线向右上倾斜的根源。","compare":"张五常认为，把消费品视作生产要素，需求定律就是边际产量递减定律的另一面。","example":"一块固定面积的农田不断多雇人手耕种，每人带来的额外增产终会越来越少；唯有技术进步能突破它。","count":21,"lectures":[15,18,20,22,23,24],"lecCount":6,"weight":46.8},{"id":"zero_profit","name":"零利润定理","en":"Zero Profit Theorem","domain":"cost","tier":3,"subversive":false,"coreLec":[15,13],"desc":"在无入局壁垒、且把一切参与生产的要素（包括企业家才能、自有资金、自有场地）的机会成本全部算清后，竞争市场下没有哪家企业能白白赚到超额的“无主利润”。","compare":"人们感觉某老板“大赚特赚”，通常是因为漏算了他承担的风险、自有才能或行政壁垒的租值。","example":"如果开奶茶店真能轻松赚超额利润，大批新店很快涌入会把租值压回到机会成本水平。","count":12,"lectures":[13,15,16,18],"lecCount":4,"weight":36.4},{"id":"deadweight","name":"死角损失","en":"Deadweight Loss","domain":"cost","tier":2,"subversive":false,"coreLec":[16],"desc":"当单一垄断价格高于边际成本时，部分愿意支付高于 MC 却低于垄断价的消费者被挡在门外，买卖双方本可共享却未能实现的净收益三角形。","compare":"传统教科书认定垄断必定带来死角损失；本书指出那是只看“单一价格”的纸上假设，现实中觅价者会千方百计消除它。","example":"通过会员年费、分时段定价、买二送一等方式，商家可以把那块三角收益重新赚回来。","count":46,"lectures":[16,23],"lecCount":2,"weight":43.6},{"id":"squeeze_surplus","name":"榨取消费者盈余","en":"Extracting Consumer Surplus","domain":"cost","tier":3,"subversive":true,"coreLec":[16],"desc":"觅价者通过价格歧视（分级定价）、两部收费（入门费+按量费）、捆绑销售等方式把消费者盈余收入囊中。看似“榨取”，实则让原本成交不了的边界顾客也能买到，反而消除了死角损失。","compare":"打破“价格歧视一定损害社会福利”的直觉偏见——它增加了总产量与总交易量。","example":"游乐园收门票再加项目费、电影院卖学生票/老年人票、软件区分个人版与企业版。","count":28,"lectures":[16,17],"lecCount":2,"weight":37.2},{"id":"quality_comp","name":"质量竞争","en":"Quality Competition","domain":"cost","tier":3,"subversive":false,"coreLec":[16],"desc":"当价格受限于管制、行业默契或竞争压力难以下调时，企业会在产品质量、包装、售后服务、环境体验等维度展开激烈竞争。","compare":"竞争是多维度的，压住价格这一维，自私的竞争会立刻从质量那一维喷涌出来。","example":"早期国际航线机票价格受管制时，航空公司拼命比拼机上餐食、空乘颜值和座位空间。","count":3,"lectures":[16],"lecCount":1,"weight":20.0},{"id":"cartel","name":"卡特尔","en":"Cartel","domain":"cost","tier":3,"subversive":false,"coreLec":[16],"desc":"同业竞争者合谋限制产量、抬高价格以共享垄断利益的联盟。由于私下增产降价对单个成员极具诱惑，且监督与惩罚违约的交易费用高昂，卡特尔在无政府强制下极难长期维持。","compare":"OPEC 等卡特尔之所以屡屡内讧瓦解，根本原因是协议执行的交易费用，而非抽象的博弈矩阵。","example":"限产保价协议一旦油价高企，成员国往往偷超配额抢卖，导致联盟名存实亡。","count":31,"lectures":[16],"lecCount":1,"weight":34.5},{"id":"game_theory","name":"博弈论的谬误","en":"Critique of Game Theory","domain":"cost","tier":3,"subversive":true,"coreLec":[16],"desc":"本书直指以“囚徒困境”为代表的博弈论在解释真实经济现象时往往是误导：它人为设定封闭僵化的矩阵与规则，却忽略了真实世界里的人会通过修改合约、建立声誉、信息沟通等制度安排来改变局限。","compare":"战后主流经济学高度热衷博弈论；本书认为它往往用精致的数学游戏掩盖真实的交易费用问题。","example":"真实黑帮有“叛变灭口”的江湖规矩，商家有长期重复交易的声誉约束，不会傻坐在静态矩阵里。","count":14,"lectures":[7,16],"lecCount":2,"weight":32.6},{"id":"tx_cost","name":"广义交易费用（制度费用）","en":"Transaction / Institution Costs","domain":"tx","tier":1,"subversive":true,"coreLec":[14,23,25,26],"desc":"全书最核心的枢纽概念之一。狭义指市场交易中寻找对象、讨价还价、签约履约的费用；张五常将其推广为广义的“制度费用”——一切在一人世界不存在、但在社会制度（市场、企业、家庭、国家）确立、运作与维护中产生的费用。","compare":"超越科斯“只算市场”的狭义用法，避免“特殊理论”；一切制度的存在都是为了在总收益不变下节省制度费用。","example":"警察司法系统、会计审计、企业管理层、排队耗费的时间、产权界定成本，本质全都是交易费用。","count":557,"lectures":[3,4,5,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"lecCount":22,"weight":93.2},{"id":"mgmt_cost","name":"管理费用（企业费用）","en":"Management Costs","domain":"tx","tier":3,"subversive":false,"coreLec":[14],"desc":"以企业指令替代市场价格组织生产时所产生的费用，尤其是因为“人有自我意志会偷懒”而必须付出的监管、激励与惩罚成本（萝卜加棍子）。","compare":"科斯以此解释企业边界：当再多合并一个环节的内部管理费用等于使用市场的交易费用时，企业便停止扩张。","example":"机器接通电源就会按设定功率干活，但雇员需要主管考核、绩效奖金与制度纪律来约束。","count":9,"lectures":[14,16,17,20],"lecCount":4,"weight":34.6},{"id":"info_cost","name":"信息费用","en":"Information Costs","domain":"tx","tier":1,"subversive":false,"coreLec":[17,19,22],"desc":"交易费用中最关键的一类：获取、甄别、传递和验证关于商品质量、价格、信用及未来状态等信息的代价。没有信息费用，就不会有广告、品牌、质检、保险和大多数欺诈与误判。","compare":"广告、品牌、名牌大学文凭、中介机构并非纯浪费，而是社会用来大幅降低信息费用的制度安排。","example":"高价买品牌手机往往比盲挑杂牌更省心，因为品牌沉淀了商家的信誉押金，压低了买家的信息费用。","count":194,"lectures":[3,5,7,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,25,26],"lecCount":20,"weight":84.1},{"id":"risk","name":"以信息费用替代风险","en":"Info Cost Replacing Risk","domain":"tx","tier":2,"subversive":true,"coreLec":[17],"desc":"传统“风险”概念无法在真实世界中客观观察其增减变化，容易流于空谈。本书主张用可在边际上观察变化的“信息费用”来替代风险——所谓有风险，本质是信息不完全、未能掌握决定未来的局限。","compare":"传统金融学依赖概率与方差量度风险，本书质疑：真能精确算出概率，那其实也就没有风险了。","example":"现代农业比古代稳产，说“气象信息费用大幅下降”远比笼统地说“农业风险降低”更可验证。","count":160,"lectures":[3,5,6,11,15,17,18,19,21,22,25],"lecCount":11,"weight":67.8},{"id":"insurance","name":"大数定律与保险","en":"Law of Large Numbers & Insurance","domain":"tx","tier":2,"subversive":false,"coreLec":[17],"desc":"保险业利用统计学大数定律把个体不可预测的大额意外，摊薄为群体可稳定计算的保费（风险贴水）。在自愿交易中，投保是人们花钱把信息费用带来的不确定代价转移出去。","compare":"区分“投机”（不依赖大数定律的买卖风险）与“保险”（借助大数定律池化风险）。","example":"单架飞机何时出事无人知晓，但数万架次航班的年度事故率却高度稳定，保险公司据此精算保费。","count":245,"lectures":[8,9,14,17,18,19,20,21,22,26],"lecCount":10,"weight":69.5},{"id":"adverse_moral","name":"逆向选择与道德风险","en":"Adverse Selection & Moral Hazard","domain":"tx","tier":2,"subversive":false,"coreLec":[17],"desc":"信息费用高昂诱发的两类经典现象：逆向选择发生于签约前（最需要保险/风险最高的人最爱投保）；道德风险发生于签约后（有了保险兜底，投保人反而放松防范）。","compare":"市场会用免赔额、体检核保、无赔款折扣等合约条款主动压低这类信息费用。","example":"车险设“出险次年保费上涨”和免赔额，正是为了约束驾驶员的道德风险。","count":14,"lectures":[17],"lecCount":1,"weight":32.3},{"id":"pension","name":"社会养老保险批判","en":"Social Pension Critique","domain":"tx","tier":3,"subversive":true,"coreLec":[17],"desc":"用信息费用与现收现付结构剖析强制性社保养老：它缺乏私人投资的竞争与退出权，受人口老龄化和行政管理成本拖累，实际回报率奇劣，并混淆了“社会救济”与“商业保险”。","compare":"把扶贫救济打包进叫作“保险”的强制制度里，往往导致“答非所问”和低效寻租。","example":"商业保险可自由选择、产权清晰；强制统筹养老则无法让个体自主决定资产配置。","count":63,"lectures":[9,17,18,19,26],"lecCount":5,"weight":49.5},{"id":"contract","name":"合约","en":"Contract","domain":"tx","tier":1,"subversive":false,"coreLec":[13,14,20,23,24],"desc":"新制度经济学又叫“合约经济学”：所谓制度安排，具体落地就是人与人之间的合约选择。人们会在不同合约形式（计时、计件、分成、固定租金、长期/短期）间权衡交易费用与激励效率。","compare":"合约不只存在于纸面合同，包括口头承诺、潜规则与社会默契；甚至所谓“外部性”也只是合约未覆盖的视角。","example":"农场主选固定地租还是分成合约，取决于天灾风险（信息费用）与监督土地耗损的成本。","count":191,"lectures":[9,11,13,14,15,17,18,19,20,22,23,24,25,26],"lecCount":14,"weight":78.0},{"id":"property_rights","name":"产权（三权）","en":"Property Rights","domain":"inst","tier":1,"subversive":false,"coreLec":[23],"desc":"产权是清晰界定行为边界的制度，由三大权利构成：使用权（能否用、谁来用、怎么用）、收入权（最核心：获取资产收益的权利）、转让权（出租或卖断）。保护与约束是界定的一体两面。","compare":"很多人以为产权只谈“保护”，其实“约束”（如不能拿自己的苹果砸别人头）同样是清晰界定。","example":"若仅有使用权和收入权却无转让权（如教师私人办公室），产权便不完整，资产市场价值会大幅下降。","count":259,"lectures":[4,5,6,7,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26],"lecCount":21,"weight":87.0},{"id":"private_pr","name":"私有产权","en":"Private Property Rights","domain":"inst","tier":1,"subversive":false,"coreLec":[23,25,26],"desc":"使用权、收入权、转让权明确落到个人或具体主体上的产权形态。只有私有产权才能支撑起市场交易的价格准则，让资源通过自愿交换流向能创造最高价值的人。","compare":"只要实际运作中三权齐备，不论法律条文纸面上叫什么名字，它本质上就是私有产权。","example":"个人对自己手机、存款乃至可自由转租继承的房产使用权，都具有高度清晰的私有产权特征。","count":62,"lectures":[4,5,6,9,12,13,14,15,16,17,19,20,21,22,23,24,25,26],"lecCount":18,"weight":74.3},{"id":"ownership","name":"所有权不重要","en":"Ownership Doesn't Matter","domain":"inst","tier":2,"subversive":true,"coreLec":[23],"desc":"名义上的法律“所有权”只是标签，真正决定资源使用效率和市场价值的，是使用权、收入权与转让权这三权是否完整且得到稳定保障。","compare":"传统法学与政治讨论常执着于“公有还是私有所有权”的名义之争，忽略了实际可执行的权利结构。","example":"内地与香港土地名义所有权归国家/政府，但私人只要在长期租期内拥有完整使用、收入与转让权，市场就能高效运转。","count":4,"lectures":[23],"lecCount":1,"weight":24.6},{"id":"coase","name":"科斯定理（三版本）","en":"Coase Theorem","domain":"inst","tier":1,"subversive":true,"coreLec":[23],"desc":"本书精准拆解三个版本：① 权利界定是市场交易的必要前提；② 明确权利界定带来最高资产价值（实为套套逻辑）；③ 不变定理：零交易费用下无论权利最初界定给谁，市场交易结果都相同。","compare":"教科书常误称“现实有交易费用所以科斯定理失灵”；实则正因交易费用不为零，初始权利界定给哪一方才至关重要！","example":"波士顿渔民的无线电频率相互干扰，以及麦地与养牛场边界谈判，本质都是产权如何界定以节省交易费用。","count":41,"lectures":[5,23,24,25,26],"lecCount":5,"weight":55.1},{"id":"pareto","name":"帕累托最优","en":"Pareto Optimality","domain":"inst","tier":2,"subversive":true,"coreLec":[23],"desc":"在不损害任何他人的前提下已无法再改善任何人处境的状态，逻辑上等价于边际相等原则。本书指出，只要把交易费用完整纳入局限条件，真实世界永远已经处于广义帕累托最优。","compare":"反对福利经济学在漏算交易费用时，动辄指责市场未达帕累托最优并要求政府介入。","example":"看似双赢的补偿谈判之所以没发生，一定是因为谈判与核实损失的交易费用吞噬了净收益。","count":26,"lectures":[23,24,26],"lecCount":3,"weight":42.4},{"id":"externality","name":"外部性","en":"Externality","domain":"inst","tier":2,"subversive":true,"coreLec":[24],"desc":"传统教科书称私人行为的收益或成本“外溢”给他人、没有经过市场交易就是外部性（市场失灵）。本书指出那只是产权未界定或交易费用太高导致直接市场未出现，并非神奇的“失灵”。","compare":"“看不见市场不等于存在外部性”，很多所谓正外部性其实早被合约间接内部化了。","example":"果园主与养蜂人之间通过蜜蜂授粉产生的相互利益，其实存在可观测的租值分配与合约安排（张五常经典研究）。","count":30,"lectures":[24],"lecCount":1,"weight":37.3},{"id":"rent_diss","name":"租值消散","en":"Rent Dissipation","domain":"inst","tier":1,"subversive":true,"coreLec":[25,9,23],"desc":"当收入权未明确界定或被价格管制剥夺，一部分本该有人享有的租值沦为无主之物，引致自私的人耗费时间、精力、暴力或寻租成本去争夺，最终把这部分租值白白耗散为零。","compare":"租值消散既是贯穿价格管制理论的重心，也是衡量制度交易费用高低的绝佳理念。","example":"公海过度捕捞、早晚高峰严重拥堵、限价商品前通宵排队，都是典型的租值消散。","count":94,"lectures":[4,5,7,9,12,13,14,17,20,22,23,25,26],"lecCount":13,"weight":72.0},{"id":"rent_encroach","name":"租值蚕食","en":"Rent Encroachment","domain":"inst","tier":3,"subversive":true,"coreLec":[20],"desc":"政府干预（如最低工资法）强制让某种生产要素取得高于其边际贡献的收入时，多拿的那部分必然要侵占其他生产要素（上头成本）或全体纳税人的租值，本质上侵犯私有产权。","compare":"它揭示了人为拔高要素价格的再分配并非“凭空创造财富”，而是伴随总租值下降的零和乃至负和转移。","example":"企业扛下过高的最低工资会蚕食股东与管理层租值；若裁员发放救济，则转向蚕食纳税人租值。","count":5,"lectures":[20,26],"lecCount":2,"weight":26.2},{"id":"marginal_prod","name":"边际生产力（收入分配）","en":"Marginal Productivity","domain":"inst","tier":2,"subversive":false,"coreLec":[20],"desc":"决定生产要素收入分配的基础理论：在竞争市场下，每一种生产要素（劳力、土地、资本）获得的报酬等于它为生产贡献的边际产值。","compare":"工资高低归根到底由生产率贡献决定，而非单纯靠老板“良心”或工会呐喊。","example":"熟练工程师月薪远高于普通流水线工人，源于其不可替代的边际产出贡献远更高。","count":13,"lectures":[6,9,10,20,21,23],"lecCount":6,"weight":43.7},{"id":"wage_contract","name":"工资合约","en":"Wage Contracts","domain":"inst","tier":3,"subversive":false,"coreLec":[20],"desc":"劳动力市场上的多种合约形式：计时工资、计件工资、分成/提成制、年薪制。选择哪一种合约，取决于衡量工作产出与监管偷懒的交易费用高低。","compare":"同一行业内不同工种采用不同发薪方式，是自私双方节省监管与考核费用的最优解。","example":"产出易衡量的快递员和摘果工多用计件；产出难即时拆分的研发与管理岗位多用计时/年薪加期权。","count":11,"lectures":[20],"lecCount":1,"weight":27.7},{"id":"state","name":"国家的本质","en":"Nature of the State","domain":"inst","tier":2,"subversive":false,"coreLec":[26],"desc":"从经济学视角看，国家是在一定地域内垄断暴力、提供治安与产权界定等公共服务的特殊组织，本质也是节省社会整体交易费用的制度安排，但其税收与权力同样面临约束难题。","compare":"剥离意识形态光环，用交易费用与产权视角客观分析国家、税收与政府官员的行为。","example":"按量收费提供等价治安的税收类似购买服务；脱离服务价值的苛捐杂税则是侵犯收入权。","count":208,"lectures":[3,4,6,7,9,10,12,14,15,16,17,18,19,20,21,22,23,25,26],"lecCount":19,"weight":78.2},{"id":"autocracy_demo","name":"独裁与民主","en":"Autocracy vs Democracy","domain":"inst","tier":2,"subversive":true,"coreLec":[26],"desc":"继市场之后的两种公共选择机制。从经济学定义剥离道德情绪后，独裁由一人或极少数拍板（决策快但受限信息与私利），民主依赖投票多数决（参与广却存在信息与代理费用）。","compare":"摆脱“民主一定好、独裁一定坏”的先验口号，承认人类历史上大多数公共与企业决策都非频频投票。","example":"哪怕在现代民主国家里，家庭和企业内部日常运行也主要是层级授权与独裁拍板而非投票。","count":185,"lectures":[4,5,8,17,19,20,26],"lecCount":7,"weight":63.3},{"id":"tyranny_maj","name":"多数人的暴政","en":"Tyranny of the Majority","domain":"inst","tier":3,"subversive":false,"coreLec":[26],"desc":"在简单多数决民主下，51% 的选民可能合法地通过法案去掠夺或压制 49% 少数人的私有产权与自由，使民主投票沦为侵犯产权的工具。","compare":"因此光有投票远远不够，限制公权力边界、保护私有产权与法治更为根本。","example":"如果全体公民投票表决“平分马云或某少数群体的财产”，哪怕完全合法合规，也是对私有产权的侵犯。","count":4,"lectures":[26],"lecCount":1,"weight":21.6},{"id":"arrow_median","name":"阿罗不可能定理与中位投票者","en":"Arrow & Median Voter","domain":"inst","tier":3,"subversive":false,"coreLec":[26],"desc":"阿罗证明不存在能把个人偏好完美汇总为理性社会偏好排序的民主投票规则（常出现循环悖论）；中位投票者定理则指出两党竞选纲领会不断向中间立场靠拢以争取关键选票。","compare":"从逻辑上打破“投票结果就等于完美公意”的神话。","example":"三人分别按 A>B>C、B>C>A、C>A>B 排序时，两两多数表决会陷入 A胜B、B胜C、C胜A 的死循环。","count":9,"lectures":[26],"lecCount":1,"weight":26.4},{"id":"utopia","name":"三个乌托邦","en":"Three Utopias","domain":"inst","tier":1,"subversive":true,"coreLec":[26],"desc":"本书收官点睛之笔：市场、独裁、民主三种选择方式各对应一个理想乌托邦——交易费用为零的市场、完全明智大公无私的独裁者、所有事项全票通过的直接民主。三者理论上都达帕累托最优，但因交易费用与信息费用存在而皆不可能实现。","compare":"真正决定现实选择哪种制度的，不是拿某个乌托邦对比另一个的缺点，而是比较真实世界中各自的制度费用高低。","example":"没有哪个真实市场零交易费用，没有哪个独裁者全知全能，也没有哪个社会能让百万选民全票一致。","count":4,"lectures":[26],"lecCount":1,"weight":30.1},{"id":"interest","name":"利息与利率","en":"Interest & Interest Rate","domain":"macro","tier":1,"subversive":false,"coreLec":[18],"desc":"利息是“推迟消费的代价”或时间偏好与生产能力共同决定的跨期交换价格，利率则是连接今天收入与未来收入的相对价格，绝非仅仅是银行存款的账面利息。","compare":"即使没有货币、没有银行，在以物易物的世界里同样存在利息。","example":"今天一棵果树苗的价值取决于它未来几十年结果收入流按利率折现的总和。","count":229,"lectures":[6,10,12,13,15,17,18,19,20,21,22,23],"lecCount":12,"weight":77.0},{"id":"discount","name":"折现与现值","en":"Discounting & Present Value","domain":"macro","tier":2,"subversive":false,"coreLec":[18],"desc":"把未来不同时间点预计获得的收入流，按利率换算为今天等值财富的公式（PV = FV / (1+r)^t）。利率越高，越遥远的未来收入在今天的现值就越低。","compare":"一切理性投资评估都依赖折现公式，它使跨期决策可以放在同一时间轴上比较。","example":"长期高成长却暂未盈利的科技公司股价对加息格外敏感，因为远期现金流被更高利率大幅折价。","count":76,"lectures":[12,17,18,19,21,22],"lecCount":6,"weight":55.6},{"id":"asset_capital","name":"资产、资本与年金","en":"Assets, Capital & Annuity","domain":"macro","tier":2,"subversive":false,"coreLec":[18],"desc":"能带来未来收入流的东西就是资产（即财富），未来收入折现值之和就是资本价值；若把资本转化为每期等额的收入流，就是年金收入。资产存量与收入流量密不可分。","compare":"本书打通了费雪的财富定义：物品、资产与资源实质上是同一回事，只是视角不同。","example":"一套能持续收租的房子是资产；它未来所有租金折现之和就是这处房产今天的市场估值。","count":199,"lectures":[4,6,7,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],"lecCount":19,"weight":77.9},{"id":"separation","name":"分离定理","en":"Fisher Separation Theorem","domain":"macro","tier":3,"subversive":false,"coreLec":[18],"desc":"费雪提出：只要存在完善的借贷市场（统一利率），个人的“投资决策”（如何让财富现值最大化）与“消费决策”（把消费安排在今天还是明天）可以彼此独立分开进行。","compare":"人们不必因为想早点花钱就放弃高回报的长期投资项目，可以借由金融市场做跨期调剂。","example":"创业者无需卖掉高成长工厂来付学费，可以凭未来收益抵押借贷以平滑当前消费。","count":4,"lectures":[18],"lecCount":1,"weight":21.6},{"id":"money","name":"货币","en":"Money","domain":"macro","tier":1,"subversive":false,"coreLec":[19,6],"desc":"用来大幅降低“以物易物”交易费用的交换媒介、记账单位与价值储藏工具。货币本身属于虚拟经济，它的全部意义在于协助实体经济降低交易与信息费用。","compare":"本书打破传统微观与宏观割裂：价格理论分析相对价格，货币理论分析货币面值与物价水平。","example":"没有货币时想用鞋换米必须碰上“需求双重巧合”；货币把交换拆分为先卖后买，交易费用骤降。","count":841,"lectures":[2,3,4,6,8,10,11,14,15,16,17,18,19,20,21,22,23,24],"lecCount":18,"weight":92.4},{"id":"inflation","name":"通货膨胀","en":"Inflation","domain":"macro","tier":1,"subversive":false,"coreLec":[19],"desc":"整体物价水平持续普遍上涨，本质是货币供应增长脱离了实体经济增长而造成的币值贬值。温和甚至剧烈的通胀都会扭曲相对价格信号、增加信息费用并暗中征收“通胀税”。","compare":"严格区分“个别商品因稀缺涨价（相对价格变动）”与“货币发多了导致全面涨价（物价水平变动）”。","example":"1993–1994 年中国因权力借贷推高货币供应，CPI 一度飙升至 24.1%。","count":222,"lectures":[2,6,8,9,17,18,19,20,21],"lecCount":9,"weight":73.0},{"id":"deflation","name":"通货紧缩","en":"Deflation","domain":"macro","tier":2,"subversive":false,"coreLec":[19,6],"desc":"整体物价水平持续普遍下跌，即货币升值、货币供应相对实体产出收缩。由于工资、债务名义合同具有刚性，通缩往往比通胀更容易诱发企业亏损、债务重压与大萧条。","compare":"大萧条常被归咎于股市崩盘或市场失灵，本书认同弗里德曼的洞察：美联储紧缩货币引发严重通缩才是元凶。","example":"物价跌 30% 而名义房贷或工资合同不动，借款人与雇主的实际负担瞬间飙升。","count":33,"lectures":[6,18,19,20,21],"lecCount":5,"weight":48.1},{"id":"money_qty","name":"货币数量论与货币乘数","en":"Quantity Theory & Money Multiplier","domain":"macro","tier":3,"subversive":false,"coreLec":[19],"desc":"描述货币供应量（M）、流通速度（V）、物价水平（P）与实体产出（Y）之间的关系；而商业银行在法定准备金率下的存贷循环，会把央行发出的基础货币通过货币乘数成倍放大。","compare":"理解印钞如何传导至市场价格和信用扩张的基础机制。","example":"若实体产出增长有限而广义货币高速扩张，中长期必然反映在物价或资产价格上升。","count":20,"lectures":[19,21],"lecCount":2,"weight":35.0},{"id":"gold_bretton","name":"金本位与布雷顿森林","en":"Gold Standard & Bretton Woods","domain":"macro","tier":3,"subversive":false,"coreLec":[19],"desc":"金本位以黄金作为货币供应的硬约束，防止政府随意超发；二战后建立的布雷顿森林体系让美元挂钩黄金、他国货币挂钩美元，但最终因美国无法守住兑换纪律而在 1971 年崩溃。","compare":"纸币时代失去了天然商品锚之后，人类一直在寻找既灵活又能约束政府滥印钞的货币制度。","example":"黄金数量增长缓慢使金本位难以应对剧烈的实体产出扩张，且长期易陷入通缩压力。","count":41,"lectures":[19,20],"lecCount":2,"weight":39.8},{"id":"monetary_pol","name":"货币政策与央行","en":"Monetary Policy & Central Bank","domain":"macro","tier":2,"subversive":false,"coreLec":[19],"desc":"中央银行通过调节利率、准备金率、公开市场操作等工具吞吐货币。然而货币传导存在严重时滞、信息费用高昂，央行试图靠相机抉择“精准微调经济周期”往往适得其反。","compare":"央行本质应守住“货币稳定”而非充当万能经济救世主，调控目标过多往往互相冲突。","example":"同时既想保增长、又想压通胀、还要稳汇率和股市，最终极易顾此失彼。","count":183,"lectures":[6,14,18,19,20,21,22],"lecCount":7,"weight":63.3},{"id":"monetary_sys","name":"货币制度（稳定币值）","en":"Monetary System vs Policy","domain":"macro","tier":2,"subversive":true,"coreLec":[19],"desc":"比起依赖央行官员主观判断的“货币政策”，本书高度推崇有纪律、透明、自动约束的“货币制度”——例如评价极高的朱镕基时期切断权力借贷、建立以币值稳定为单一目标的制度框架。","compare":"货币政策是“人治式微调”，货币制度是“规则式稳定锚”，大幅降低市场对未来的预期信息费用。","example":"1990 年代中期剥离央行商业贷款职能并严控信贷闸门，成功终结了中国建国以来最严重的高通胀。","count":63,"lectures":[19,20,21],"lecCount":3,"weight":48.4},{"id":"basket_idx","name":"以一篮子物价指数为锚","en":"Basket Price Index Anchor","domain":"macro","tier":2,"subversive":true,"coreLec":[19],"desc":"本书（承接张五常主张）提出的理想货币制度：挑选一组可交易的重要生活生产物品编成价格指数作为“锚”，央行不需囤积实物，只需在指数涨时收紧货币、跌时释放货币，且绝不干预相对价格。","compare":"金本位是篮子里只有黄金一物的特例；多物篮子既避免单物稀缺扭曲，也无需政府管制任何商品价格。","example":"猪肉翻倍涨价导致篮子指数从 100 升至 150，央行缩币使指数回到 100 后，肉与米的相对价格依然维持 4:1。","count":47,"lectures":[19,21],"lecCount":2,"weight":43.8},{"id":"gdp","name":"GDP 与国民收入核算","en":"GDP & National Income","domain":"macro","tier":2,"subversive":true,"coreLec":[21],"desc":"统计一国一定时期内最终产品和服务的市场价值，但存在大量盲区：剔除了未入市的家务与闲暇、忽视产品质量变化、可能把灾难重建和无效投资算成增长。","compare":"警惕把统计指标 GDP 等同于真实财富增长或国民幸福水平。","example":"打破橱窗再雇人修理会增加 GDP 账面数字，但全社会的真实财富其实白白减少了一块玻璃。","count":131,"lectures":[19,21,22,23],"lecCount":4,"weight":55.7},{"id":"keynes","name":"凯恩斯主义（批判）","en":"Keynesian Critique","domain":"macro","tier":1,"subversive":true,"coreLec":[6,21,22],"desc":"凯恩斯认为市场自由运行会导致有效需求不足，主张政府赤字消费刺激经济。本书逐层批判其理论错漏：混淆总需求与实体生产、无视储蓄即投资转化、遗忘技术进步，且打开了政府赤字的潘多拉盒子。","compare":"宏观教科书长期以凯恩斯框架为主干；本书认为它严重误导政策并纵容政府债台高筑。","example":"即便“雇人挖坑再填坑”能暂时制造就业统计，也不增加任何真正的财富生产能力。","count":129,"lectures":[6,9,19,21,22,23,24],"lecCount":7,"weight":66.3},{"id":"saving_invest","name":"储蓄与投资","en":"Saving & Investment","domain":"macro","tier":2,"subversive":false,"coreLec":[18,21],"desc":"储蓄不是把钱死死塞进枕头底下的“漏出”，在健全的金融体系中，储蓄通过银行与资本市场借贷转化为生产性投资。储蓄与投资在本质上是跨期资源配置的一体两面。","compare":"批驳凯恩斯“节约悖论”——鼓励透支消费、贬低储蓄反而削弱长期资本积累。","example":"居民把钱存入银行，银行转贷给企业建厂买设备，储蓄立刻变成了真实的投资支出。","count":276,"lectures":[6,7,8,10,11,12,15,17,18,19,21,22,23,24],"lecCount":14,"weight":75.1},{"id":"multiplier_crowd","name":"乘数理论与挤出效应","en":"Multiplier & Crowding Out","domain":"macro","tier":2,"subversive":true,"coreLec":[21],"desc":"凯恩斯鼓吹政府多花 1 元能通过消费乘数拉动好几元 GDP，却忽略政府花钱的钱从何而来（征税或发债），必然抽走私人部门本来更高效率的消费与投资——即“挤出效应”。","compare":"算账不能只看看得见的财政刺激工程，还要看被挤掉的看不见的私人生产活动。","example":"政府举债大搞低效基建推高利率，导致中小企业融资变贵、民间投资萎缩。","count":70,"lectures":[19,21,22],"lecCount":3,"weight":49.1},{"id":"great_dep","name":"大萧条、危机与商业周期","en":"Great Depression & Cycles","domain":"macro","tier":2,"subversive":false,"coreLec":[6,22],"desc":"金融危机能瞬间贬损资产账面估值，却并不能毁灭厂房、技术与人才等真实财富的生产能力。真正决定经济周期与长期表现的是：①实体生产能力、②预期、③虚拟与实体是否脱节、④制度局限。","compare":"大萧条的主因并非“市场崩溃”，而是错误紧缩的货币政策和贸易保护把危机推入深渊。","example":"股市崩盘一夜蒸发数万亿市值，但工厂里的机器和工程师的技能第二天依然存在。","count":79,"lectures":[6,7,8,14,19,20,21,22],"lecCount":8,"weight":59.0},{"id":"expectation","name":"预期","en":"Expectations","domain":"macro","tier":2,"subversive":false,"coreLec":[12,13,18,22],"desc":"因为成本、收入、上头成本和折现财富全部面向未来，预期是连接现在与未来的关键桥梁。悲观预期会导致防御性储蓄、投资冻结甚至人才与资本外流，直接压低资产租值。","compare":"经济学虽不空谈心理预期，但会通过追溯影响预期的客观事件（如政策变动、制度信誉）来解释行为。","example":"稳定的货币制度和可信赖的产权保护，本质上是在降低社会对未来的不确定信息费用。","count":124,"lectures":[6,8,11,12,13,15,16,17,18,19,20,21,22],"lecCount":13,"weight":68.4},{"id":"unemployment","name":"失业与自然失业率","en":"Unemployment & Natural Rate","domain":"macro","tier":2,"subversive":false,"coreLec":[20,9],"desc":"区分信息费用导致的摩擦性/自愿搜寻失业（自然失业率，并非坏事），以及价格管制（最低工资法）、工会垄断、货币通缩刚性造成的非自愿失业。市场自由运作本身倾向消除多余失业。","compare":"并非失业率为零才是最佳——劳动力转岗需要合理搜寻时间以寻找更高租值的匹配。","example":"毕业生花一两个月对比挑选心仪工作属于信息搜寻的摩擦性失业，并非市场失灵。","count":193,"lectures":[6,9,13,14,16,19,20,21],"lecCount":8,"weight":65.1}],"edges":[{"s":"falsifiable","t":"tautology","label":"警示"},{"s":"falsifiable","t":"adhoc","label":"警示"},{"s":"falsifiable","t":"positive_norm","label":"划界"},{"s":"falsifiable","t":"real_world","label":"验证于"},{"s":"falsifiable","t":"measurement","label":"规范"},{"s":"measurement","t":"math_abuse","label":"警示"},{"s":"occam","t":"ceteris","label":"指导"},{"s":"selfish","t":"rationality","label":"等价/延伸"},{"s":"selfish","t":"constraints","label":"结合"},{"s":"selfish","t":"optimum","label":"必然达到"},{"s":"selfish","t":"demand_law","label":"推导基础"},{"s":"constraints","t":"equilibrium","label":"检验"},{"s":"constraints","t":"tx_cost","label":"关键约束"},{"s":"constraints","t":"info_cost","label":"关键约束"},{"s":"positive_norm","t":"welfare_crit","label":"批判"},{"s":"math_abuse","t":"utility","label":"剖析"},{"s":"math_abuse","t":"elasticity","label":"剖析"},{"s":"scarcity","t":"competition","label":"必然引发"},{"s":"competition","t":"rules","label":"需要"},{"s":"competition","t":"price_criterion","label":"一种准则"},{"s":"competition","t":"non_market","label":"另一类准则"},{"s":"rules","t":"property_rights","label":"核心体现"},{"s":"price_criterion","t":"market","label":"构成"},{"s":"price_criterion","t":"rent_diss","label":"避免"},{"s":"non_market","t":"rent_diss","label":"易诱发"},{"s":"non_market","t":"tx_cost","label":"节省特定场景"},{"s":"equilibrium","t":"optimum","label":"等同"},{"s":"optimum","t":"marginal","label":"条件"},{"s":"marginal","t":"demand_curve","label":"本质"},{"s":"marginal","t":"diminishing","label":"支撑"},{"s":"marginal","t":"marginal_prod","label":"应用"},{"s":"demand_law","t":"demand_curve","label":"几何表达"},{"s":"demand_law","t":"ceteris","label":"限定条件"},{"s":"demand_law","t":"stock_chase","label":"解释"},{"s":"demand_law","t":"giffen","label":"辩护"},{"s":"demand_curve","t":"supply_demand","label":"组成"},{"s":"supply_curve","t":"supply_demand","label":"组成"},{"s":"supply_demand","t":"price_control","label":"分析基准"},{"s":"price_control","t":"min_wage","label":"特例"},{"s":"price_control","t":"agri_support","label":"特例"},{"s":"price_control","t":"rent_diss","label":"必然导致"},{"s":"price_control","t":"quality_comp","label":"转向"},{"s":"min_wage","t":"unemployment","label":"造成"},{"s":"min_wage","t":"rent_encroach","label":"导致"},{"s":"use_value","t":"utility","label":"替代"},{"s":"use_value","t":"demand_curve","label":"对应"},{"s":"use_value","t":"indiff","label":"构建"},{"s":"indiff","t":"income_sub","label":"拆解"},{"s":"income_sub","t":"giffen","label":"推演"},{"s":"demand_curve","t":"elasticity","label":"度衡"},{"s":"demand_curve","t":"consumer_surplus","label":"衡量"},{"s":"supply_curve","t":"producer_surplus","label":"衡量"},{"s":"opp_cost","t":"hist_cost","label":"区分"},{"s":"opp_cost","t":"rent","label":"差额"},{"s":"opp_cost","t":"direct_cost","label":"子类"},{"s":"opp_cost","t":"overhead_cost","label":"子类"},{"s":"hist_cost","t":"fixed_cost","label":"揭露本质"},{"s":"rent","t":"profit_gain","label":"区分"},{"s":"rent","t":"overhead_cost","label":"本质等同"},{"s":"rent","t":"producer_surplus","label":"等同"},{"s":"direct_cost","t":"overhead_cost","label":"互补划分"},{"s":"direct_cost","t":"supply_curve","label":"决定"},{"s":"overhead_cost","t":"fixed_cost","label":"替代"},{"s":"price_taker","t":"supply_curve","label":"拥有"},{"s":"price_taker","t":"diminishing","label":"依据"},{"s":"price_taker","t":"zero_profit","label":"收敛"},{"s":"price_taker","t":"price_searcher","label":"对照"},{"s":"price_searcher","t":"monopoly","label":"典型"},{"s":"price_searcher","t":"info_cost","label":"成因之一"},{"s":"price_searcher","t":"deadweight","label":"单一价产生"},{"s":"price_searcher","t":"squeeze_surplus","label":"应对"},{"s":"monopoly","t":"admin_monopoly","label":"分类"},{"s":"monopoly","t":"antitrust","label":"政策对象"},{"s":"admin_monopoly","t":"antitrust","label":"真正症结"},{"s":"deadweight","t":"squeeze_surplus","label":"消除"},{"s":"consumer_surplus","t":"squeeze_surplus","label":"转化"},{"s":"monopoly","t":"cartel","label":"合谋形式"},{"s":"cartel","t":"game_theory","label":"批判解释"},{"s":"cartel","t":"tx_cost","label":"难维持因"},{"s":"tx_cost","t":"mgmt_cost","label":"统一推广"},{"s":"tx_cost","t":"info_cost","label":"关键子类"},{"s":"tx_cost","t":"contract","label":"决定选择"},{"s":"tx_cost","t":"market","label":"边界决定"},{"s":"tx_cost","t":"coase","label":"核心变量"},{"s":"tx_cost","t":"externality","label":"消解谜题"},{"s":"tx_cost","t":"utopia","label":"阻止实现"},{"s":"info_cost","t":"risk","label":"替代"},{"s":"info_cost","t":"profit_gain","label":"成因"},{"s":"info_cost","t":"adverse_moral","label":"诱发"},{"s":"info_cost","t":"insurance","label":"交易对象"},{"s":"info_cost","t":"rationality","label":"解释失误"},{"s":"insurance","t":"adverse_moral","label":"防范"},{"s":"insurance","t":"pension","label":"对照批判"},{"s":"contract","t":"wage_contract","label":"应用"},{"s":"contract","t":"overhead_cost","label":"影响大小"},{"s":"contract","t":"externality","label":"重新解读"},{"s":"property_rights","t":"private_pr","label":"完整形态"},{"s":"property_rights","t":"ownership","label":"辨析"},{"s":"property_rights","t":"coase","label":"前提"},{"s":"private_pr","t":"market","label":"基石"},{"s":"private_pr","t":"rent_diss","label":"界定不清则"},{"s":"coase","t":"pareto","label":"辨析"},{"s":"coase","t":"externality","label":"解决视角"},{"s":"pareto","t":"welfare_crit","label":"重新审视"},{"s":"marginal_prod","t":"wage_contract","label":"实现"},{"s":"marginal_prod","t":"rent_encroach","label":"违背则"},{"s":"state","t":"autocracy_demo","label":"政体分类"},{"s":"state","t":"tx_cost","label":"制度本质"},{"s":"autocracy_demo","t":"tyranny_maj","label":"风险"},{"s":"autocracy_demo","t":"arrow_median","label":"理论困境"},{"s":"autocracy_demo","t":"utopia","label":"对照"},{"s":"tyranny_maj","t":"private_pr","label":"侵犯"},{"s":"market","t":"utopia","label":"乌托邦之一"},{"s":"interest","t":"discount","label":"计算核心"},{"s":"discount","t":"asset_capital","label":"估值公式"},{"s":"interest","t":"separation","label":"市场前提"},{"s":"asset_capital","t":"saving_invest","label":"流量转化"},{"s":"asset_capital","t":"expectation","label":"依赖"},{"s":"money","t":"inflation","label":"超发引起"},{"s":"money","t":"deflation","label":"紧缩引起"},{"s":"money","t":"money_qty","label":"定量关系"},{"s":"money","t":"tx_cost","label":"大幅降低"},{"s":"money","t":"great_dep","label":"核心线索"},{"s":"inflation","t":"monetary_sys","label":"治本之道"},{"s":"deflation","t":"great_dep","label":"诱发"},{"s":"gold_bretton","t":"monetary_sys","label":"历史探索"},{"s":"gold_bretton","t":"basket_idx","label":"演化对比"},{"s":"monetary_pol","t":"monetary_sys","label":"对照"},{"s":"monetary_sys","t":"basket_idx","label":"理想方案"},{"s":"gdp","t":"keynes","label":"统计基础"},{"s":"keynes","t":"saving_invest","label":"批判点"},{"s":"keynes","t":"multiplier_crowd","label":"批判点"},{"s":"keynes","t":"great_dep","label":"分歧"},{"s":"multiplier_crowd","t":"saving_invest","label":"资金来源"},{"s":"great_dep","t":"expectation","label":"决定因素"},{"s":"great_dep","t":"diminishing","label":"突破靠技术"},{"s":"expectation","t":"overhead_cost","label":"重塑"},{"s":"expectation","t":"info_cost","label":"关联"},{"s":"unemployment","t":"info_cost","label":"自然失业因"}]};
+
+const DOMAIN_MAP = Object.fromEntries(DATA.domains.map(d => [d.id, d]));
+const CONCEPT_MAP = Object.fromEntries(DATA.concepts.map(c => [c.id, c]));
+const LECTURE_MAP = Object.fromEntries(DATA.lectures.map(l => [l.n, l]));
+const MAX_COUNT = Math.max(...DATA.concepts.map(c => c.count));
+const MAX_LEC = 26;
+
+// Build adjacency map
+const ADJ = {};
+DATA.concepts.forEach(c => ADJ[c.id] = []);
+DATA.edges.forEach((e, idx) => {
+  ADJ[e.s].push({ other: e.t, dir: 'out', label: e.label, idx });
+  ADJ[e.t].push({ other: e.s, dir: 'in', label: e.label, idx });
+});
+
+// State
+const state = {
+  view: 'graph',
+  domain: 'all',
+  maxTier: 3,
+  subvOnly: false,
+  search: '',
+  edgeMode: 'all',
+  selectedId: null,
+  hoverId: null,
+  history: [],
+  // graph transform
+  tx: 0, ty: 0, scale: 1
+};
+
+// Estimate pixel width of mixed Chinese/ASCII text
+function textWidth(str, fontSize) {
+  let w = 0;
+  for (const ch of str) {
+    const code = ch.codePointAt(0);
+    w += code > 255 ? fontSize * 1.02 : fontSize * 0.56;
+  }
+  return w;
+}
+
+// Compute node visual dimensions (capsule pill guaranteed to fit text)
+function computeNodeDims() {
+  DATA.concepts.forEach(c => {
+    const fs = c.tier === 1
+      ? 14.5 + (c.weight - 50) * 0.09
+      : c.tier === 2
+        ? 12.2 + (c.weight - 30) * 0.04
+        : 11.2;
+    c.fontSize = Math.round(Math.max(11, Math.min(20, fs)) * 10) / 10;
+    const starPad = c.subversive ? 13 : 0;
+    const tw = textWidth(c.name, c.fontSize);
+    const padX = c.tier === 1 ? 26 : 20;
+    const padY = c.tier === 1 ? 18 : 13;
+    c.w = Math.round(tw + padX + starPad);
+    c.h = Math.round(c.fontSize + padY);
+    c.r = Math.max(c.w, c.h) * 0.52;
+  });
+}
+
+// Seeded PRNG for deterministic beautiful layout
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Deterministic clustered force simulation (zero overlaps!)
+function layoutGraph() {
+  const rand = mulberry32(20261222);
+  // Wide balanced domain centers inside 1920x1240 logical space
+  const anchors = {
+    method: [-550, -310],
+    market: [   0, -345],
+    demand: [ 555, -260],
+    cost:   [ 560,  215],
+    tx:     [   5,   -5],
+    inst:   [-550,  205],
+    macro:  [   5,  415],
+  };
+
+  // Initialize positions around domain anchor in golden-angle spiral
+  const byDom = {};
+  DATA.concepts.forEach(c => {
+    (byDom[c.domain] = byDom[c.domain] || []).push(c);
+  });
+  Object.entries(byDom).forEach(([dom, list]) => {
+    list.sort((a, b) => b.weight - a.weight);
+    const [ax, ay] = anchors[dom];
+    list.forEach((c, i) => {
+      if (i === 0) {
+        c.x = ax; c.y = ay;
+      } else {
+        const ang = i * 2.39996 + rand() * 0.35;
+        const dist = 56 * Math.sqrt(i);
+        c.x = ax + Math.cos(ang) * dist * 1.25;
+        c.y = ay + Math.sin(ang) * dist * 0.92;
+      }
+      c.vx = 0; c.vy = 0;
+    });
+  });
+
+  // Relax with capsule collision resolution + mild spring attraction
+  const nodes = DATA.concepts;
+  const edges = DATA.edges;
+  const iters = 240;
+
+  for (let iter = 0; iter < iters; iter++) {
+    const cool = 1 - iter / iters;
+    const step = 0.25 + 0.55 * cool;
+
+    // 1. Domain anchor pull (keeps clusters readable & distinct)
+    for (const c of nodes) {
+      const [ax, ay] = anchors[c.domain];
+      const pull = c.tier === 1 ? 0.042 : 0.028;
+      c.vx += (ax - c.x) * pull;
+      c.vy += (ay - c.y) * pull;
+    }
+
+    // 2. Link attraction (gentle)
+    for (const e of edges) {
+      const a = CONCEPT_MAP[e.s], b = CONCEPT_MAP[e.t];
+      const sameDom = a.domain === b.domain;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const target = sameDom ? (a.w + b.w) * 0.55 + 34 : 260;
+      const k = sameDom ? 0.016 : 0.0028;
+      const f = (d - target) * k;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      a.vx += fx; a.vy += fy;
+      b.vx -= fx; b.vy -= fy;
+    }
+
+    // 3. Pairwise capsule repulsion (strict non-overlap)
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const padX = (a.w + b.w) * 0.5 + (a.domain === b.domain ? 14 : 34);
+        const padY = (a.h + b.h) * 0.5 + (a.domain === b.domain ? 14 : 32);
+        const ox = padX - Math.abs(dx);
+        const oy = padY - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) { dx = 1; dy = 0.5; }
+          if (ox < oy) {
+            const push = ox * 0.52 * (dx >= 0 ? 1 : -1);
+            a.x -= push; b.x += push;
+          } else {
+            const push = oy * 0.52 * (dy >= 0 ? 1 : -1);
+            a.y -= push; b.y += push;
+          }
+        }
+      }
+    }
+
+    // Apply velocity & clamp inside canvas bounds
+    for (const c of nodes) {
+      c.x += c.vx * step;
+      c.y += c.vy * step;
+      c.vx *= 0.62;
+      c.vy *= 0.62;
+      c.x = Math.max(-880 + c.w * 0.5, Math.min(880 - c.w * 0.5, c.x));
+      c.y = Math.max(-555 + c.h * 0.5, Math.min(555 - c.h * 0.5, c.y));
+    }
+  }
+
+  // Final deterministic anti-overlap pass (guaranteed clean spacing)
+  for (let pass = 0; pass < 60; pass++) {
+    let moved = false;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const padX = (a.w + b.w) * 0.5 + 10;
+        const padY = (a.h + b.h) * 0.5 + 10;
+        const ox = padX - Math.abs(dx);
+        const oy = padY - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          moved = true;
+          if (ox * 0.85 < oy) {
+            const p = ox * 0.55 * (dx >= 0 ? 1 : -1);
+            a.x -= p; b.x += p;
+          } else {
+            const p = oy * 0.55 * (dy >= 0 ? 1 : -1);
+            a.y -= p; b.y += p;
+          }
+        }
+      }
+    }
+    if (!moved) break;
+  }
+}
+
+// Visibility / matching helper
+function matchesFilter(c) {
+  if (c.tier > state.maxTier) return false;
+  if (state.domain !== 'all' && c.domain !== state.domain) return false;
+  if (state.subvOnly && !c.subversive) return false;
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    const lecStr = c.lectures.map(n => '第' + n + '讲').join(' ');
+    const hay = `${c.name} ${c.en} ${c.desc} ${c.compare || ''} ${c.example || ''} ${lecStr} ${DOMAIN_MAP[c.domain].name}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+// SVG helpers
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+// Header pills & toolbar setup
+function initChrome() {
+  document.getElementById('statsPills').innerHTML = `
+    <span class="stat-pill"><b>26</b> 讲</span>
+    <span class="stat-pill"><b>~39万</b> 字</span>
+    <span class="stat-pill"><b>${DATA.concepts.length}</b> 概念</span>
+    <span class="stat-pill"><b>${DATA.edges.length}</b> 关系</span>
+  `;
+
+  // Update tier button counts dynamically
+  const t1 = DATA.concepts.filter(c => c.tier <= 1).length;
+  const t2 = DATA.concepts.filter(c => c.tier <= 2).length;
+  const t3 = DATA.concepts.length;
+  const tierBtns = document.querySelectorAll('#tierGroup .seg-btn');
+  tierBtns[0].textContent = `核心 ${t1}`;
+  tierBtns[1].textContent = `进阶 ${t2}`;
+  tierBtns[2].textContent = `全部 ${t3}`;
+  document.getElementById('subvCnt').textContent = DATA.concepts.filter(c => c.subversive).length;
+
+  // Domain pills
+  const dRow = document.getElementById('domainRow');
+  const allBtn = document.createElement('button');
+  allBtn.className = 'dom-pill active';
+  allBtn.dataset.dom = 'all';
+  allBtn.style.background = '#2C2620';
+  allBtn.innerHTML = `<span>全部领域</span><span class="cnt">${DATA.concepts.length}</span>`;
+  dRow.appendChild(allBtn);
+
+  DATA.domains.forEach(d => {
+    const cnt = DATA.concepts.filter(c => c.domain === d.id).length;
+    const btn = document.createElement('button');
+    btn.className = 'dom-pill';
+    btn.dataset.dom = d.id;
+    btn.innerHTML = `<span class="dot" style="background:${d.color}"></span><span>${d.name}</span><span class="cnt">${cnt}</span>`;
+    dRow.appendChild(btn);
+  });
+
+  dRow.addEventListener('click', e => {
+    const btn = e.target.closest('.dom-pill');
+    if (!btn) return;
+    state.domain = btn.dataset.dom;
+    dRow.querySelectorAll('.dom-pill').forEach(b => {
+      const isAct = b === btn;
+      b.classList.toggle('active', isAct);
+      if (isAct) {
+        b.style.background = b.dataset.dom === 'all' ? '#2C2620' : DOMAIN_MAP[b.dataset.dom].color;
+      } else {
+        b.style.background = '#fff';
+      }
+    });
+    applyFilters();
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  // Search
+  const sIn = document.getElementById('searchInput');
+  const sClr = document.getElementById('searchClear');
+  sIn.addEventListener('input', () => {
+    state.search = sIn.value.trim();
+    sClr.style.display = state.search ? 'block' : 'none';
+    applyFilters();
+  });
+  sClr.addEventListener('click', () => {
+    sIn.value = ''; state.search = ''; sClr.style.display = 'none';
+    applyFilters();
+    sIn.focus();
+  });
+
+  // Tier group
+  document.querySelectorAll('#tierGroup .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.maxTier = Number(btn.dataset.tier);
+      document.querySelectorAll('#tierGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      applyFilters();
+    });
+  });
+
+  // Subversive toggle
+  const subvBtn = document.getElementById('subvBtn');
+  subvBtn.addEventListener('click', () => {
+    state.subvOnly = !state.subvOnly;
+    subvBtn.classList.toggle('active', state.subvOnly);
+    applyFilters();
+  });
+
+  // Edge mode
+  document.getElementById('edgeMode').addEventListener('change', e => {
+    state.edgeMode = e.target.value;
+    updateGraphVisualState();
+  });
+}
+
+function switchView(v) {
+  state.view = v;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === `view-${v}`));
+  document.getElementById('edgeCtrl').style.display = v === 'graph' ? 'inline-flex' : 'none';
+  if (v === 'cloud') renderWordCloud();
+}
+
+// Point on ray from node center exiting its capsule rectangle
+function rectExitParam(node, px, py) {
+  const dx = px - node.x, dy = py - node.y;
+  const hw = node.w * 0.5 + 4, hh = node.h * 0.5 + 4;
+  if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) return 0;
+  const tx = Math.abs(dx) > 0.001 ? hw / Math.abs(dx) : Infinity;
+  const ty = Math.abs(dy) > 0.001 ? hh / Math.abs(dy) : Infinity;
+  return Math.min(tx, ty);
+}
+
+// Compute curved Bezier edge path + trimmed midpoint outside both nodes
+function edgePath(a, b) {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const curve = Math.min(32, d * 0.11);
+  const nx = -dy / d, ny = dx / d;
+  const cx = mx + nx * curve, cy = my + ny * curve;
+
+  // Estimate t where curve leaves a and enters b
+  let t0 = 0.0, t1 = 1.0;
+  const qx = t => (1-t)*(1-t)*a.x + 2*(1-t)*t*cx + t*t*b.x;
+  const qy = t => (1-t)*(1-t)*a.y + 2*(1-t)*t*cy + t*t*b.y;
+  const inside = (node, x, y) => Math.abs(x - node.x) <= node.w * 0.5 + 6 && Math.abs(y - node.y) <= node.h * 0.5 + 6;
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    if (inside(a, qx(t), qy(t))) t0 = t;
+  }
+  for (let i = 24; i >= 0; i--) {
+    const t = i / 24;
+    if (inside(b, qx(t), qy(t))) t1 = t;
+  }
+  const tm = t0 < t1 ? (t0 + t1) / 2 : 0.5;
+  const lx = qx(tm), ly = qy(tm);
+  return {
+    d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+    lx, ly, shortEdge: t1 - t0 < 0.08
+  };
+}
+
+// Render cluster halos around current node positions
+const haloEls = {};
+const edgeEls = [];
+const nodeEls = {};
+
+function renderGraph() {
+  const haloLayer = document.getElementById('haloLayer');
+  const edgeLayer = document.getElementById('edgeLayer');
+  const nodeLayer = document.getElementById('nodeLayer');
+  const edgeLabelLayer = document.getElementById('edgeLabelLayer');
+  haloLayer.innerHTML = ''; edgeLayer.innerHTML = ''; nodeLayer.innerHTML = ''; edgeLabelLayer.innerHTML = '';
+  edgeEls.length = 0;
+
+  // 1. Domain soft nebula halos
+  DATA.domains.forEach(dom => {
+    const list = DATA.concepts.filter(c => c.domain === dom.id);
+    const minX = Math.min(...list.map(c => c.x - c.w * 0.5)) - 34;
+    const maxX = Math.max(...list.map(c => c.x + c.w * 0.5)) + 34;
+    const minY = Math.min(...list.map(c => c.y - c.h * 0.5)) - 42;
+    const maxY = Math.max(...list.map(c => c.y + c.h * 0.5)) + 34;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
+
+    const g = svgEl('g');
+    const ellipse = svgEl('ellipse', {
+      cx, cy, rx, ry,
+      fill: dom.bg, 'fill-opacity': '0.68',
+      stroke: dom.color, 'stroke-opacity': '0.24',
+      'stroke-width': '1.8', 'stroke-dasharray': '6 5',
+      class: 'cluster-halo'
+    });
+    const title = svgEl('text', {
+      x: cx, y: minY + 22,
+      fill: dom.color, 'font-size': '18.5',
+      class: 'cluster-title'
+    });
+    title.textContent = dom.name;
+    g.appendChild(ellipse);
+    g.appendChild(title);
+    haloLayer.appendChild(g);
+    haloEls[dom.id] = { g, ellipse, title };
+  });
+
+  // Dynamically fit SVG viewBox tightly to all clusters
+  const allMinX = Math.min(...DATA.concepts.map(c => c.x - c.w * 0.5)) - 68;
+  const allMaxX = Math.max(...DATA.concepts.map(c => c.x + c.w * 0.5)) + 68;
+  const allMinY = Math.min(...DATA.concepts.map(c => c.y - c.h * 0.5)) - 76;
+  const allMaxY = Math.max(...DATA.concepts.map(c => c.y + c.h * 0.5)) + 68;
+  graphSvg.setAttribute('viewBox', `${Math.round(allMinX)} ${Math.round(allMinY)} ${Math.round(allMaxX - allMinX)} ${Math.round(allMaxY - allMinY)}`);
+
+  // 2. Edges
+  DATA.edges.forEach((e, idx) => {
+    const a = CONCEPT_MAP[e.s], b = CONCEPT_MAP[e.t];
+    const p = edgePath(a, b);
+    const sameDom = a.domain === b.domain;
+    const stroke = sameDom ? DOMAIN_MAP[a.domain].color : '#B3A48E';
+    const pathEl = svgEl('path', {
+      d: p.d, stroke,
+      'stroke-width': sameDom ? '1.35' : '1.1',
+      opacity: sameDom ? '0.22' : '0.13',
+      class: 'edge-path',
+      'data-idx': idx
+    });
+    edgeLayer.appendChild(pathEl);
+
+    const lblG = svgEl('g', { class: 'edge-label-g', opacity: '0', 'data-idx': idx });
+    const lw = textWidth(e.label, 10) + 12;
+    const bg = svgEl('rect', {
+      x: p.lx - lw / 2, y: p.ly - 8.5, width: lw, height: 17, rx: 8.5,
+      stroke, class: 'edge-label-bg'
+    });
+    const txt = svgEl('text', {
+      x: p.lx, y: p.ly, fill: '#3E362E', class: 'edge-label-txt'
+    });
+    txt.textContent = e.label;
+    lblG.appendChild(bg); lblG.appendChild(txt);
+    edgeLabelLayer.appendChild(lblG);
+
+    edgeEls.push({ e, pathEl, lblG, bg, txt, baseColor: stroke, sameDom });
+  });
+
+  // 3. Nodes (sorted so Tier 1 draws last/on top)
+  const sorted = [...DATA.concepts].sort((a, b) => b.tier - a.tier);
+  sorted.forEach(c => {
+    const dom = DOMAIN_MAP[c.domain];
+    const g = svgEl('g', {
+      class: 'node-g',
+      transform: `translate(${c.x.toFixed(1)}, ${c.y.toFixed(1)})`,
+      'data-id': c.id
+    });
+
+    const isCore = c.tier === 1;
+    const rect = svgEl('rect', {
+      x: -c.w / 2, y: -c.h / 2,
+      width: c.w, height: c.h,
+      rx: c.h / 2, ry: c.h / 2,
+      fill: isCore ? dom.color : '#FFFFFF',
+      stroke: dom.color,
+      'stroke-width': isCore ? '2' : (c.tier === 2 ? '1.6' : '1.25'),
+      'stroke-opacity': isCore ? '1' : (c.tier === 2 ? '0.88' : '0.68'),
+      class: 'bubble'
+    });
+    g.appendChild(rect);
+
+    const textOffset = c.subversive ? -5 : 0;
+    const txt = svgEl('text', {
+      x: textOffset, y: 0.5,
+      fill: isCore ? '#FFFFFF' : '#2C2620',
+      'font-size': c.fontSize,
+      'font-weight': isCore ? '700' : (c.tier === 2 ? '600' : '500'),
+      class: 'label'
+    });
+    txt.textContent = c.name;
+    g.appendChild(txt);
+
+    if (c.subversive) {
+      const star = svgEl('text', {
+        x: c.w / 2 - 12, y: 0.5,
+        fill: isCore ? '#FFE39C' : '#D0921B',
+        'font-size': isCore ? '12' : '10.5',
+        'text-anchor': 'middle', 'dominant-baseline': 'central',
+        class: 'star-dot'
+      });
+      star.textContent = '★';
+      g.appendChild(star);
+    }
+
+    // Interactions (hover + click + gentle drag)
+    g.addEventListener('pointerenter', ev => {
+      if (draggingNode || draggingBg) return;
+      state.hoverId = c.id;
+      updateGraphVisualState();
+      showTooltip(c, ev);
+    });
+    g.addEventListener('pointermove', ev => {
+      if (draggingNode || draggingBg) return;
+      moveTooltip(ev);
+    });
+    g.addEventListener('pointerleave', () => {
+      if (draggingNode) return;
+      state.hoverId = null;
+      updateGraphVisualState();
+      hideTooltip();
+    });
+
+    g.addEventListener('pointerdown', ev => startNodeDrag(ev, c));
+    nodeLayer.appendChild(g);
+    nodeEls[c.id] = { g, rect, txt, c };
+  });
+
+  updateGraphVisualState();
+}
+
+function updateHaloBounds(domId) {
+  const dom = DOMAIN_MAP[domId];
+  const list = DATA.concepts.filter(c => c.domain === domId);
+  const minX = Math.min(...list.map(c => c.x - c.w * 0.5)) - 34;
+  const maxX = Math.max(...list.map(c => c.x + c.w * 0.5)) + 34;
+  const minY = Math.min(...list.map(c => c.y - c.h * 0.5)) - 42;
+  const maxY = Math.max(...list.map(c => c.y + c.h * 0.5)) + 34;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const h = haloEls[domId];
+  h.ellipse.setAttribute('cx', cx); h.ellipse.setAttribute('cy', cy);
+  h.ellipse.setAttribute('rx', (maxX - minX) / 2); h.ellipse.setAttribute('ry', (maxY - minY) / 2);
+  h.title.setAttribute('x', cx); h.title.setAttribute('y', minY + 20);
+}
+
+function updateGraphVisualState() {
+  const activeId = state.hoverId || state.selectedId;
+  const matched = new Set(DATA.concepts.filter(matchesFilter).map(c => c.id));
+  const neighborSet = new Set();
+  if (activeId) {
+    neighborSet.add(activeId);
+    (ADJ[activeId] || []).forEach(rel => {
+      if (matched.has(rel.other)) neighborSet.add(rel.other);
+    });
+  }
+
+  // Update halos
+  DATA.domains.forEach(d => {
+    const h = haloEls[d.id];
+    if (!h) return;
+    const domVisible = state.domain === 'all' || state.domain === d.id;
+    const op = !domVisible ? 0.14 : (activeId ? 0.48 : 0.72);
+    h.ellipse.setAttribute('opacity', op);
+    h.title.setAttribute('opacity', !domVisible ? 0.18 : (activeId ? 0.45 : 0.85));
+  });
+
+  // Update nodes
+  DATA.concepts.forEach(c => {
+    const n = nodeEls[c.id];
+    if (!n) return;
+    const isMatched = matched.has(c.id);
+    const isSel = c.id === state.selectedId;
+    n.g.classList.toggle('selected', isSel);
+    n.g.style.display = c.tier <= state.maxTier ? '' : 'none';
+
+    if (!isMatched) {
+      n.g.style.opacity = '0.13';
+    } else if (activeId) {
+      n.g.style.opacity = neighborSet.has(c.id) ? '1' : '0.18';
+    } else {
+      n.g.style.opacity = '1';
+    }
+  });
+
+  // Update edges & edge labels
+  edgeEls.forEach(item => {
+    const { e, pathEl, lblG, baseColor, sameDom } = item;
+    const bothInTier = CONCEPT_MAP[e.s].tier <= state.maxTier && CONCEPT_MAP[e.t].tier <= state.maxTier;
+    const bothMatched = matched.has(e.s) && matched.has(e.t);
+    const isIncident = activeId && (e.s === activeId || e.t === activeId) && bothMatched;
+
+    if (!bothInTier || state.edgeMode === 'none') {
+      pathEl.style.opacity = isIncident && state.edgeMode !== 'none' ? '0.92' : '0';
+      lblG.style.opacity = '0';
+      return;
+    }
+
+    if (isIncident) {
+      const domColor = DOMAIN_MAP[CONCEPT_MAP[activeId].domain].color;
+      pathEl.setAttribute('stroke', domColor);
+      pathEl.setAttribute('stroke-width', '2.6');
+      pathEl.style.opacity = '0.94';
+      lblG.style.opacity = '1';
+    } else {
+      pathEl.setAttribute('stroke', baseColor);
+      pathEl.setAttribute('stroke-width', sameDom ? '1.35' : '1.05');
+      lblG.style.opacity = '0';
+      if (state.edgeMode === 'focus' || activeId) {
+        pathEl.style.opacity = activeId ? '0.045' : '0';
+      } else {
+        pathEl.style.opacity = bothMatched ? (sameDom ? '0.35' : '0.19') : '0.03';
+      }
+    }
+  });
+}
+
+// Pan, zoom, and node dragging
+const graphSvg = document.getElementById('graphSvg');
+const panGroup = document.getElementById('panGroup');
+let draggingBg = false, dragStart = null;
+let draggingNode = null, nodeDragMoved = false;
+
+function applyTransform() {
+  panGroup.setAttribute('transform', `translate(${state.tx.toFixed(1)} ${state.ty.toFixed(1)}) scale(${state.scale.toFixed(3)})`);
+}
+
+function clientToSvg(clientX, clientY) {
+  const pt = graphSvg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  const ctm = graphSvg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(ctm.inverse());
+  return { x: p.x, y: p.y };
+}
+
+function startNodeDrag(ev, c) {
+  ev.stopPropagation();
+  hideTooltip();
+  const p = clientToSvg(ev.clientX, ev.clientY);
+  draggingNode = {
+    c,
+    startX: p.x, startY: p.y,
+    origX: c.x, origY: c.y,
+    moved: false
+  };
+  nodeDragMoved = false;
+  window.addEventListener('pointermove', onWindowMove);
+  window.addEventListener('pointerup', onWindowUp);
+}
+
+graphSvg.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+  const p = clientToSvg(ev.clientX, ev.clientY);
+  draggingBg = true;
+  dragStart = { x: p.x, y: p.y, tx: state.tx, ty: state.ty, moved: false };
+  graphSvg.classList.add('dragging-bg');
+  window.addEventListener('pointermove', onWindowMove);
+  window.addEventListener('pointerup', onWindowUp);
+});
+
+function onWindowMove(ev) {
+  if (draggingNode) {
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    const dx = (p.x - draggingNode.startX) / state.scale;
+    const dy = (p.y - draggingNode.startY) / state.scale;
+    if (Math.hypot(dx, dy) > 4) draggingNode.moved = true;
+    if (draggingNode.moved) {
+      nodeDragMoved = true;
+      const c = draggingNode.c;
+      c.x = draggingNode.origX + dx;
+      c.y = draggingNode.origY + dy;
+      nodeEls[c.id].g.setAttribute('transform', `translate(${c.x.toFixed(1)}, ${c.y.toFixed(1)})`);
+      // Refresh incident edges
+      edgeEls.forEach(item => {
+        if (item.e.s === c.id || item.e.t === c.id) {
+          const a = CONCEPT_MAP[item.e.s], b = CONCEPT_MAP[item.e.t];
+          const path = edgePath(a, b);
+          item.pathEl.setAttribute('d', path.d);
+          const lw = textWidth(item.e.label, 10) + 12;
+          item.bg.setAttribute('x', path.lx - lw / 2);
+          item.bg.setAttribute('y', path.ly - 8.5);
+          item.txt.setAttribute('x', path.lx);
+          item.txt.setAttribute('y', path.ly);
+        }
+      });
+      updateHaloBounds(c.domain);
+    }
+  } else if (draggingBg) {
+    const p = clientToSvg(ev.clientX, ev.clientY);
+    const dx = p.x - dragStart.x, dy = p.y - dragStart.y;
+    if (Math.hypot(dx, dy) > 4) dragStart.moved = true;
+    state.tx = dragStart.tx + dx;
+    state.ty = dragStart.ty + dy;
+    applyTransform();
+  }
+}
+
+function onWindowUp() {
+  window.removeEventListener('pointermove', onWindowMove);
+  window.removeEventListener('pointerup', onWindowUp);
+  if (draggingNode) {
+    const c = draggingNode.c;
+    const wasClick = !draggingNode.moved;
+    draggingNode = null;
+    if (wasClick) openConcept(c.id, true);
+  }
+  if (draggingBg) {
+    const wasClick = !dragStart.moved;
+    draggingBg = false;
+    graphSvg.classList.remove('dragging-bg');
+    if (wasClick && state.selectedId) {
+      closeDrawer();
+    }
+  }
+}
+
+graphSvg.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const factor = ev.deltaY < 0 ? 1.12 : 1 / 1.12;
+  const newScale = Math.max(0.45, Math.min(2.8, state.scale * factor));
+  const p = clientToSvg(ev.clientX, ev.clientY);
+  const ratio = newScale / state.scale;
+  state.tx = p.x - (p.x - state.tx) * ratio;
+  state.ty = p.y - (p.y - state.ty) * ratio;
+  state.scale = newScale;
+  applyTransform();
+}, { passive: false });
+
+document.getElementById('zoomIn').addEventListener('click', () => zoomBy(1.22));
+document.getElementById('zoomOut').addEventListener('click', () => zoomBy(1 / 1.22));
+document.getElementById('zoomReset').addEventListener('click', () => animateTransform(0, 0, 1));
+
+function zoomBy(factor) {
+  const ns = Math.max(0.45, Math.min(2.8, state.scale * factor));
+  const ratio = ns / state.scale;
+  animateTransform(state.tx * ratio, state.ty * ratio, ns);
+}
+
+let animFrame = null;
+function animateTransform(tx, ty, scale) {
+  if (animFrame) cancelAnimationFrame(animFrame);
+  const sx = state.tx, sy = state.ty, ss = state.scale;
+  const t0 = performance.now(), dur = 360;
+  function tick(now) {
+    const u = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - u, 3);
+    state.tx = sx + (tx - sx) * e;
+    state.ty = sy + (ty - sy) * e;
+    state.scale = ss + (scale - ss) * e;
+    applyTransform();
+    if (u < 1) animFrame = requestAnimationFrame(tick);
+  }
+  animFrame = requestAnimationFrame(tick);
+}
+
+function focusNodeOnGraph(id) {
+  const c = CONCEPT_MAP[id];
+  if (!c) return;
+  if (c.tier > state.maxTier) {
+    state.maxTier = c.tier;
+    document.querySelectorAll('#tierGroup .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tier) === state.maxTier));
+  }
+  switchView('graph');
+  applyFilters();
+  const vb = graphSvg.viewBox.baseVal;
+  const stageW = document.getElementById('graphStage').clientWidth || window.innerWidth;
+  const targetScale = Math.max(state.scale, 1.35);
+  const drawerShiftSvg = window.innerWidth > 780 ? -(205 * (vb.width / stageW)) : 0;
+  const vcx = vb.x + vb.width / 2;
+  const vcy = vb.y + vb.height / 2;
+  animateTransform(vcx - c.x * targetScale + drawerShiftSvg, vcy - c.y * targetScale, targetScale);
+}
+
+// ============================================================
+// WORD CLOUD VIEW (Deterministic Spiral Bounding-Box Packer)
+// ============================================================
+function renderWordCloud() {
+  const svg = document.getElementById('cloudSvg');
+  svg.innerHTML = '';
+  const W = 1360, H = 760, CX = W / 2, CY = H / 2;
+  const card = svg.parentElement;
+  card.scrollLeft = (card.scrollWidth - card.clientWidth) / 2; // 手机上可横向滑动，默认居中
+
+  const list = DATA.concepts.filter(matchesFilter).sort((a, b) => b.weight - a.weight);
+  if (!list.length) {
+    const t = svgEl('text', { x: CX, y: CY, 'text-anchor': 'middle', fill: '#8E8276', 'font-size': 18 });
+    t.textContent = '没有符合当前筛选条件的概念';
+    svg.appendChild(t);
+    return;
+  }
+
+  const minW = Math.min(...list.map(c => c.weight));
+  const maxW = Math.max(...list.map(c => c.weight));
+  const span = Math.max(1, maxW - minW);
+  const fMin = list.length <= 32 ? 17 : (list.length <= 75 ? 13 : 11.5);
+  const fMax = list.length <= 32 ? 48 : (list.length <= 75 ? 40 : 35);
+
+  const placed = [];
+  const rand = mulberry32(4219);
+  const gap = 5;
+
+  function collides(box) {
+    for (const p of placed) {
+      if (box.x1 - gap < p.x2 && box.x2 + gap > p.x1 && box.y1 - gap < p.y2 && box.y2 + gap > p.y1) return true;
+    }
+    return false;
+  }
+
+  list.forEach((c) => {
+    const norm = (c.weight - minW) / span;
+    const fs = Math.round(fMin + Math.pow(norm, 0.9) * (fMax - fMin));
+    const fw = norm > 0.55 ? '800' : (norm > 0.25 ? '700' : '600');
+    const display = c.subversive ? `${c.name} ★` : c.name;
+    const dom = DOMAIN_MAP[c.domain];
+
+    // Create text first and measure its exact rendered width via SVG getBBox
+    const g = svgEl('g', { class: 'wc-word' });
+    const txt = svgEl('text', {
+      fill: dom.color,
+      'font-size': fs,
+      'font-weight': fw,
+      opacity: (0.76 + norm * 0.24).toFixed(2)
+    });
+    txt.textContent = display;
+    svg.appendChild(g);
+    g.appendChild(txt);
+
+    let measuredW = textWidth(display, fs) * 1.06;
+    let measuredH = fs * 1.15;
+    try {
+      const bb = txt.getBBox();
+      if (bb.width > 0) measuredW = bb.width;
+      if (bb.height > 0) measuredH = bb.height;
+    } catch (_) {}
+
+    const padX = fs >= 24 ? 16 : 10;
+    const padY = fs >= 24 ? 8 : 5;
+    const tw = Math.ceil(measuredW + padX);
+    const th = Math.ceil(measuredH + padY);
+
+    let x = CX, y = CY, found = false;
+    const startAng = rand() * Math.PI * 2;
+    for (let step = 0; step < 6500; step++) {
+      const ang = startAng + step * 0.26;
+      const rad = Math.sqrt(step) * 7.6;
+      const px = CX + Math.cos(ang) * rad * 1.78;
+      const py = CY + Math.sin(ang) * rad * 0.96;
+      const box = { x1: px - tw / 2, y1: py - th / 2, x2: px + tw / 2, y2: py + th / 2 };
+      if (box.x1 < 14 || box.x2 > W - 14 || box.y1 < 14 || box.y2 > H - 14) continue;
+      if (!collides(box)) {
+        placed.push(box); x = px; y = py; found = true; break;
+      }
+    }
+
+    if (!found) {
+      svg.removeChild(g);
+      return;
+    }
+
+    const bg = svgEl('rect', {
+      x: -tw / 2, y: -th / 2, width: tw, height: th,
+      rx: th / 2, fill: dom.bg, 'fill-opacity': norm > 0.6 ? '0.88' : '0.46',
+      stroke: norm > 0.68 ? dom.color : 'transparent', 'stroke-width': '1.2', 'stroke-opacity': '0.36'
+    });
+    g.insertBefore(bg, txt);
+    g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+
+    g.addEventListener('pointerenter', ev => showTooltip(c, ev));
+    g.addEventListener('pointermove', moveTooltip);
+    g.addEventListener('pointerleave', hideTooltip);
+    g.addEventListener('click', () => openConcept(c.id, true));
+  });
+}
+
+// ============================================================
+// 26 LECTURES ROADMAP VIEW
+// ============================================================
+const PARTS = [
+  { id: 1, title: "第一篇：方法论与经济学基础", sub: "序言 + 第 1–6 讲 · 奠定科学方法、自私假设、竞争准则与思想史" },
+  { id: 2, title: "第二篇：均衡、需求与消费者理论", sub: "第 7–10 讲 · 边际分析、需求定律、价格干预与使用价值" },
+  { id: 3, title: "第三篇：成本、租值、市场结构与信息", sub: "第 11–17 讲 · 机会成本、上头成本、交易费用、受价觅价与信息费用" },
+  { id: 4, title: "第四篇：利息、货币与宏观问题批判", sub: "第 18–22 讲 · 折现、货币制度、失业、凯恩斯批判与商业周期" },
+  { id: 5, title: "第五篇：新制度经济学与政治经济学", sub: "第 23–26 讲 · 科斯定理、外部性、租值消散与三个乌托邦" },
+];
+
+function renderRoadmap() {
+  const wrap = document.getElementById('roadmapView');
+  wrap.innerHTML = '';
+
+  PARTS.forEach(part => {
+    const block = document.createElement('div');
+    block.className = 'part-block';
+    block.innerHTML = `<div class="part-header"><h2>${part.title}</h2><span>${part.sub}</span></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'lec-grid';
+
+    DATA.lectures.filter(l => l.part === part.id).forEach(lec => {
+      const card = document.createElement('div');
+      card.className = 'lec-card';
+      card.id = `lec-card-${lec.n}`;
+
+      const chips = DATA.concepts.filter(c =>
+        lec.n === 0
+          ? ['real_world', 'demand_law', 'equilibrium', 'tx_cost'].includes(c.id)
+          : lec.n === 1
+            ? ['falsifiable', 'selfish', 'demand_law', 'tx_cost', 'private_pr'].includes(c.id)
+            : c.coreLec.includes(lec.n)
+      );
+
+      card.innerHTML = `
+        <div class="lec-top">
+          <span class="lec-num">${lec.label}</span>
+          <h3 class="lec-title">${lec.title}</h3>
+        </div>
+        <p class="lec-sum">${lec.summary}</p>
+        <div class="lec-chips"></div>
+      `;
+      const chipWrap = card.querySelector('.lec-chips');
+      chips.forEach(c => {
+        const dom = DOMAIN_MAP[c.domain];
+        const btn = document.createElement('button');
+        btn.className = 'l-chip';
+        btn.dataset.cid = c.id;
+        btn.style.borderColor = dom.color;
+        btn.style.color = dom.color;
+        btn.textContent = (c.subversive ? '★ ' : '') + c.name;
+        btn.addEventListener('mouseenter', () => { btn.style.background = dom.color; });
+        btn.addEventListener('mouseleave', () => { btn.style.background = '#fff'; });
+        btn.addEventListener('click', () => openConcept(c.id, true));
+        chipWrap.appendChild(btn);
+      });
+      grid.appendChild(card);
+    });
+    block.appendChild(grid);
+    wrap.appendChild(block);
+  });
+}
+
+function updateRoadmapFilters() {
+  const matched = new Set(DATA.concepts.filter(matchesFilter).map(c => c.id));
+  document.querySelectorAll('#roadmapView .l-chip').forEach(btn => {
+    btn.classList.toggle('dimmed', !matched.has(btn.dataset.cid));
+  });
+}
+
+// ============================================================
+// APPLY FILTERS ACROSS ALL VIEWS
+// ============================================================
+function applyFilters() {
+  const matchedCount = DATA.concepts.filter(matchesFilter).length;
+  const badge = document.getElementById('matchBadge');
+  badge.innerHTML = `当前显示 <b>${matchedCount}</b> / ${DATA.concepts.length}`;
+  updateGraphVisualState();
+  updateRoadmapFilters();
+  if (state.view === 'cloud') renderWordCloud();
+}
+
+// ============================================================
+// TOOLTIP
+// ============================================================
+const tt = document.getElementById('tooltip');
+function showTooltip(c, ev) {
+  const dom = DOMAIN_MAP[c.domain];
+  document.getElementById('ttDot').style.background = dom.color;
+  document.getElementById('ttName').textContent = (c.subversive ? '★ ' : '') + c.name;
+  document.getElementById('ttMeta').textContent = `${dom.name} · 提及 ${c.count} 次 · 跨 ${c.lecCount} 讲`;
+  document.getElementById('ttDesc').textContent = c.desc;
+  moveTooltip(ev);
+  tt.classList.add('show');
+}
+function moveTooltip(ev) {
+  const pad = 16;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  const rect = tt.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 12) x = ev.clientX - rect.width - pad;
+  if (y + rect.height > window.innerHeight - 12) y = ev.clientY - rect.height - pad;
+  tt.style.left = Math.max(8, x) + 'px';
+  tt.style.top = Math.max(8, y) + 'px';
+}
+function hideTooltip() {
+  tt.classList.remove('show');
+}
+
+// ============================================================
+// DETAIL DRAWER
+// ============================================================
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('drawerBackdrop');
+const backBtn = document.getElementById('drawerBack');
+
+function openConcept(id, pushHistory = false) {
+  const c = CONCEPT_MAP[id];
+  if (!c) return;
+  hideTooltip();
+
+  if (pushHistory && state.selectedId && state.selectedId !== id) {
+    state.history.push(state.selectedId);
+    if (state.history.length > 20) state.history.shift();
+  }
+  state.selectedId = id;
+  backBtn.classList.toggle('show', state.history.length > 0);
+
+  const dom = DOMAIN_MAP[c.domain];
+  const tierName = c.tier === 1 ? '核心支柱' : (c.tier === 2 ? '重要概念' : '延伸概念');
+
+  document.getElementById('drawerBadges').innerHTML = `
+    <span class="d-badge" style="background:${dom.bg};color:${dom.color};border:1px solid ${dom.color}40">${dom.name}</span>
+    <span class="d-badge tier">${tierName}</span>
+    ${c.subversive ? '<span class="d-badge subv">★ 颠覆传统教科书</span>' : ''}
+  `;
+  document.getElementById('drawerTitle').textContent = c.name;
+  document.getElementById('drawerEn').textContent = c.en || '';
+
+  const cntPct = Math.min(100, Math.round(Math.log1p(c.count) / Math.log1p(MAX_COUNT) * 100));
+  const lecPct = Math.min(100, Math.round(c.lecCount / MAX_LEC * 100));
+
+  const lecChipsHtml = c.lectures.map(n => {
+    const l = LECTURE_MAP[n];
+    const isCore = c.coreLec.includes(n);
+    return `<button class="lec-tag ${isCore ? 'primary' : ''}" data-jump-lec="${n}" title="${l ? l.title : ''}">${l ? l.label : '第'+n+'讲'}${isCore ? ' · 主讲' : ''}</button>`;
+  }).join('');
+
+  const rels = (ADJ[c.id] || []).map(rel => {
+    const other = CONCEPT_MAP[rel.other];
+    const odom = DOMAIN_MAP[other.domain];
+    return `
+      <button class="rel-item" data-jump-cid="${other.id}">
+        <span class="rel-dir">${rel.dir === 'out' ? '→' : '←'}</span>
+        <span class="rel-tag">${rel.label}</span>
+        <span class="rel-dot" style="background:${odom.color}"></span>
+        <span class="rel-name">${other.subversive ? '★ ' : ''}${other.name}</span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="meter-grid">
+      <div class="meter-box">
+        <div class="meter-lbl">全书提及频次（实测）</div>
+        <div class="meter-val">${c.count}<span>次</span></div>
+        <div class="meter-bar"><div class="meter-fill" style="width:${cntPct}%;background:${dom.color}"></div></div>
+      </div>
+      <div class="meter-box">
+        <div class="meter-lbl">横跨讲数</div>
+        <div class="meter-val">${c.lecCount}<span>/ 26 讲</span></div>
+        <div class="meter-bar"><div class="meter-fill" style="width:${lecPct}%;background:${dom.color}"></div></div>
+      </div>
+    </div>
+
+    <div class="d-sec">
+      <h3>📖 核心解读</h3>
+      <p>${c.desc}</p>
+    </div>
+
+    ${c.compare ? `
+    <div class="d-sec">
+      <h3>⚡ 本书视角 vs 传统教科书</h3>
+      <div class="callout-compare"><p>${c.compare}</p></div>
+    </div>` : ''}
+
+    ${c.example ? `
+    <div class="d-sec">
+      <h3>💡 经典例证</h3>
+      <div class="callout-example"><p>${c.example}</p></div>
+    </div>` : ''}
+
+    <div class="d-sec">
+      <h3>📚 相关讲次（点击跳转脉络卡片）</h3>
+      <div class="lec-tag-list">${lecChipsHtml}</div>
+    </div>
+
+    <div class="d-sec">
+      <h3>🔗 关联概念网络（${(ADJ[c.id] || []).length} 条）</h3>
+      <div class="rel-list">${rels}</div>
+    </div>
+  `;
+
+  // Wire drawer internal buttons
+  document.querySelectorAll('#drawerBody [data-jump-cid]').forEach(b => {
+    b.addEventListener('click', () => {
+      const targetId = b.dataset.jumpCid;
+      openConcept(targetId, true);
+      if (state.view === 'graph') focusNodeOnGraph(targetId);
+    });
+  });
+  document.querySelectorAll('#drawerBody [data-jump-lec]').forEach(b => {
+    b.addEventListener('click', () => {
+      const n = Number(b.dataset.jumpLec);
+      switchView('roadmap');
+      if (window.innerWidth <= 780) closeDrawer();
+      setTimeout(() => {
+        const el = document.getElementById(`lec-card-${n}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('flash');
+          setTimeout(() => el.classList.remove('flash'), 1800);
+        }
+      }, 60);
+    });
+  });
+
+  drawer.classList.add('open');
+  backdrop.classList.toggle('show', window.innerWidth <= 780);
+  updateGraphVisualState();
+}
+
+function closeDrawer() {
+  state.selectedId = null;
+  drawer.classList.remove('open');
+  backdrop.classList.remove('show');
+  updateGraphVisualState();
+}
+
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+backBtn.addEventListener('click', () => {
+  if (!state.history.length) return;
+  const prev = state.history.pop();
+  openConcept(prev, false);
+  if (state.view === 'graph') focusNodeOnGraph(prev);
+});
+document.getElementById('focusCta').addEventListener('click', () => {
+  if (state.selectedId) focusNodeOnGraph(state.selectedId);
+});
+window.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && state.selectedId) closeDrawer();
+});
+
+function fitGraphStageHeight() {
+  const topbar = document.querySelector('header.topbar');
+  const toolbar = document.querySelector('.toolbar');
+  const stage = document.getElementById('graphStage');
+  if (!topbar || !toolbar || !stage) return;
+  const h = window.innerHeight - topbar.offsetHeight - toolbar.offsetHeight;
+  stage.style.height = Math.max(460, h) + 'px';
+}
+
+// Boot
+computeNodeDims();
+layoutGraph();
+initChrome();
+renderGraph();
+renderRoadmap();
+applyFilters();
+fitGraphStageHeight();
+window.addEventListener('resize', fitGraphStageHeight);
+</script>
+</body>
+</html>
